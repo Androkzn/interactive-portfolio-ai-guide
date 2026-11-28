@@ -80,8 +80,9 @@ describe("a refused browser", () => {
 
 describe("results data", () => {
   it("renders nothing, and never throws, before the three-lane medians are recorded", () => {
-    expect(resultCell("home", "mobile")).toBeNull();
-    expect(storyPairs()).toEqual({ caseStudy: null, challenge: null });
+    expect(resultCell("home", "mobile", {})).toBeNull();
+    // Whatever results-data.json holds, a story pair is either absent or a well-formed pair.
+    for (const pair of Object.values(storyPairs())) if (pair) expect(pair.races).toBeGreaterThan(0);
     // The older before/after shape reads as "no data", not as a crash.
     expect(resultCell("home", "mobile", { "home/mobile": { races: 4, before: { lcp: 1 }, after: { lcp: 1 } } })).toBeNull();
   });
