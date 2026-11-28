@@ -2,6 +2,7 @@ import puppeteer from "@cloudflare/puppeteer";
 import type { Browser, CDPSession, Page } from "@cloudflare/puppeteer";
 import { MEASURE_VERSION, RACE_CAPS } from "../../../packages/contracts/src/site-race";
 import { newWire, onData, onFinished, onResponse, wireBytes as bytesOf, type Wire } from "./bytes";
+import { BUSY_MESSAGE, isBrowserRefusal } from "./browsers";
 import { afterFirstPage, journeyFor, navTargetFor, NetWindow, visitSnapshot, type VisitSoFar } from "./navigation";
 import { computeTti, QUIET_WINDOW_MS, totalBlockingTime, type Req, type Task } from "./tti";
 import type { FullPageWeight, HeavyResource, LaneId, LaneMetrics, LcpDetail, MarkName, RaceEvent, RaceLink, RaceProfile, ResourceBucket, ResourceType, ResultStage, SeoCheck, WaterfallEntry } from "../../../packages/contracts/src/site-race";
@@ -196,17 +197,11 @@ async function warmUp(browser: Browser, url: string, profile: (typeof PROFILES)[
 }
 
 /**
- * One lane. With `journeyEnabled` (both lanes are this project's builds) the visitor's visit goes on
- * after the first page has been measured completely: a repeat visit, then taps through the site.
- * The lane sends its own results: the first page as soon as it is measured, then again after each
- * step of the visit, then the whole visit (site-race/2), so the verdict never waits for the visit.
- */
-/**
- * Both timed loads start together. Each lane launches, warms its site's CDN and sets up throttling
- * on its own, and those take different times (a page with background requests waits longer for the
- * network to go quiet); each lane then waits here, so the visitor sees both screens start at once.
- * A lane that fails before the start lets the other go; a lane stuck in its warm-up is not waited for
- * longer than the timeout. Timings are per lane from its own navigation either way.
+ * All timed loads start together. Each lane warms its site's CDN and sets up throttling on its own,
+ * and those take different times (a page with background requests waits longer for the network to
+ * go quiet); each lane then waits here, so the visitor sees every screen start at once. A lane that
+ * fails before the start lets the others go; a lane stuck in its warm-up is not waited for longer
+ * than the timeout. Timings are per lane from its own navigation either way.
  */
 export type StartGate = { arrive: () => Promise<void>; abandon: () => void };
 export function startGate(count: number, timeoutMs: number): StartGate {
@@ -218,10 +213,31 @@ export function startGate(count: number, timeoutMs: number): StartGate {
   return { arrive: () => { done(); return opened; }, abandon: done };
 }
 
-export async function runLane(env: Env, lane: LaneId, url: string, profileId: RaceProfile, emit: Emit, signal: AbortSignal, journeyEnabled = false, gate?: StartGate): Promise<LaneMetrics | null> {
+/**
+ * One browser per lane, launched together before any lane warms up. If any launch is refused, the
+ * ones that started are closed again at once (an unclosed session keeps counting against the limit
+ * until it idles out) and the race is called off: a lane is never left waiting for a browser.
+ */
+export async function launchBrowsers(binding: Env["BROWSER"], count: number): Promise<{ ok: true; browsers: Browser[] } | { ok: false; failed: number[]; message: string }> {
+  const settled = await Promise.allSettled(Array.from({ length: count }, () => puppeteer.launch(binding, { keep_alive: 60_000 })));
+  const failed = settled.flatMap((result, index) => (result.status === "rejected" ? [index] : []));
+  if (!failed.length) return { ok: true, browsers: settled.map((result) => (result as PromiseFulfilledResult<Browser>).value) };
+  await Promise.all(settled.map((result) => (result.status === "fulfilled" ? result.value.close().catch(() => {}) : null)));
+  const refused = settled.some((result) => result.status === "rejected" && isBrowserRefusal(result.reason));
+  for (const result of settled) if (result.status === "rejected") console.error("browser launch failed", result.reason);
+  return { ok: false, failed, message: refused ? BUSY_MESSAGE : "A live browser could not be started. Try again in a minute." };
+}
+
+/**
+ * One lane, in the browser launched for it (closed when the lane ends). With `journeyEnabled` (every
+ * lane is this project's build) the visitor's visit goes on after the first page has been measured
+ * completely: a repeat visit, then taps through the site. The lane sends its own results: the first
+ * page as soon as it is measured, then again after each step of the visit, then the whole visit
+ * (site-race/2), so the verdict never waits for the visit.
+ */
+export async function runLane(browser: Browser, lane: LaneId, url: string, profileId: RaceProfile, emit: Emit, signal: AbortSignal, journeyEnabled = false, gate?: StartGate): Promise<LaneMetrics | null> {
   const profile = PROFILES[profileId];
   let atGate = false;
-  let browser: Browser | null = null;
   const responses = new Map<string, Resp>();
   const wires = new Map<string, Wire>();
   let lastFrameAt = 0;
@@ -273,8 +289,6 @@ export async function runLane(env: Env, lane: LaneId, url: string, profileId: Ra
   };
 
   try {
-    await emit({ type: "phase", lane, phase: "launching" });
-    browser = await puppeteer.launch(env.BROWSER, { keep_alive: 60_000 });
     const journey = journeyEnabled && navTargetFor(url) !== null;
     const fullPage = await warmUp(browser, url, profile, journey);
     // Before the clock starts, so a lane that the cap stops can say at once what it would have had to download.
@@ -341,7 +355,7 @@ export async function runLane(env: Env, lane: LaneId, url: string, profileId: Ra
     });
     atGate = true;
     if (gate) {
-      await emit({ type: "phase", lane, phase: "launching", detail: "Ready — waiting for the other browser" }).catch(() => {});
+      await emit({ type: "phase", lane, phase: "launching", detail: "Ready — waiting for the other browsers" }).catch(() => {});
       await gate.arrive();
     }
     if (signal.aborted) return null;
@@ -471,10 +485,10 @@ export async function runLane(env: Env, lane: LaneId, url: string, profileId: Ra
     await emit({ type: "error", lane, message }).catch(() => {});
     return null;
   } finally {
-    // A lane that never reached the start does not hold the other one back.
+    // A lane that never reached the start does not hold the others back.
     if (gate && !atGate) gate.abandon();
     if (netTimer) clearInterval(netTimer);
-    await browser?.close().catch(() => {});
+    await browser.close().catch(() => {});
   }
 }
 

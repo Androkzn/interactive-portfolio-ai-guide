@@ -12,9 +12,12 @@
  *    replaces the previous one, so a client that ignores `partial` still ends on the full
  *    result. Also new: the caps and the throttled link in `start`, the warm-up's full-page
  *    weight (`warmup`), and why a lane stopped at the cap (`phase.cap`).
+ *  site-race/3: three lanes (`start.lanes.c`, events for lane "c"), all timed loads start together;
+ *    an `error` with `code: "busy"` when Cloudflare refuses a browser. Two-lane races (a and b only)
+ *    are still valid and read the same way.
  */
-export const SITE_RACE_PROTOCOL = "site-race/2" as const;
-export type SiteRaceProtocol = "site-race/1" | typeof SITE_RACE_PROTOCOL;
+export const SITE_RACE_PROTOCOL = "site-race/3" as const;
+export type SiteRaceProtocol = "site-race/1" | "site-race/2" | typeof SITE_RACE_PROTOCOL;
 
 /**
  * Measurement method. Bump when what a number means changes, so saved reports stay
@@ -42,22 +45,62 @@ export type RaceCaps = { firstPageMs: number; repeatMs: number; tapMs: number };
 /** The caps of races run before site-race/2 (measure v3 and older), for saved data that does not record its own. */
 export const LEGACY_CAPS: RaceCaps = { firstPageMs: 30_000, repeatMs: 10_000, tapMs: 20_000 };
 
-export type LaneId = "a" | "b";
+/**
+ * Lanes of a race. Since the three-lane race (2026-11-28) every race between this project's builds
+ * runs three at once: a = the original Astro site, b = the same Astro site after a performance pass,
+ * c = the Next.js rebuild (or a visitor's site in the challenger round). Races saved before that have
+ * only a and b: every reader treats a missing lane c as absent, never as a failed one.
+ */
+export type LaneId = "a" | "b" | "c";
+export const LANE_IDS: readonly LaneId[] = ["a", "b", "c"];
+/** Per-lane values of a race: a and b always, c from the three-lane race on. */
+export type RaceLanes<T> = { a: T; b: T; c?: T };
 export type RaceProfile = "mobile" | "desktop";
 
 /**
  * Sites the race knows by name. Anything else is a visitor's challenger URL.
- * The story is before → after: the original site as it was, never tuned, and
- * the same site rebuilt in Next.js specifically to be fast. Both are frozen, logo-free
- * snapshots (repo site-race-snapshots), so work on the live sites never moves the race.
+ * Three frozen, logo-free static snapshots (repo site-race-snapshots), so work on the live sites
+ * never moves the race and the content never changes again:
+ *  - astro: the original Astro site, never tuned (the case study's "before").
+ *  - astro-optimized: the same Astro site after a performance pass (the case study's "after", and
+ *    the champion the Next.js rebuild has to match).
+ *  - next: the Next.js 16 rebuild with the same content (the challenger). It may be re-frozen under the
+ *    same URL after performance-only changes.
+ * `lane` is the lane each one races in, so every race reads left to right in the story's order.
  */
 export const RACE_PRESETS = {
-  astro: { url: "https://site-race-astro-original.a-tekhtelev.workers.dev/", role: "Before", label: "Original site", stack: "Original site · not optimized" },
-  next: { url: "https://site-race-next-optimized.a-tekhtelev.workers.dev/", role: "After", label: "Next.js optimized site", stack: "Rebuilt in Next.js 16 · optimized" },
-} as const;
+  astro: { url: "https://site-race-astro-original.a-tekhtelev.workers.dev/", lane: "a", role: "Original", label: "Astro original", stack: "Astro · never tuned" },
+  "astro-optimized": { url: "https://site-race-astro-optimized.a-tekhtelev.workers.dev/", lane: "b", role: "Optimized", label: "Astro optimized", stack: "Astro · after a performance pass" },
+  next: { url: "https://site-race-next-optimized.a-tekhtelev.workers.dev/", lane: "c", role: "Challenger", label: "Next.js", stack: "Next.js 16 rebuild · same content" },
+} as const satisfies Record<string, { url: string; lane: LaneId; role: string; label: string; stack: string }>;
 export type RacePresetId = keyof typeof RACE_PRESETS;
+/** The preset each lane of a default race loads. */
+export const LANE_PRESETS: Record<LaneId, RacePresetId> = { a: "astro", b: "astro-optimized", c: "next" };
 
-/** Pages both builds share. A race loads the same path on every own-host lane. */
+/**
+ * The three seats of a race, in story order. A default race seats astro, astro-optimized and next in
+ * lanes a, b and c; a race may seat them in other lanes (scripts rotate them), so readers find a seat
+ * by what its lane raced, not by its letter. In the challenger round a visitor's site takes the
+ * challenger's seat, against the champion: the case study stays intact and the challenge becomes theirs.
+ */
+export type RaceSeat = "original" | "optimized" | "challenger";
+export const SEAT_LANE: Record<RaceSeat, LaneId> = { original: "a", optimized: "b", challenger: "c" };
+/** The lane a visitor's site races in. */
+export const CHALLENGER_LANE: LaneId = SEAT_LANE.challenger;
+
+/**
+ * The two stories one three-lane race tells, each a head-to-head of two seats:
+ *  - caseStudy: original → optimized, the same Astro site before and after a performance pass
+ *    (diagnose → fix → measure);
+ *  - challenge: optimized Astro (the champion) vs Next.js (the challenger), which must be no slower.
+ */
+export const RACE_MATCHUPS = {
+  caseStudy: { left: "original", right: "optimized" },
+  challenge: { left: "optimized", right: "challenger" },
+} as const satisfies Record<string, { left: RaceSeat; right: RaceSeat }>;
+export type RaceMatchupId = keyof typeof RACE_MATCHUPS;
+
+/** Pages every build shares. A race loads the same path on every own-host lane. */
 export const RACE_PAGES = {
   home: { path: "/", label: "Home", detail: "Hero photo slider, scene animation" },
   catalogue: { path: "/pumps/", label: "Pump catalogue", detail: "Model cards with product renders" },
@@ -66,11 +109,11 @@ export const RACE_PAGES = {
 export type RacePageId = keyof typeof RACE_PAGES;
 
 /**
- * Hosts that belong to this project: either build's production alias, any of its
- * immutable deployment URLs (<hash>.project.pages.dev) and branch aliases, and the Next.js
- * build's Cloudflare Worker (edge stage), and the frozen logo-free snapshots
- * (site-race-<astro|next>-<name>.a-tekhtelev.workers.dev, repo site-race-snapshots). Lanes
- * on these hosts count as "ours" (not a visitor's challenger) and take the race page path.
+ * Hosts that belong to this project: the frozen logo-free snapshots the race loads
+ * (site-race-<astro|next>-<name>.a-tekhtelev.workers.dev, repo site-race-snapshots: astro-original,
+ * astro-optimized, next-optimized), and the hosts older races loaded (either build's Pages project,
+ * its immutable deployments and branch aliases, the Next.js build's edge Worker). Lanes on these
+ * hosts count as "ours" (not a visitor's challenger) and take the race page path.
  */
 export const OWN_HOST_PATTERN = /^(?:(?:[a-z0-9-]+\.)?(?:hrconcretepumps|hr-concrete-pumps-next)\.pages\.dev|hr-concrete-pumps-next-edge\.a-tekhtelev\.workers\.dev|site-race-(?:astro|next)-[a-z0-9-]+\.a-tekhtelev\.workers\.dev)$/;
 
@@ -296,7 +339,7 @@ export type ResultStage = "first-page" | "visit";
 
 export type RaceEvent =
   /** `capMs` is the first page's cap (absent in the oldest races); `caps` and `link` are site-race/2 (`link` null: unthrottled). */
-  | { type: "start"; protocol: SiteRaceProtocol; raceId: string; profile: RaceProfile; profileLabel: string; page?: RacePageId; capMs?: number; caps?: RaceCaps; link?: RaceLink | null; lanes: Record<LaneId, RaceLaneInfo> }
+  | { type: "start"; protocol: SiteRaceProtocol; raceId: string; profile: RaceProfile; profileLabel: string; page?: RacePageId; capMs?: number; caps?: RaceCaps; link?: RaceLink | null; lanes: RaceLanes<RaceLaneInfo> }
   /** `cap` is set on the "settling" phase a lane enters when it hits the first-page cap (site-race/2). */
   | { type: "phase"; lane: LaneId; phase: LanePhase; detail?: string; cap?: CapReason }
   /** The warm-up load's count of the first page in full, sent before the timed load starts (site-race/2). */
@@ -312,7 +355,11 @@ export type RaceEvent =
    * is still going (see SITE_RACE_PROTOCOL); each replaces the previous one, the last has no `partial`.
    */
   | { type: "result"; lane: LaneId; metrics: LaneMetrics; partial?: ResultStage }
-  | { type: "error"; lane?: LaneId; message: string }
+  /**
+   * `code: "busy"`: Cloudflare refused a browser (the account's concurrent-browser or launch-rate
+   * limit). The race is called off at once, before any timed load, and a client may show a recording.
+   */
+  | { type: "error"; lane?: LaneId; message: string; code?: "busy" }
   /** `reportId` is set when the finished race was saved and can be reopened at /reports/<id>. */
   | { type: "done"; elapsedMs: number; reportId?: string };
 
@@ -331,5 +378,5 @@ export type RaceReportSummary = {
   profile: RaceProfile;
   /** The first page's cap the race ran under, ms; absent in older rows (LEGACY_CAPS). */
   capMs?: number;
-  lanes: Record<LaneId, { url: string; preset: RacePresetId | null; lcp: number | null; capped: boolean; kb: number }>;
+  lanes: RaceLanes<{ url: string; preset: RacePresetId | null; lcp: number | null; capped: boolean; kb: number }>;
 };

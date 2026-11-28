@@ -1,8 +1,8 @@
-import { OWN_HOST_PATTERN, RACE_PRESETS } from "../../packages/contracts/src/site-race";
+import { LANE_PRESETS, OWN_HOST_PATTERN, RACE_PRESETS, SEAT_LANE } from "../../packages/contracts/src/site-race";
 import { describe, expect, it } from "vitest";
 import { band, CURVES, logNormalScore, performanceScore } from "./lighthouse-score";
 import { emptyHistogram, frameProgress, histogram, speedIndex, visuallyComplete } from "./visual-progress";
-import { featuredStage, latestStage, median, raceUrl, runFor, stageById, stageForUrl, stageMetrics, stages, type StageId } from "./journey";
+import { buildForUrl, identityOf, isOwnLane, seatingOf } from "./lanes";
 
 describe("logNormalScore", () => {
   const lcp = CURVES.mobile.lcp;
@@ -61,66 +61,45 @@ describe("visual progress", () => {
   });
 });
 
-describe("journey", () => {
-  it("has a stage per optimization step, original first", () => {
-    expect(stages[0].id).toBe("original");
-    expect(stages[0].build).toBe("astro");
-    expect(new Set(stages.map((s) => s.id)).size).toBe(stages.length);
-    // Every stage must be raceable as one of the project's own hosts (the race API checks this).
-    for (const stage of stages) {
-      expect(stage.url).toMatch(/^https:\/\/[a-z0-9.-]+$/);
-      expect(OWN_HOST_PATTERN.test(new URL(stage.url).hostname)).toBe(true);
+describe("lanes", () => {
+  it("has a preset per seat, each on a frozen snapshot host the race API counts as ours", () => {
+    expect(Object.keys(RACE_PRESETS)).toEqual(["astro", "astro-optimized", "next"]);
+    expect(LANE_PRESETS).toEqual({ a: "astro", b: "astro-optimized", c: "next" });
+    for (const [id, preset] of Object.entries(RACE_PRESETS)) {
+      expect(LANE_PRESETS[preset.lane]).toBe(id);
+      expect(OWN_HOST_PATTERN.test(new URL(preset.url).hostname), preset.url).toBe(true);
+      expect(buildForUrl(`${preset.url}boom-pumps/hr40-5rz/`)).toBe(id);
     }
+    expect(new URL(RACE_PRESETS["astro-optimized"].url).hostname).toBe("site-race-astro-optimized.a-tekhtelev.workers.dev");
   });
-  it("finds a stage by any URL on its host", () => {
-    expect(stageForUrl(`${latestStage.url}/boom-pumps/hr40-5rz/`)?.id).toBe(latestStage.id);
-    expect(stageForUrl("https://example.com/")).toBeNull();
-    expect(stageById("original").short).toBe("Original");
-    for (const stage of stages) expect(stageForUrl(`${stage.url}/pumps/`)?.id, stage.url).toBe(stage.id);
-  });
-  it("labels each deployment the race loads with the build it serves", () => {
-    const deployments: [string, StageId][] = [
-      ["https://hrconcretepumps.pages.dev/", "original"],
-      ["https://8a5d5231.hr-concrete-pumps-next.pages.dev/boom-pumps/hr40-5rz/", "prefetch"],
-      ["https://92ecff30.hr-concrete-pumps-next.pages.dev/", "tuned"],
-      ["https://eeb1e9f7.hr-concrete-pumps-next.pages.dev/", "deferred"],
-      ["https://124fd5ad.hr-concrete-pumps-next.pages.dev/", "compile"],
-      // The Pages production alias moves with every deploy: it is the newest Pages build.
-      ["https://hr-concrete-pumps-next.pages.dev/", "compile"],
-      // The race presets are the frozen logo-free snapshots of the original and the featured stage.
-      [RACE_PRESETS.astro.url, "original"],
-      [RACE_PRESETS.next.url, "compile"],
-      ["https://hr-concrete-pumps-next-edge.a-tekhtelev.workers.dev/", "edge"],
+  it("labels races saved on past hosts with the build they served", () => {
+    const past: [string, string][] = [
+      ["https://demo.hrconcretepumps.pages.dev/", "astro"],
+      ["https://hrconcretepumps.pages.dev/pumps/", "astro"],
+      ["https://demo.hr-concrete-pumps-next.pages.dev/", "next"],
+      ["https://124fd5ad.hr-concrete-pumps-next.pages.dev/", "next"],
+      ["https://hr-concrete-pumps-next.pages.dev/", "next"],
+      ["https://hr-concrete-pumps-next-edge.a-tekhtelev.workers.dev/", "next"],
     ];
-    for (const [url, id] of deployments) expect(stageForUrl(url)?.id, url).toBe(id);
-  });
-  it("races a stage's logo-free demo copy when it has one, and every other stage on its own deployment", () => {
-    const alias = new URL("https://hr-concrete-pumps-next.pages.dev/");
-    expect(featuredStage.id).toBe("compile");
-    expect(latestStage.id).toBe("edge");
-    // The default race, before and after, loads the demo copies.
-    expect(raceUrl("original")).toBe(stageById("original").demoUrl);
-    expect(raceUrl(featuredStage.id)).toBe(featuredStage.demoUrl);
-    for (const stage of stages) {
-      // No stage claims the moving alias as its own URL.
-      expect(new URL(stage.url).host).not.toBe(alias.host);
-      if (stage.demoUrl) {
-        expect(OWN_HOST_PATTERN.test(new URL(stage.demoUrl).host)).toBe(true);
-        expect(raceUrl(stage.id)).toBe(stage.demoUrl);
-        expect(stageForUrl(`${stage.demoUrl}/pumps/`)?.id).toBe(stage.id);
-      } else expect(raceUrl(stage.id)).toBe(stage.url);
+    for (const [url, build] of past) {
+      expect(buildForUrl(url), url).toBe(build);
+      expect(OWN_HOST_PATTERN.test(new URL(url).hostname), url).toBe(true);
     }
+    expect(buildForUrl("https://example.com/")).toBeNull();
   });
-  it("matches report runs to stages", () => {
-    expect(runFor("original")?.base).toBe("https://hrconcretepumps.pages.dev");
-    expect(runFor("port")?.build).toBe("3844a6b");
-    const model = stageMetrics("original", "/boom-pumps/hr40-5rz/", "mobile");
-    expect(model?.lcp).toBeGreaterThan(10_000);
-    expect(stageMetrics("original", "*", "mobile")?.pageKb).toBeGreaterThan(0);
+  it("names each lane by its seat before a race, and a visitor's site as theirs", () => {
+    expect(identityOf(null, "a")).toMatchObject({ kind: "original", label: "Astro original" });
+    expect(identityOf(null, "b")).toMatchObject({ kind: "optimized", label: "Astro optimized" });
+    expect(identityOf(null, "c")).toMatchObject({ kind: "next", label: "Next.js" });
+    const visitor = { url: "https://example.com/", label: "example.com", stack: "Challenger", preset: null, own: false };
+    expect(identityOf(visitor, "c")).toMatchObject({ kind: "visitor", label: "example.com" });
+    expect(isOwnLane({ url: "https://demo.hrconcretepumps.pages.dev/", label: "x", stack: "", preset: null })).toBe(true);
   });
-  it("takes medians", () => {
-    expect(median([3, 1, 2])).toBe(2);
-    expect(median([4, 1, 2, 3])).toBe(2.5);
-    expect(median([])).toBeNull();
+  it("seats lanes by what they raced, whatever their letter", () => {
+    const info = (preset: keyof typeof RACE_PRESETS) => ({ url: RACE_PRESETS[preset].url, label: preset, stack: "", preset, own: true });
+    expect(seatingOf([{ id: "a", info: info("next") }, { id: "b", info: info("astro") }, { id: "c", info: info("astro-optimized") }]))
+      .toEqual({ original: "b", optimized: "c", challenger: "a" });
+    // A seat claimed twice cannot be trusted: the default seating stands.
+    expect(seatingOf([{ id: "a", info: info("next") }, { id: "b", info: info("next") }, { id: "c", info: info("astro") }])).toEqual(SEAT_LANE);
   });
 });

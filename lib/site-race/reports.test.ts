@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { RACE_PRESETS } from "../../packages/contracts/src/site-race";
 import { newReportId } from "../../apps/site-race-api/src/report";
-import { featuredStage, raceUrl, stageForUrl } from "./journey";
+import { buildForUrl, identityOf } from "./lanes";
 import { parseRaceLog, REPORT_ID, reportLink, setupOf } from "./reports";
 import { foldRaceLog } from "./use-race";
 
@@ -15,20 +14,23 @@ describe("saved reports", () => {
     expect(state.source).toBe("report");
     expect(state.lanes.a.metrics && state.lanes.b.metrics).toBeTruthy();
     expect(state.lanes.a.frames.length).toBeGreaterThan(5);
-    expect(setupOf(state)).toEqual({ page: "model", stage: featuredStage.id, profile: "mobile" });
+    expect(setupOf(state)).toEqual({ page: "model", profile: "mobile" });
   });
 
-  it("give a race against what the default stage loads to that stage", () => {
+  it("keep their labels: two-lane races of the original vs Next.js, on hosts the race no longer loads", () => {
     const state = foldRaceLog(log("recorded-mobile-home"), "report");
-    // The recordings raced the stage's demo copy as it was then (a past demo host); it still
-    // resolves to the stage, while a new default race loads the frozen snapshot.
-    expect(stageForUrl(state.lanes.b.info?.url)?.id).toBe(featuredStage.id);
-    expect(new URL(raceUrl(featuredStage.id)).host).toBe(new URL(RACE_PRESETS.next.url).host);
-    expect(setupOf(state)).toEqual({ page: "home", stage: featuredStage.id, profile: "mobile" });
+    // The recordings raced the demo copies of their time (past demo hosts).
+    expect(buildForUrl(state.lanes.a.info?.url)).toBe("astro");
+    expect(buildForUrl(state.lanes.b.info?.url)).toBe("next");
+    expect(identityOf(state.lanes.b.info, "b")).toMatchObject({ kind: "next", label: "Next.js" });
+    expect(state.lanes.c.info).toBeNull();
+    expect(setupOf(state)).toEqual({ page: "home", profile: "mobile" });
   });
 
-  it("give a race against the production alias to the default stage too", () => {
-    expect(stageForUrl(RACE_PRESETS.next.url)?.id).toBe(featuredStage.id);
+  it("are not a setup when a visitor's site raced", () => {
+    const state = foldRaceLog(log("recorded-mobile-home"), "report");
+    const visitor = { ...state, lanes: { ...state.lanes, c: { ...state.lanes.c, info: { url: "https://example.com/", label: "example.com", stack: "Challenger", preset: null, own: false } } } };
+    expect(setupOf(visitor)).toBeNull();
   });
 
   it("carry the report id the Worker saved them under", () => {

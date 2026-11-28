@@ -3,14 +3,13 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CheckCircle2, CircleAlert, CircleX, Gauge, Microscope, Table2 } from "lucide-react";
 import type { LaneId, LaneMetrics, RaceProfile, WaterfallEntry } from "@/packages/contracts/src/site-race";
-import type { LaneState, RaceState } from "@/lib/site-race/use-race";
+import { lanesOf, type LaneState, type RaceState } from "@/lib/site-race/use-race";
 import { band, performanceScore, type ScoreBand, type ScoreMetric } from "@/lib/site-race/lighthouse-score";
 import { progressFromFrames, speedIndex, visuallyComplete, type ProgressPoint } from "@/lib/site-race/visual-progress";
-import { capOf, kb, lcpOrCap, ms, tbtCensored, type Pending } from "@/lib/site-race/scoring";
+import { capOf, kb, lcpOrCap, ms, tbtCensored } from "@/lib/site-race/scoring";
+import type { Pending } from "@/lib/site-race/standings";
 import { toneClass, usePrefersReducedMotion, type LaneIdentity } from "./race-shared";
 import styles from "./race-insights.module.css";
-
-const LANES: LaneId[] = ["a", "b"];
 
 export type LaneProgress = { points: ProgressPoint[]; si: number | null; complete: number | null; capped: boolean };
 
@@ -27,30 +26,29 @@ const firstPageFrames = (lane: LaneState) => {
  * race that marks where each first page ended is computed as soon as both are in (the frames the
  * visit adds later change nothing); an older race without that mark waits for the end of the race.
  */
-export function useVisualProgress(state: RaceState): Record<LaneId, LaneProgress> | null {
-  const [result, setResult] = useState<Record<LaneId, LaneProgress> | null>(null);
-  const { a, b } = state.lanes;
-  const cutKnown = firstPageCut(a) != null && firstPageCut(b) != null;
-  const ready = state.status === "finished" || (!!a.metrics && !!b.metrics && cutKnown);
-  // Recompute only when the first page's frames change, not on every frame of the visit.
-  const framesA = useMemo(() => (ready ? firstPageFrames(a) : null), [ready, a.frames.length, firstPageCut(a)]); // eslint-disable-line react-hooks/exhaustive-deps
-  const framesB = useMemo(() => (ready ? firstPageFrames(b) : null), [ready, b.frames.length, firstPageCut(b)]); // eslint-disable-line react-hooks/exhaustive-deps
-  const keyA = framesA ? `${framesA.length}@${framesA.at(-1)?.t}` : "";
-  const keyB = framesB ? `${framesB.length}@${framesB.at(-1)?.t}` : "";
+export function useVisualProgress(state: RaceState): Partial<Record<LaneId, LaneProgress>> | null {
+  const [result, setResult] = useState<Partial<Record<LaneId, LaneProgress>> | null>(null);
+  const lanes = lanesOf(state);
+  const cutKnown = lanes.every((id) => firstPageCut(state.lanes[id]) != null);
+  const ready = state.status === "finished" || (lanes.every((id) => !!state.lanes[id].metrics) && cutKnown);
+  // Recompute only when a first page's frames change, not on every frame of the visit.
+  const key = ready ? lanes.map((id) => { const frames = firstPageFrames(state.lanes[id]); return `${id}:${frames.length}@${frames.at(-1)?.t}`; }).join("|") : "";
   useEffect(() => {
-    if (!framesA || !framesB) { setResult(null); return; }
+    if (!key) { setResult(null); return; }
     let cancelled = false;
     void (async () => {
-      const out = {} as Record<LaneId, LaneProgress>;
-      for (const [id, frames, lane] of [["a", framesA, a], ["b", framesB, b]] as const) {
-        const points = await progressFromFrames(frames);
+      const out: Partial<Record<LaneId, LaneProgress>> = {};
+      for (const id of lanes) {
+        const lane = state.lanes[id];
+        const points = await progressFromFrames(firstPageFrames(lane));
         out[id] = { points, si: speedIndex(points), complete: visuallyComplete(points), capped: !!lane.metrics?.capped };
       }
       if (!cancelled) setResult(out);
     })().catch(() => { if (!cancelled) setResult(null); });
     return () => { cancelled = true; };
+    // The key names every lane's first-page frames: nothing else changes the result.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keyA, keyB]);
+  }, [key]);
   return result;
 }
 
@@ -76,19 +74,20 @@ function useCountUp(target: number | null, reduced: boolean, duration = 1200) {
   return value;
 }
 
-export function RaceScorecard({ state, progress, identity }: { state: RaceState; progress: Record<LaneId, LaneProgress> | null; identity: (id: LaneId) => LaneIdentity }) {
+export function RaceScorecard({ state, progress, identity }: { state: RaceState; progress: Partial<Record<LaneId, LaneProgress>> | null; identity: (id: LaneId) => LaneIdentity }) {
+  const lanes = lanesOf(state);
   return (
     <section className={styles.panel} aria-labelledby="scorecard-title" id="race-scorecard" style={{ scrollMarginTop: 20 }}>
       <header className={styles.panelHead}>
         <h3 id="scorecard-title"><Gauge size={18} aria-hidden="true" /> Scorecard</h3>
         <p>Lighthouse-style estimate: Lighthouse 10&apos;s weights and scoring curves applied to this race&apos;s numbers. Speed Index comes from the screencast frames. Not an official Lighthouse report.</p>
       </header>
-      <div className={styles.scoreGrid}>
-        {LANES.map((id) => {
+      <div className={styles.scoreGrid} data-lanes={lanes.length}>
+        {lanes.map((id) => {
           const metrics = state.lanes[id].metrics;
-          return metrics ? <ScoreRing key={id} metrics={metrics} profile={state.profile} si={progress?.[id].si ?? null} who={identity(id)} pending={!progress} /> : null;
+          return metrics ? <ScoreRing key={id} metrics={metrics} profile={state.profile} si={progress?.[id]?.si ?? null} who={identity(id)} pending={!progress} /> : null;
         })}
-        <ProgressChart progress={progress} state={state} identity={identity} />
+        <ProgressChart progress={progress} lanes={lanes} identity={identity} />
       </div>
     </section>
   );
@@ -146,8 +145,10 @@ function useWidth<T extends HTMLElement>(fallback: number) {
   return [ref, width] as const;
 }
 
-/** Visual completeness over time, both lanes on one axis. */
-function ProgressChart({ progress, state, identity }: { progress: Record<LaneId, LaneProgress> | null; state: RaceState; identity: (id: LaneId) => LaneIdentity }) {
+/** Visual completeness over time, every lane on one axis. */
+function ProgressChart({ progress: partial, lanes: all, identity }: { progress: Partial<Record<LaneId, LaneProgress>> | null; lanes: LaneId[]; identity: (id: LaneId) => LaneIdentity }) {
+  const LANES = all.filter((id) => !!partial?.[id]);
+  const progress = partial as Record<LaneId, LaneProgress> | null;
   const [hoverT, setHoverT] = useState<number | null>(null);
   const [table, setTable] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -216,7 +217,7 @@ function ProgressChart({ progress, state, identity }: { progress: Record<LaneId,
         </table>
       ) : (
         <div className={styles.plot} ref={plotRef}>
-          <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Visual progress over time for both lanes. Use the arrow keys to move the readout." tabIndex={0}
+          <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Visual progress over time for every lane. Use the arrow keys to move the readout." tabIndex={0}
             onPointerMove={onMove} onPointerLeave={() => setHoverT(null)} onKeyDown={onKey} onBlur={() => setHoverT(null)}>
             {[0, 0.25, 0.5, 0.75, 1].map((p) => (
               <g key={p}>
@@ -262,20 +263,19 @@ const visitShown = (m: LaneMetrics | null, waiting: boolean | undefined) => !!m 
 
 export function UnderTheHood({ state, identity, pending = {} }: { state: RaceState; identity: (id: LaneId) => LaneIdentity; pending?: Pending }) {
   const [tab, setTab] = useState<Tab>("lcp");
+  const lanes = lanesOf(state);
   const tabs: { id: Tab; label: string }[] = [
     { id: "lcp", label: "LCP element" },
     { id: "images", label: "Image bytes" },
     { id: "waterfall", label: "Waterfall" },
-    ...(visitShown(state.lanes.a.metrics, pending.a) || visitShown(state.lanes.b.metrics, pending.b) ? [{ id: "journey" as Tab, label: "Tap & repeat visit" }] : []),
+    ...(lanes.some((id) => visitShown(state.lanes[id].metrics, pending[id])) ? [{ id: "journey" as Tab, label: "Tap & repeat visit" }] : []),
   ];
-  const a = state.lanes.a.metrics;
-  const b = state.lanes.b.metrics;
-  if (!a || !b) return null;
+  if (!lanes.every((id) => state.lanes[id].metrics)) return null;
   return (
     <section className={styles.panel} aria-labelledby="hood-title">
       <header className={styles.panelHead}>
         <h3 id="hood-title"><Microscope size={18} aria-hidden="true" /> Under the hood</h3>
-        <p>What actually changed between the two builds — read from the same browsers that ran the race.</p>
+        <p>What actually differs between the builds — read from the same browsers that ran the race.</p>
       </header>
       <div className={styles.tabs} role="tablist" aria-label="Race details">
         {tabs.map((item) => (
@@ -310,6 +310,7 @@ function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
 }
 
 function LcpSpotlight({ state, identity }: { state: RaceState; identity: (id: LaneId) => LaneIdentity }) {
+  const LANES = lanesOf(state);
   return (
     <div className={styles.spotGrid}>
       {LANES.map((id) => {
@@ -396,6 +397,7 @@ function LcpSpotlight({ state, identity }: { state: RaceState; identity: (id: La
 const FORMAT_LABEL: Record<string, string> = { png: "PNG", jpeg: "JPEG", webp: "WebP", avif: "AVIF", svg: "SVG", gif: "GIF", ico: "ICO", other: "Other" };
 
 function ImageBytes({ state, identity }: { state: RaceState; identity: (id: LaneId) => LaneIdentity }) {
+  const LANES = lanesOf(state);
   const [table, setTable] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const formats = useMemo(() => {
@@ -480,6 +482,7 @@ const TYPE_TAG: Record<WaterfallEntry["type"], string> = { document: "HTML", scr
 const tail = (path: string, max = 42) => (path.length > max ? `…${path.slice(-(max - 1))}` : path);
 
 function Waterfall({ state, identity }: { state: RaceState; identity: (id: LaneId) => LaneIdentity }) {
+  const LANES = lanesOf(state);
   const [hover, setHover] = useState<string | null>(null);
   const LIMIT = 22;
   const lanes = LANES.map((id) => {
@@ -531,6 +534,7 @@ function Waterfall({ state, identity }: { state: RaceState; identity: (id: LaneI
 
 /** What happened after the first page: the tap to the second page, and the repeat visit with the cache on. */
 function JourneyDetail({ state, identity, pending }: { state: RaceState; identity: (id: LaneId) => LaneIdentity; pending: Pending }) {
+  const LANES = lanesOf(state);
   const t = (value: number | null | undefined, cap: number) => (value == null ? `> ${ms(cap)}` : ms(value));
   return (
     <div className={`${styles.spotGrid} ${styles.journeyGrid}`}>

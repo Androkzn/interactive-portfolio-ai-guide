@@ -1,6 +1,7 @@
 .race {
   --astro: #ff8a4c;
   --next: #b9aeff;
+  --optimized: #ffa3dc;
   --challenger: #5fd4ff;
   --tone: #d4ff76;
   --race-bg: #161715;
@@ -24,11 +25,14 @@
 /* --tone: light tint for headline words and chip backgrounds (with dark text).
    --mark: the series colour for bars, lines, rings and flags — validated with the
    dataviz palette checker against the dark panel (#20221f): lightness band, CVD
-   and normal-vision separation, 3:1 contrast. Body text never takes either. */
+   and normal-vision separation, 3:1 contrast. Body text never takes either. The optimized Astro
+   lane's #b9459f was added for the three-lane race and checked against all three, every pair
+   (worst: deutan ΔE 9.4 vs the green, normal-vision ΔE 17 vs the purple). */
 .toneAstro { --tone: var(--astro); --mark: #d95926; }
+.toneOptimized { --tone: var(--optimized); --mark: #b9459f; }
 .toneNext { --tone: var(--next); --mark: #9085e9; }
 .toneChallenger { --tone: var(--challenger); --mark: #199e70; }
-.title .toneAstro, .title .toneNext { color: var(--tone); }
+.title .toneAstro, .title .toneNext, .title .toneOptimized { color: var(--tone); }
 .key { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--mark); vertical-align: 1px; }
 .star { color: var(--race-ink); }
 
@@ -106,8 +110,8 @@
 .savedNote button:hover { border-color: #6c6893; }
 .savedNote a { max-width: 100%; color: #cfc8ff; overflow-wrap: anywhere; font-family: var(--font-code); }
 
-/* Lanes */
-.arena { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2.4vw, 34px); }
+/* Lanes: one column per lane (two in races saved before the three-lane race, three since). */
+.arena { display: grid; grid-template-columns: repeat(var(--lanes, 2), minmax(0, 1fr)); gap: clamp(12px, 2vw, 28px); }
 .lane { position: relative; display: grid; gap: 14px; align-content: start; min-width: 0; padding: clamp(12px, 1.6vw, 20px); border: 1px solid var(--race-line); border-radius: 20px; background: var(--race-panel); color: var(--race-ink); transition: border-color .4s, box-shadow .4s; }
 .laneWinner { border-color: var(--mark); box-shadow: 0 0 0 1px var(--mark), 0 18px 60px color-mix(in srgb, var(--mark) 30%, transparent); }
 .laneHead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -333,4 +337,61 @@
 @media (max-width: 400px) {
   .finishBadge, .behindBadge { right: 6px; left: 6px; width: fit-content; margin-inline: auto; transform: none; text-align: center; white-space: normal; }
   .marks li b { font-size: var(--text-meta); white-space: nowrap; }
+}
+
+/* The head-to-heads of a three-lane race: which one the rounds below show. */
+.matchups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px; margin: 30px 0 0; padding: 4px; border: 1px solid var(--race-line); border-radius: 16px; background: #0f100e; }
+.matchups button { display: grid; gap: 3px; justify-items: start; min-height: 54px; padding: 9px 14px; color: var(--race-muted); border-radius: 12px; background: transparent; text-align: left; }
+.matchups button b { color: var(--race-ink); font-size: var(--text-caption); font-weight: 800; }
+.matchups button small { font: 700 var(--text-micro)/1.2 var(--font-code); letter-spacing: .06em; text-transform: uppercase; }
+.matchups button span { font-size: var(--text-meta); }
+.matchups button[aria-selected="true"] { color: #2b2b2b; background: #e9e7ff; }
+.matchups button[aria-selected="true"] b { color: #111; }
+.matchups button:not([aria-selected="true"]):hover { background: #ffffff0f; }
+.matchups + .scoreboard { margin-top: 18px; }
+
+/* Standings: every lane's value per metric, ranked from the decided head-to-heads. */
+.standings { margin-top: 26px; padding: clamp(14px, 2vw, 22px); border: 1px solid var(--race-line); border-radius: 18px; background: var(--race-panel); }
+.standings h3 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
+.standings > p { margin: 6px 0 14px; color: var(--race-muted); font-size: var(--text-caption); }
+.places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.places li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; padding: 10px 12px; border: 1px solid var(--race-line); border-radius: 12px; background: #1a1b19; }
+.places li b { grid-row: span 2; color: var(--race-ink); font: 800 1.6rem/1 var(--font-code); }
+.places li span { color: var(--race-ink); font-weight: 800; font-size: var(--text-caption); }
+.places li small { color: var(--race-muted); font-size: var(--text-meta); }
+.placeFirst { border-color: var(--mark) !important; box-shadow: 0 0 0 1px var(--mark); }
+.rankTable { width: 100%; border-collapse: collapse; font-size: var(--text-caption); }
+.rankTable th, .rankTable td { padding: 8px 6px; border-top: 1px solid #30332e; text-align: right; vertical-align: middle; }
+.rankTable thead th { color: var(--race-ink); font-weight: 800; border-top: 0; }
+.rankTable th[scope="row"] { color: var(--race-ink); font-weight: 600; text-align: left; }
+.rankTable thead th:first-child { text-align: left; color: var(--race-muted); font-weight: 700; }
+.rankTable td { color: var(--race-muted); font-family: var(--font-code); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rankBest { color: var(--race-ink) !important; }
+.rankBest::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--mark); vertical-align: 1px; }
+.rankScroll { overflow-x: auto; }
+
+/* Three lanes. Phones (≤ 620 px): stacked, each lane a row with its screen on the left and its
+   numbers beside it, so all three fit on a few screens instead of three columns of 110 px. */
+@media (max-width: 620px) {
+  .arena[data-lanes="3"] { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .arena[data-lanes="3"] .lane { grid-template-columns: minmax(104px, 38%) minmax(0, 1fr); grid-template-areas: "head head" "device info"; align-items: start; column-gap: 12px; }
+  .arena[data-lanes="3"] .laneHead { grid-area: head; flex-direction: row; justify-content: space-between; align-items: center; }
+  .arena[data-lanes="3"] .clock { justify-items: end; }
+  .arena[data-lanes="3"] .device { grid-area: device; width: 100%; }
+  .arena[data-lanes="3"] .deviceDesktop { grid-column: 1 / -1; }
+  .arena[data-lanes="3"] .laneInfo { grid-area: info; display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .arena[data-lanes="3"] .deviceDesktop ~ .laneInfo { grid-column: 1 / -1; grid-row: auto; }
+}
+.laneInfo { display: contents; }
+/* Track: room for the longest role ("Challenger") beside each bar. */
+.track[data-lanes="3"] .trackLane { grid-template-columns: 104px 1fr; }
+.track[data-lanes="3"] .trackScale { margin-left: 116px; }
+@media (max-width: 620px) {
+  .track[data-lanes="3"] .trackLane { grid-template-columns: 82px 1fr; }
+  .track[data-lanes="3"] .trackScale { margin-left: 88px; }
+  /* The standings fit a phone: smaller type, values may wrap, no sideways scroll for three lanes. */
+  .rankTable { font-size: var(--text-meta); }
+  .rankTable th, .rankTable td { padding: 7px 3px; }
+  .rankTable td { white-space: normal; }
+  .rankBest::before { width: 6px; height: 6px; margin-right: 3px; }
 }

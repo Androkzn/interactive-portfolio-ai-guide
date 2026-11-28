@@ -3,17 +3,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, Check, Crown, Flag, Gauge, Monitor, Pause, Play, Smartphone, Swords, Timer, X } from "lucide-react";
 import type { LaneId, MarkName, RaceCaps, RaceLink, RacePageId, RaceProfile } from "@/packages/contracts/src/site-race";
-import { RACE_PAGES } from "@/packages/contracts/src/site-race";
-import { frameAt, idleRace, pendingLanes, useRace, verdictFinal, verdictOf, type LaneState, type RaceState } from "@/lib/site-race/use-race";
+import { CHALLENGER_LANE, LANE_PRESETS, RACE_PAGES, RACE_PRESETS } from "@/packages/contracts/src/site-race";
+import { frameAt, idleRace, lanesOf, pendingLanes, resultOf, useRace, verdictFinal, type LaneState, type RaceRequest, type RaceState } from "@/lib/site-race/use-race";
 import { REPORT_ID, setupKey, setupOf } from "@/lib/site-race/reports";
-import { formatValue, kb, ms, weightCensored, type Round, type Verdict } from "@/lib/site-race/scoring";
-import { featuredStage, raceUrl, stageForUrl, stages, type StageId } from "@/lib/site-race/journey";
+import { formatValue, kb, ms, weightCensored, type Round, type Side, type Verdict } from "@/lib/site-race/scoring";
+import { laneOf, leaderOf, type Duel, type RaceResult } from "@/lib/site-race/standings";
 import { RaceScorecard, UnderTheHood, useVisualProgress } from "./race-insights";
 import { capSeconds, FullPageLine, PatienceWhy } from "./patience";
 import { finishTime, isCapped, laneClock, laneIdentity, stoppedLoading, toneClass, useClock, usePrefersReducedMotion, type LaneIdentity } from "./race-shared";
 import styles from "./site-race.module.css";
 
-const LANES: LaneId[] = ["a", "b"];
 const MARKS: { name: MarkName; label: string }[] = [
   { name: "ttfb", label: "TTFB" },
   { name: "fcp", label: "FCP" },
@@ -34,16 +33,16 @@ const PHASE_LABEL: Record<LaneState["phase"], string> = {
   failed: "Did not finish",
 };
 /** The fine print, with the caps the race shown ran under (the current ones before any race). */
-const fairnessNote = (caps: RaceCaps) => `Before the clock starts, both sites are visited once at full speed in a discarded session (every page of the visit), so both CDN caches are warmed identically; that load also weighs each first page in full. The timed load then starts with a cold browser (no cache, no open connections). The home page is watched until it is fully loaded and has been quiet for 5 s. One still loading at ${capSeconds(caps.firstPageMs)}, a visitor's patience, is stopped there; one that loaded in time may take those 5 s to show it is quiet. Its rounds are scored the moment both home pages are done. Then each lane, in the same order: the home page again with the cache on (${capSeconds(caps.repeatMs)} at most), then two taps through the site (${capSeconds(caps.tapMs)} each); their rounds fill in as they finish. Before each step the previous page may finish downloading, so every step measures itself.`;
+const fairnessNote = (caps: RaceCaps) => `Before the clock starts, every site is visited once at full speed in a discarded session (every page of the visit), so every CDN cache is warmed identically; that load also weighs each first page in full. Each site gets its own Chrome, and the timed loads then start together with a cold browser (no cache, no open connections). The home page is watched until it is fully loaded and has been quiet for 5 s. One still loading at ${capSeconds(caps.firstPageMs)}, a visitor's patience, is stopped there; one that loaded in time may take those 5 s to show it is quiet. Its rounds are scored the moment every home page is done. Then each lane, in the same order: the home page again with the cache on (${capSeconds(caps.repeatMs)} at most), then two taps through the site (${capSeconds(caps.tapMs)} each); their rounds fill in as they finish. Before each step the previous page may finish downloading, so every step measures itself.`;
 /**
  * The race's plan as the visitor sees it: one step per stage of the visit. A step is done when
- * both lanes have moved past it, so the bar always shows the slower lane's progress. The first
+ * every lane has moved past it, so the bar always shows the slowest lane's progress. The first
  * page's scores arrive after the second step; the last step is the visit's rounds coming in.
  * Challenger races (a visitor's site) stop after the first page.
  */
 type ProgressStep = { id: string; label: string; phases: LaneState["phase"][] };
 const PROGRESS_STEPS: ProgressStep[] = [
-  { id: "start", label: "Starting two Chromes", phases: ["queued", "launching"] },
+  { id: "start", label: "Starting the Chromes", phases: ["queued", "launching"] },
   { id: "home", label: "Home page, cold", phases: ["loading", "settling", "inspecting"] },
   { id: "repeat", label: "Return visit", phases: ["revisiting"] },
   { id: "taps", label: "Taps through the site", phases: ["navigating"] },
@@ -68,16 +67,22 @@ function dropReportParam() {
 
 export type SiteRaceProps = {
   page: RacePageId;
-  stage: StageId;
   profile: RaceProfile;
   onPage: (page: RacePageId) => void;
-  onStage: (stage: StageId) => void;
   onProfile: (profile: RaceProfile) => void;
-  /** Increments when another part of the page asks for a race (the journey's "Race this stage"). */
-  startSignal: number;
 };
 
-export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, startSignal }: SiteRaceProps) {
+/** What a race between the builds loads: every seat's preset, by name (the Worker resolves it). */
+const DEFAULT_LANES = { a: LANE_PRESETS.a, b: LANE_PRESETS.b, c: LANE_PRESETS.c };
+/** Short names for the head-to-heads (placeholders until the page's copy names them). */
+const MATCHUP_TEXT: Record<Duel["id"], { kicker: string; title: string }> = {
+  challenge: { kicker: "The challenge", title: "Optimized Astro vs the challenger" },
+  caseStudy: { kicker: "The case study", title: "Astro: original → optimized" },
+  pair: { kicker: "Head to head", title: "This race" },
+  outer: { kicker: "Head to head", title: "Original vs challenger" },
+};
+
+export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   const { state, runLive, runReplay, openReport, show, stop } = useRace();
   const reduced = usePrefersReducedMotion();
   const [challenge, setChallenge] = useState("");
@@ -92,6 +97,8 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
   /** A race the visitor started offers its scoreboard with a floating pill (never scrolls by itself). */
   const [offerScores, setOfferScores] = useState(false);
   const [boardSeen, setBoardSeen] = useState(false);
+  /** Which head-to-head the rounds show: the challenge first, the story's open question. */
+  const [matchup, setMatchup] = useState<Duel["id"]>("challenge");
 
   const racing = state.status === "connecting" || state.status === "racing";
   const now = useClock(racing || replaying);
@@ -100,40 +107,48 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
   // The results open together, once the whole visit is scored (or the race was stopped): a scoreboard
   // with rounds still to come read as broken while the lanes were still racing.
   const resultsOpen = state.status === "finished" || state.status === "failed" || final;
-  const verdict: Verdict | null = useMemo(
-    () => verdictOf(state),
-    // verdictOf reads only the lanes' metrics and which lanes are still on their visit.
+  const lanes = lanesOf(state);
+  const result: RaceResult | null = useMemo(
+    () => resultOf(state),
+    // resultOf reads only the lanes (their metrics and what they raced) and which are still on their visit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.lanes.a.metrics, state.lanes.b.metrics, pending.a, pending.b],
+    [state.lanes, pending.a, pending.b, pending.c],
   );
+  const duel = result ? result.duels.find((item) => item.id === matchup) ?? result.duels[0] : null;
+  const verdict: Verdict | null = duel?.verdict ?? null;
   const firstRounds = verdict?.rounds.filter((round) => round.part === "first-page").length ?? 0;
   const firstRoundsRef = useRef(firstRounds);
   firstRoundsRef.current = firstRounds;
-  const winnerLane = verdict && verdict.winner !== "tie" ? verdict.winner : null;
-  const identity = (id: LaneId) => laneIdentity(state.lanes[id], id, stage);
+  // The lane that glows: alone in first place across every head-to-head of the race.
+  const winnerLane = leaderOf(result);
+  const identity = (id: LaneId) => laneIdentity(state.lanes[id], id);
+  /** "Next.js 4–2" for a decided head-to-head, "a draw" otherwise. */
+  const duelLine = (d: Duel) => {
+    const v = d.verdict;
+    if (v.winner === "tie") return `a draw (${v.roundsWon.a}–${v.roundsWon.b})`;
+    const w = v.winner, l: Side = w === "a" ? "b" : "a";
+    return `${identity(laneOf(d, w)).label} ${v.roundsWon[w]}–${v.roundsWon[l]}`;
+  };
   // One line under the progress: who is through and who we are still waiting for, then the winner.
   const raceStatus = (() => {
     if (state.source === "report" && state.recordedAt) return `Saved race from ${when(state.recordedAt)}`;
     if (state.source === "replay" && state.recordedAt) return `Recorded race from ${when(state.recordedAt)}`;
-    if (state.status === "finished" && verdict) {
-      if (verdict.winner === "tie") return "Race complete · A draw";
-      const w = verdict.winner, l = w === "a" ? "b" : "a";
-      return `Race complete · Winner: ${identity(w).label} (${verdict.roundsWon[w]}–${verdict.roundsWon[l]})`;
+    if (state.status === "finished" && result) {
+      if (result.duels.length === 1) return `Race complete · ${duelLine(result.duels[0]).replace(/^a draw/, "A draw")}`;
+      return `Race complete · ${result.duels.map((d) => `${MATCHUP_TEXT[d.id].kicker}: ${duelLine(d)}`).join(" · ")}`;
     }
     if (racing) {
-      const done = LANES.filter((id) => state.lanes[id].complete);
-      if (done.length === 2) return "Both finished · scoring…";
-      if (done.length === 1) {
-        const other = LANES.find((id) => id !== done[0])!;
-        return `${identity(done[0]).label} finished first · waiting for ${identity(other).label}…`;
-      }
+      const done = lanes.filter((id) => state.lanes[id].complete);
+      const waiting = lanes.filter((id) => !state.lanes[id].complete);
+      if (done.length === lanes.length) return "All finished · scoring…";
+      if (done.length > 0) return `${done.map((id) => identity(id).label).join(" and ")} finished · waiting for ${waiting.map((id) => identity(id).label).join(" and ")}…`;
     }
     return null;
   })();
   // How loud the line is: the finish moments are the news of the race, the rest is fine print.
   const statusKind = notice || state.status === "failed" ? "note"
     : state.status === "finished" && verdict && state.source === "live" ? "complete"
-    : racing && LANES.some((id) => state.lanes[id].complete) ? "waiting"
+    : racing && lanes.some((id) => state.lanes[id].complete) ? "waiting"
     : "note";
   const progress = useVisualProgress(state);
 
@@ -179,7 +194,7 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
   // it (the last page settled, ~30 s in), which would squash a 10 s first page into a third of the axis;
   // once a lane's first page is measured, frames after it stop counting toward the scale.
   const maxT = useMemo(() => {
-    const ends = LANES.flatMap((id) => {
+    const ends = lanesOf(state).flatMap((id) => {
       const lane = state.lanes[id];
       const cut = lane.metrics?.observedMs;
       const frames = cut == null ? lane.frames : lane.frames.filter((frame) => frame.t <= cut + 500);
@@ -210,19 +225,19 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
     setReplaying(true);
   };
 
-  // The arena shows only the race for the selected page, stage and device. Changing any of
-  // them clears a finished race back to an empty grid; a running race is never replaced.
+  // The arena shows only the race for the selected page and device. Changing either clears a
+  // finished race back to an empty grid; a running race is never replaced.
   useEffect(() => {
     const current = stateRef.current;
     if (current.status === "idle" || current.status === "connecting" || current.status === "racing") return;
     const shown = setupOf(current);
-    if (shown && setupKey(shown) === setupKey({ page, stage, profile })) return;
+    if (shown && setupKey(shown) === setupKey({ page, profile })) return;
     setScrub(null);
     setReplaying(false);
     setNotice(null);
     dropReportParam();
     show(idleRace(profile));
-  }, [page, stage, profile, show]);
+  }, [page, profile, show]);
 
   // Every finished race is saved by the Worker; a ?report=<id> link opens that one race.
   const openSaved = useCallback(async (id: string) => {
@@ -232,9 +247,8 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
     const setup = opened ? setupOf(opened) : null;
     if (!setup) return;
     onPage(setup.page);
-    onStage(setup.stage);
     onProfile(setup.profile);
-  }, [openReport, onPage, onStage, onProfile]);
+  }, [openReport, onPage, onProfile]);
   useEffect(() => {
     const id = new URL(window.location.href).searchParams.get("report");
     if (id && REPORT_ID.test(id)) void openSaved(id);
@@ -242,8 +256,9 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const start = async (a: string, b: string) => {
+  const start = async (sites: Omit<RaceRequest, "profile" | "page">) => {
     setNotice(null);
+    setMatchup("challenge");
     setScrub(null);
     setReplaying(false);
     dropReportParam();
@@ -252,42 +267,35 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
     setBoardSeen(false);
     // The first-visit hint about the start button has done its job.
     window.dispatchEvent(new Event("site-race:start"));
-    const result = await runLive({ a, b, profile, page });
-    const ours = !a.includes(".") || stageForUrl(a) !== null;
-    const theirs = !b.includes(".") || stageForUrl(b) !== null;
-    if (!result.ok && !("aborted" in result) && (result.status === 429 || result.status === 0 || result.status >= 500) && ours && theirs) {
-      setNotice(result.status === 429
+    const outcome = await runLive({ ...sites, profile, page });
+    // A race of presets only (no visitor's site) has a recording to fall back on.
+    const ours = Object.values(sites).every((site) => !site || site in RACE_PRESETS);
+    if (!outcome.ok && !("aborted" in outcome) && (outcome.status === 429 || outcome.status === 0 || outcome.status >= 500) && ours) {
+      setNotice(outcome.status === 429
         ? "The live browsers are busy cooling down, so here is a recorded race instead."
-        : "The live race service is unreachable right now, so here is a recorded race instead.");
+        : outcome.status === 503
+          ? "Every live browser is in use right now, so here is a recorded race instead."
+          : "The live race service is unreachable right now, so here is a recorded race instead.");
       await runReplay(recordingFor(page, profile));
     }
   };
-  const startDuel = () => void start(raceUrl("original"), raceUrl(stage));
+  const startRace = () => void start(DEFAULT_LANES);
 
-  // The journey below can ask for a race of a particular stage.
-  const lastSignal = useRef(startSignal);
-  useEffect(() => {
-    if (startSignal === lastSignal.current) return;
-    lastSignal.current = startSignal;
-    sectionRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-    if (!racing) startDuel();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startSignal]);
-
+  // The challenger round: the visitor's site takes the challenger's seat (lane c) against the
+  // champion, the optimized Astro site, with the original still racing as the baseline.
   const startChallenge = (event: React.FormEvent) => {
     event.preventDefault();
     if (!challenge.trim()) return;
-    void start(raceUrl(featuredStage.id), challenge.trim());
+    void start({ ...DEFAULT_LANES, [CHALLENGER_LANE]: challenge.trim() });
   };
 
   const tLabel = scrub === null ? null : `${(scrub / 1000).toFixed(2)} s`;
-  const afterStages = stages.filter((item) => item.id !== "original");
-  // Progress: the slower lane's step; a race between this project's builds has the whole visit.
-  const journey = LANES.every((id) => state.lanes[id].info?.own !== false);
+  // Progress: the slowest lane's step; a race between this project's builds has the whole visit.
+  const journey = lanes.every((id) => state.lanes[id].info?.own !== false);
   const steps = journey ? PROGRESS_STEPS : PROGRESS_STEPS.filter((step) => step.id !== "repeat" && step.id !== "taps");
   const finished = state.status === "finished";
   const stopped = state.status === "failed";
-  const current = finished ? steps.length : Math.min(...LANES.map((id) => stepOf(state.lanes[id], steps)));
+  const current = finished ? steps.length : Math.min(...lanes.map((id) => stepOf(state.lanes[id], steps)));
   const elapsed = racing && state.source === "live" && raceStart.current !== null ? clockText(Math.max(0, now - raceStart.current)) : null;
 
   return (
@@ -299,8 +307,9 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
           Race it <span className={styles.toneNext}>yourself.</span>
         </h2>
         <p className={styles.lede}>
-          Two identical Chrome sessions open the original and the Next.js site at the same moment, on the same connection,
-          and you watch both screens live.
+          {/* PLACEHOLDER (copy agent): the race's one-line description. */}
+          Three identical Chrome sessions open the original Astro site, the optimized Astro site and the Next.js rebuild
+          at the same moment, on the same connection, and you watch all three screens live.
         </p>
       </div>
 
@@ -308,7 +317,7 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
           {racing ? (
             <button type="button" className={styles.startButton} onClick={stop}>Stop race</button>
           ) : (
-            <button type="button" className={styles.startButton} onClick={startDuel}>
+            <button type="button" className={styles.startButton} onClick={startRace}>
               <Play size={18} aria-hidden="true" /> {state.status === "idle" ? "Prove it in a live race" : "Race again"}
             </button>
           )}
@@ -350,21 +359,21 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
           : notice ?? (state.status === "failed" ? state.error : raceStatus)}
       </p>
 
-      <div className={styles.arena}>
-        {/* The winner glows once the verdict is final, not while the visit can still change it. */}
-        {LANES.map((id) => (
-          <LaneView key={id} lane={state.lanes[id]} rival={state.lanes[id === "a" ? "b" : "a"]} identity={identity(id)} now={now} scrub={scrub} profile={state.status === "idle" ? profile : state.profile}
+      <div className={styles.arena} data-lanes={lanes.length} style={{ "--lanes": lanes.length } as React.CSSProperties}>
+        {/* The leader glows once the verdict is final, not while the visit can still change it. */}
+        {lanes.map((id) => (
+          <LaneView key={id} lane={state.lanes[id]} rivals={lanes.filter((other) => other !== id).map((other) => state.lanes[other])} identity={identity(id)} now={now} scrub={scrub} profile={state.status === "idle" ? profile : state.profile}
             link={state.link} running={racing && !state.lanes[id].complete} winner={final && revealed > firstRounds && winnerLane === id} />
         ))}
       </div>
-      {/* Phones: two lanes side by side leave no room for a note, so it reads across both, right under them. */}
-      {LANES.filter((id) => stoppedLoading(state.lanes[id])).map((id) => (
+      {/* Phones: lanes side by side leave no room for a note, so it reads across them, right under them. */}
+      {lanes.filter((id) => stoppedLoading(state.lanes[id])).map((id) => (
         <CapNote key={id} lane={state.lanes[id]} profile={state.profile} link={state.link} className={styles.capNoteWide} label={identity(id).label} />
       ))}
 
-      <Track state={state} now={now} maxT={maxT} scrub={scrub} identity={identity} />
+      <Track state={state} lanes={lanes} now={now} maxT={maxT} scrub={scrub} identity={identity} />
 
-      {verdict && resultsOpen && (
+      {result && duel && verdict && resultsOpen && (
         <>
           {/* The photo finish needs every frame, so it waits for the race to end. */}
           {state.status === "finished" && (
@@ -374,11 +383,14 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
               </button>
               <input type="range" min={0} max={Math.round(maxT)} step={10} value={Math.round(scrub ?? maxT)} aria-label="Photo finish: moment to show on both screens"
                 onChange={(event) => { setReplaying(false); const value = Number(event.target.value); setScrub(value >= maxT ? null : value); }} />
-              <span>{tLabel ? <><Timer size={14} aria-hidden="true" /> Both screens at <b>{tLabel}</b></> : "Drag to compare both screens at the same moment"}</span>
+              <span>{tLabel ? <><Timer size={14} aria-hidden="true" /> Every screen at <b>{tLabel}</b></> : "Drag to compare the screens at the same moment"}</span>
             </div>
           )}
           <RaceScorecard state={state} progress={progress} identity={identity} />
-          <Scoreboard verdict={verdict} identity={identity} revealed={revealed} reduced={reduced} final={final} stopped={stopped} caps={state.caps} />
+          {result.duels.length > 1 && <MatchupPicker result={result} selected={duel.id} onSelect={setMatchup} identity={identity} line={duelLine} />}
+          {/* The rounds of one head-to-head; its positional sides are mapped back to the race's lanes. */}
+          <Scoreboard key={duel.id} verdict={verdict} identity={(side) => identity(laneOf(duel, side))} revealed={revealed} reduced={reduced} final={final} stopped={stopped} caps={state.caps} />
+          {result.lanes.length > 2 && <Standings result={result} identity={identity} />}
           <UnderTheHood state={state} identity={identity} pending={pending} />
         </>
       )}
@@ -387,30 +399,37 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
         <div>
           <p className={styles.kicker}><Swords size={14} aria-hidden="true" /> Challenger round</p>
           <h3>Think your site is faster?</h3>
-          <p>Enter any public website. It races the optimized Next.js site ({RACE_PAGES[page].label.toLowerCase()}) under the same conditions — same browser, same throttling, same scoring.</p>
+          {/* PLACEHOLDER (copy agent): the challenger round's description. */}
+          <p>Enter any public website. It takes the challenger&apos;s lane against the optimized Astro site, with the original as the baseline ({RACE_PAGES[page].label.toLowerCase()}), under the same conditions — same browser, same throttling, same scoring.</p>
         </div>
         <div className={styles.challengeRow}>
           <input value={challenge} onChange={(event) => setChallenge(event.target.value)} placeholder="your-site.com" inputMode="url" autoComplete="url" aria-label="Website to race" maxLength={300} disabled={racing} />
           <button type="submit" className={styles.startButton} disabled={racing || !challenge.trim()}><Flag size={16} aria-hidden="true" /> Challenge</button>
         </div>
       </form>
-      {offerScores && resultsOpen && verdict && !boardSeen && (() => {
-        const w = verdict.winner === "tie" ? null : verdict.winner;
-        const l: LaneId | null = w === "a" ? "b" : w === "b" ? "a" : null;
+      {offerScores && resultsOpen && result && !boardSeen && (() => {
+        // The card announces the story's question: the challenge (or a two-lane race's only head-to-head).
+        const head = result.duels[0];
+        const v = head.verdict;
+        const w = v.winner === "tie" ? null : v.winner;
+        const l: Side | null = w === "a" ? "b" : w === "b" ? "a" : null;
+        const name = (side: Side) => identity(laneOf(head, side));
+        const others = result.duels.slice(1);
         return (
           <div className={styles.winnerBackdrop} onClick={(event) => { if (event.target === event.currentTarget) setBoardSeen(true); }}>
             <div className={styles.winnerCard} role="dialog" aria-modal="false" aria-labelledby="race-winner-title">
               <button type="button" className={styles.winnerClose} onClick={() => setBoardSeen(true)} aria-label="Close"><X size={18} aria-hidden="true" /></button>
               <span className={styles.winnerCrown} aria-hidden="true"><Crown size={34} strokeWidth={2.2} /></span>
-              <p className={styles.winnerEyebrow}>Race complete</p>
+              <p className={styles.winnerEyebrow}>Race complete{others.length ? ` · ${MATCHUP_TEXT[head.id].kicker}` : ""}</p>
               <h3 id="race-winner-title" className={styles.winnerTitle}>
-                {w ? <><span className={toneClass(identity(w).kind)}>{identity(w).label}</span> wins</> : "A draw"}
+                {w ? <><span className={toneClass(name(w).kind)}>{name(w).label}</span> wins</> : "A draw"}
               </h3>
               <p className={styles.winnerScore}>
                 {w && l
-                  ? <><b>{verdict.roundsWon[w]}–{verdict.roundsWon[l]}</b> on rounds against {identity(l).label}</>
-                  : <><b>{verdict.roundsWon.a}–{verdict.roundsWon.b}</b> on rounds</>}
+                  ? <><b>{v.roundsWon[w]}–{v.roundsWon[l]}</b> on rounds against {name(l).label}</>
+                  : <><b>{v.roundsWon.a}–{v.roundsWon.b}</b> on rounds between {name("a").label} and {name("b").label}</>}
               </p>
+              {others.map((d) => <p key={d.id} className={styles.winnerScore}>{MATCHUP_TEXT[d.id].kicker}: <b>{duelLine(d)}</b></p>)}
               <button type="button" className={styles.winnerGo} onClick={showScores} autoFocus>
                 See the results <ArrowDown size={18} aria-hidden="true" />
               </button>
@@ -423,12 +442,14 @@ export function SiteRace({ page, stage, profile, onPage, onStage, onProfile, sta
   );
 }
 
-function LaneView({ lane, rival, identity, now, scrub, profile, link, running, winner }: { lane: LaneState; rival: LaneState; identity: LaneIdentity; now: number; scrub: number | null; profile: RaceProfile; link: RaceLink | null; running: boolean; winner: boolean }) {
+function LaneView({ lane, rivals, identity, now, scrub, profile, link, running, winner }: { lane: LaneState; rivals: LaneState[]; identity: LaneIdentity; now: number; scrub: number | null; profile: RaceProfile; link: RaceLink | null; running: boolean; winner: boolean }) {
   const clock = laneClock(lane, now);
   const frame = scrub !== null ? frameAt(lane.frames, scrub) : lane.frames.at(-1) ?? null;
   const { role, label, stack } = identity;
   const mine = finishTime(lane);
-  const theirs = finishTime(rival);
+  // "Behind" counts from the first rival across the line.
+  const finishes = rivals.map(finishTime).filter((t): t is number => t !== null);
+  const theirs = finishes.length ? Math.min(...finishes) : null;
   const failed = lane.phase === "failed";
   // In the photo finish both lanes share one clock and each stopwatch stops at its own finish line.
   const t = scrub ?? clock;
@@ -441,7 +462,7 @@ function LaneView({ lane, rival, identity, now, scrub, profile, link, running, w
   const capS = capSeconds(lane.capMs);
   const hasLcp = lane.marks.lcp !== undefined;
   const seconds = (value: number) => `${(value / 1000).toFixed(2)} s`;
-  // Once the rival has crossed the line, count how long this lane has been going since.
+  // Once a rival has crossed the line, count how long this lane has been going since.
   // Live, a lane learns its own LCP only when it settles, so it reads "still loading";
   // in the photo finish both finish lines are known, so the gap is a real "behind".
   const trailing = !finishedNow && !failed && theirs !== null && t !== null && t > theirs && (scrub === null || scrub >= theirs) ? t - theirs : null;
@@ -475,6 +496,8 @@ function LaneView({ lane, rival, identity, now, scrub, profile, link, running, w
           ? <span className={styles.phase} data-phase="replay">Replay</span>
           : lane.phase !== "done" && <span className={styles.phase} data-phase={lane.phase}>{lane.phaseDetail ?? PHASE_LABEL[lane.phase]}</span>}
       </div>
+      {/* On a phone a three-lane race stacks its lanes: the screen on the left, these beside it. */}
+      <div className={styles.laneInfo}>
       <ul className={styles.marks}>
         {MARKS.map(({ name, label: markLabel }) => {
           const at = lane.marks[name];
@@ -493,6 +516,7 @@ function LaneView({ lane, rival, identity, now, scrub, profile, link, running, w
       {/* Below the lane's numbers, never over its screen (on a phone it spans both lanes, under them). */}
       {leftWaiting && <CapNote lane={lane} profile={profile} link={link} className={styles.capNoteInLane} />}
       {lane.error && <p className={styles.laneError}>{lane.error}</p>}
+      </div>
     </article>
   );
 }
@@ -543,7 +567,7 @@ function trackFlags(lane: LaneState, maxT: number, gap: number) {
   return flags.map((flag) => ({ ...flag, labelled: labelled.has(flag.name) }));
 }
 
-function Track({ state, now, maxT, scrub, identity }: { state: RaceState; now: number; maxT: number; scrub: number | null; identity: (id: LaneId) => LaneIdentity }) {
+function Track({ state, lanes, now, maxT, scrub, identity }: { state: RaceState; lanes: LaneId[]; now: number; maxT: number; scrub: number | null; identity: (id: LaneId) => LaneIdentity }) {
   // The bar's width in px, so the label gap can be at least one label wide (see FLAG_LABEL_PX).
   const trackRef = useRef<HTMLDivElement>(null);
   const [barPx, setBarPx] = useState(0);
@@ -556,8 +580,8 @@ function Track({ state, now, maxT, scrub, identity }: { state: RaceState; now: n
   }, []);
   const gap = barPx > 0 ? Math.max(FLAG_GAP, (FLAG_LABEL_PX / barPx) * 100) : FLAG_GAP;
   return (
-    <div ref={trackRef} className={styles.track} aria-hidden="true">
-      {LANES.map((id) => {
+    <div ref={trackRef} className={styles.track} data-lanes={lanes.length} aria-hidden="true">
+      {lanes.map((id) => {
         const lane = state.lanes[id];
         const clock = scrub ?? laneClock(lane, now) ?? 0;
         const who = identity(id);
@@ -578,8 +602,7 @@ function Track({ state, now, maxT, scrub, identity }: { state: RaceState; now: n
   );
 }
 
-/** A lane's name without its role, for short labels: "Original site". */
-const identityShort = (full: string) => full.replace(/ \((?:before|after)\)$/, "");
+const SIDES: Side[] = ["a", "b"];
 /** "the 10 s cap", or "its step's cap" when the steps of an older race had different ones. */
 const capPhrase = (caps: RaceCaps) => (caps.firstPageMs === caps.repeatMs && caps.firstPageMs === caps.tapMs ? `the ${capSeconds(caps.firstPageMs)} cap` : "its step's cap");
 
@@ -588,22 +611,22 @@ const capPhrase = (caps: RaceCaps) => (caps.firstPageMs === caps.repeatMs && cap
  * rounds are decided, the visit's rounds wait for their lanes, and the headline says "so far".
  * It becomes the race's verdict (with the confetti) once no lane has anything left to send.
  */
-function Scoreboard({ verdict, identity, revealed, reduced, final, stopped, caps }: { verdict: Verdict; identity: (id: LaneId) => LaneIdentity; revealed: number; reduced: boolean; final: boolean; stopped: boolean; caps: RaceCaps }) {
-  const name = (id: LaneId) => { const d = identity(id); return d.kind === "challenger" ? d.label : `${d.label} (${d.role.toLowerCase()})`; };
-  const tone = (id: LaneId) => toneClass(identity(id).kind);
+function Scoreboard({ verdict, identity, revealed, reduced, final, stopped, caps }: { verdict: Verdict; identity: (side: Side) => LaneIdentity; revealed: number; reduced: boolean; final: boolean; stopped: boolean; caps: RaceCaps }) {
+  const name = (side: Side) => identity(side).label;
+  const tone = (side: Side) => toneClass(identity(side).kind);
   const firstRounds = verdict.rounds.filter((round) => round.part === "first-page").length;
   const done = revealed > firstRounds;
   // The first page's rounds reveal one by one; the visit's join once that is over, as they arrive.
   const visible = (index: number) => index < revealed || done;
   const winner = verdict.winner === "tie" ? null : verdict.winner;
-  const loser: LaneId | null = winner === "a" ? "b" : winner === "b" ? "a" : null;
+  const loser: Side | null = winner === "a" ? "b" : winner === "b" ? "a" : null;
   const byRounds = verdict.roundsWon.a !== verdict.roundsWon.b;
   const settled = final && verdict.pending === 0;
   const toCome = verdict.pending;
   return (
     <div className={styles.scoreboard} id="race-scoreboard">
       <div className={styles.tally} aria-live="polite">
-        {LANES.map((id) => (
+        {SIDES.map((id) => (
           <div key={id} className={`${styles.tallySide} ${tone(id)}`}>
             <span><i className={styles.key} aria-hidden="true" />{name(id)}</span>
             <b>{verdict.rounds.filter((round, index) => visible(index) && !round.pending && round.winner === id).length}</b>
@@ -643,8 +666,8 @@ function Scoreboard({ verdict, identity, revealed, reduced, final, stopped, caps
   );
 }
 
-function RoundCard({ round, index, visible, name, tone }: { round: Round; index: number; visible: boolean; name: (id: LaneId) => string; tone: (id: LaneId) => string }) {
-  const waitingFor = LANES.filter((id) => round.rows.some((row) => row.pending?.[id]));
+function RoundCard({ round, index, visible, name, tone }: { round: Round; index: number; visible: boolean; name: (side: Side) => string; tone: (side: Side) => string }) {
+  const waitingFor = SIDES.filter((id) => round.rows.some((row) => row.pending?.[id]));
   return (
     <li className={`${styles.round} ${visible ? styles.roundVisible : ""} ${round.pending ? styles.roundPending : ""}`} aria-hidden={!visible}>
       <header>
@@ -653,7 +676,7 @@ function RoundCard({ round, index, visible, name, tone }: { round: Round; index:
         <p>{round.subtitle}</p>
         <strong className={round.pending ? styles.roundTie : round.winner === "tie" ? styles.roundTie : tone(round.winner)}>
           {round.pending
-            ? waitingFor.length === 1 ? `Waiting for ${identityShort(name(waitingFor[0]))}` : "Still running"
+            ? waitingFor.length === 1 ? `Waiting for ${name(waitingFor[0])}` : "Still running"
             : round.winner === "tie" ? "Draw" : <><i className={styles.key} aria-hidden="true" />{name(round.winner)} +1</>}
         </strong>
       </header>
@@ -665,7 +688,7 @@ function RoundCard({ round, index, visible, name, tone }: { round: Round; index:
             return (
               <tr key={row.id}>
                 <th scope="row"><b>{row.label}</b><span>{row.hint}</span></th>
-                {(["a", "b"] as LaneId[]).map((id) => {
+                {SIDES.map((id) => {
                   const value = row[id];
                   const waiting = !!row.pending?.[id];
                   return (
@@ -717,5 +740,74 @@ function JourneyLine({ metrics, running }: { metrics: NonNullable<LaneState["met
       ))}
       {running && <span className={styles.journeyNext} aria-label="next step under way">{metrics.repeat ? "Next tap" : "Return visit"}: <b>…</b></span>}
     </p>
+  );
+}
+
+/** The head-to-heads of a three-lane race, one tab each: the rounds below show the selected one. */
+function MatchupPicker({ result, selected, onSelect, identity, line }: { result: RaceResult; selected: Duel["id"]; onSelect: (id: Duel["id"]) => void; identity: (id: LaneId) => LaneIdentity; line: (duel: Duel) => string }) {
+  return (
+    <div className={styles.matchups} role="tablist" aria-label="Head-to-head to show">
+      {result.duels.map((d) => (
+        <button key={d.id} type="button" role="tab" aria-selected={d.id === selected} onClick={() => onSelect(d.id)}>
+          <small>{MATCHUP_TEXT[d.id].kicker}</small>
+          <b>{identity(d.left).label} vs {identity(d.right).label}</b>
+          <span>{d.verdict.pending ? "Still running" : line(d)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const PLACE = ["1st", "2nd", "3rd"];
+/** First-page metrics the standings list, in the scoreboard's order (the visit's follow when measured). */
+const STANDING_ROWS = ["ttfb", "fcp", "lcp", "load", "tbt", "cls", "total", "images", "js", "requests", "repeat-lcp", "nav-content", "nav-image"];
+
+/**
+ * All three lanes on one table: per metric each lane's value, the best marked. "Best" is decided by
+ * the same head-to-heads as the rounds: a lane is first unless another beat it beyond single-run noise.
+ */
+function Standings({ result, identity }: { result: RaceResult; identity: (id: LaneId) => LaneIdentity }) {
+  const rows = STANDING_ROWS.map((id) => result.ranks.find((rank) => rank.id === id)).filter((rank): rank is NonNullable<typeof rank> => !!rank);
+  const show = (rank: RaceResult["ranks"][number], lane: LaneId) => {
+    if (rank.pending[lane]) return "…";
+    const value = rank.values[lane];
+    if (value == null) return "n/a";
+    return `${rank.censored[lane] ? "> " : ""}${rank.format(value)}`;
+  };
+  return (
+    <section className={styles.standings} aria-labelledby="race-standings-title">
+      {/* PLACEHOLDER (copy agent): standings heading and note. */}
+      <h3 id="race-standings-title">All three, side by side</h3>
+      <p>Places count head-to-heads won (a draw is half). A dot marks the best value; values within single-run noise share it.</p>
+      <ol className={styles.places}>
+        {[...result.standings].sort((x, y) => x.place - y.place).map((s) => (
+          <li key={s.lane} className={`${toneClass(identity(s.lane).kind)} ${s.place === 1 && result.standings.filter((o) => o.place === 1).length === 1 ? styles.placeFirst : ""}`}>
+            <b>{PLACE[s.place - 1] ?? s.place}</b>
+            <span>{identity(s.lane).label}</span>
+            <small>{s.points} of {result.lanes.length - 1} head-to-heads</small>
+          </li>
+        ))}
+      </ol>
+      <div className={styles.rankScroll}>
+        <table className={styles.rankTable}>
+          <caption className="sr-only">Every lane&apos;s value per metric; the best is marked</caption>
+          <thead>
+            <tr><th scope="col">Metric</th>{result.lanes.map((lane) => <th key={lane} scope="col" className={toneClass(identity(lane).kind)}>{identity(lane).label}</th>)}</tr>
+          </thead>
+          <tbody>
+            {rows.map((rank) => (
+              <tr key={rank.id}>
+                <th scope="row">{rank.label}</th>
+                {result.lanes.map((lane) => (
+                  <td key={lane} className={`${toneClass(identity(lane).kind)} ${rank.rank[lane] === 1 ? styles.rankBest : ""}`}>
+                    {show(rank, lane)}{rank.rank[lane] === 1 && <span className="sr-only"> (best)</span>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

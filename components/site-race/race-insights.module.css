@@ -1,6 +1,6 @@
 /* Charts sit on the race's dark panel. Marks use the validated series colours
-   (--mark: before #d95926, after #9085e9, challenger #199e70 — all pass the
-   dataviz validator against #20221f); text stays in ink tokens. */
+   (--mark: original #d95926, optimized #b9459f, Next.js #9085e9, visitor #199e70 — all pass
+   the dataviz validator against #20221f, every pair); text stays in ink tokens. */
 .panel {
   --ink: #f5f4ee;
   --ink-2: #c9cbc3;
@@ -160,12 +160,16 @@
 .waterScale { position: relative; height: 14px; margin: 0 14px; color: var(--ink-3); font: 600 var(--text-micro)/1 var(--font-code); }
 .waterScale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 
+/* Three lanes: three rings in a row, the chart under them. */
+.scoreGrid[data-lanes="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.scoreGrid[data-lanes="3"] > :last-child { grid-column: 1 / -1; }
 @media (max-width: 980px) {
-  .scoreGrid { grid-template-columns: 1fr 1fr; }
+  .scoreGrid, .scoreGrid[data-lanes="3"] { grid-template-columns: 1fr 1fr; }
   .scoreGrid > figure { grid-column: 1 / -1; }
   .imageGrid { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
+  .scoreGrid[data-lanes="3"] { grid-template-columns: 1fr; }
   .panel { padding: 12px; border-radius: 14px; }
   .panelHead { grid-template-columns: 1fr; }
   .scoreGrid { gap: 8px; }

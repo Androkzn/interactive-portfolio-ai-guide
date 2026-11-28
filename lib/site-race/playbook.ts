@@ -3,7 +3,8 @@
 // but still lose a metric to the original; "next" items are not built yet.
 // Change a status only after a race (or a perf-report run) shows it on a deployment.
 
-import type { StageId } from "./journey";
+/** The optimization steps of the earlier Next.js build log (retired from the race on 2026-11-28; its deployments still exist). */
+type BuildStep = "port" | "images" | "javascript" | "lcp" | "html" | "prefetch" | "tuned" | "deferred" | "compile" | "edge";
 
 export type PlayStatus = "in-place" | "partial" | "next";
 
@@ -16,8 +17,8 @@ export type Play = {
   /** Which race metric moves when this lands. */
   moves: string;
   status: PlayStatus;
-  /** The journey stage that shipped it, if any. */
-  stage?: StageId;
+  /** The build-log step that shipped it, if any. */
+  stage?: BuildStep;
 };
 
 export const playbook: Play[] = [
