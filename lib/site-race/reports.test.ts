@@ -17,13 +17,12 @@ describe("saved reports", () => {
     expect(setupOf(state)).toEqual({ page: "model", profile: "mobile" });
   });
 
-  it("keep their labels: two-lane races of the original vs Next.js, on hosts the race no longer loads", () => {
+  it("keep their labels: the three frozen builds, original, optimized and Next.js", () => {
     const state = foldRaceLog(log("recorded-mobile-home"), "report");
-    // The recordings raced the demo copies of their time (past demo hosts).
     expect(buildForUrl(state.lanes.a.info?.url)).toBe("astro");
-    expect(buildForUrl(state.lanes.b.info?.url)).toBe("next");
-    expect(identityOf(state.lanes.b.info, "b")).toMatchObject({ kind: "next", label: "Next.js" });
-    expect(state.lanes.c.info).toBeNull();
+    expect(buildForUrl(state.lanes.b.info?.url)).toBe("astro-optimized");
+    expect(buildForUrl(state.lanes.c.info?.url)).toBe("next");
+    expect(identityOf(state.lanes.c.info, "c")).toMatchObject({ kind: "next", label: "Next.js" });
     expect(setupOf(state)).toEqual({ page: "home", profile: "mobile" });
   });
 
