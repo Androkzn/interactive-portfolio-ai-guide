@@ -1,7 +1,6 @@
-/* The lab page under the race: why it exists, what changed, how it is measured.
-   Built for scanning: one idea per card or row, an icon as the anchor of each, the scoreboard's own
-   round names as chips, and the full method behind a disclosure. Before = orange, after = violet,
-   the same marks as the race above. */
+/* The lab page's frame and its method section. The story (intro, case study, migration, challenge)
+   lives in case-study/case-study.module.css. Built for scanning: one idea per row, an icon as the
+   anchor of each, the scoreboard's own round names as chips, the full method behind a disclosure. */
 .main { max-width: 1480px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 56px) clamp(60px, 8vw, 110px); }
 .back { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-bottom: 14px; color: #5142b7; font-size: var(--text-caption); font-weight: 700; }
 .back:hover { color: #32249d; }
@@ -9,30 +8,12 @@
 /* Full width of .main, like the result block and the race above: every block shares one edge. */
 .section { margin: clamp(56px, 7vw, 96px) 0 0; }
 .section h2 { max-width: 26ch; margin: 0 0 22px; font-size: var(--text-title); line-height: 1.04; letter-spacing: -.04em; text-wrap: balance; }
-.eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; color: var(--muted); font: 700 var(--text-meta)/1.4 var(--font-code); letter-spacing: .07em; text-transform: uppercase; }
-.lede { max-width: 70ch; margin: -8px 0 22px; color: var(--muted); }
 
 /* ── Shared pieces ── */
-.iconBox { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; color: #4a3fb0; border-radius: 12px; background: #ece9ff; }
 .label { color: var(--muted); font: 700 var(--text-micro)/1.3 var(--font-code); letter-spacing: .08em; text-transform: uppercase; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .chips li { padding: 4px 10px; color: #3d33a0; border-radius: 999px; background: #ece9ff; font-size: var(--text-meta); line-height: 1.35; }
 .chips b { font-weight: 800; }
-
-/* ── Why: before, after, the proof ── */
-.story { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-.storyCard { --accent: #5142b7; --tint: #ece9ff; display: flex; flex-direction: column; gap: 8px; padding: 22px; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 18px; background: #fbfaf6; }
-.before { --accent: #b9481b; --tint: #fde8dc; }
-.after { --accent: #5142b7; --tint: #ece9ff; }
-.proof { --accent: var(--ink); --tint: #e8e7e0; }
-.storyCard .iconBox { color: var(--accent); background: var(--tint); }
-.storyLabel { margin: 6px 0 0; color: var(--accent); font: 700 var(--text-meta)/1.3 var(--font-code); letter-spacing: .08em; text-transform: uppercase; }
-.storyCard h3 { margin: 0; font-size: 1.25rem; line-height: 1.2; letter-spacing: -.02em; }
-.storyText { margin: 0; color: #43453f; font-size: var(--text-small); }
-.storyFoot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: auto 0 0; padding-top: 14px; color: var(--muted); border-top: 1px dashed var(--line); font-size: var(--text-caption); }
-.storyFoot b { color: var(--accent); font-size: 1.75rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -.03em; }
-.storyLink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -12px 0 -12px; color: #5142b7; font-size: var(--text-small); font-weight: 800; }
-.storyLink:hover { color: #32249d; }
 
 /* The visit: four numbered steps on one rail. */
 .visit { margin-top: 14px; padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--line); border-radius: 18px; background: #fff; }
@@ -51,28 +32,13 @@
 .stepNote { display: flex; align-items: flex-start; gap: 10px; margin: 20px 0 0; padding-top: 16px; color: var(--muted); border-top: 1px solid var(--line); font-size: var(--text-caption); }
 .stepNote svg { flex: none; margin-top: 2px; }
 
-/* ── What was optimized: one card per change ── */
-/* Six changes: two rows of three on desktop, two columns on tablets, one on phones. */
-.changes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-.change { display: flex; flex-direction: column; gap: 10px; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: #fbfaf6; transition: border-color .2s ease; }
-.change:hover { border-color: #b9b0ee; }
-.change h3 { margin: 4px 0 0; font-size: 1.15rem; line-height: 1.2; letter-spacing: -.02em; }
-.changeText { margin: 0; color: #43453f; font-size: var(--text-small); }
-.how { margin: 0; color: #5b5d57; font: 500 var(--text-meta)/1.5 var(--font-code); }
-.shows { display: grid; gap: 8px; margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--line); }
 .parity { display: flex; align-items: flex-start; gap: 12px; margin: 14px 0 0; padding: 16px 20px; color: #43453f; border: 1px dashed #c9cabf; border-radius: 16px; font-size: var(--text-small); }
 .parity svg { flex: none; margin-top: 1px; color: var(--muted); }
 .parity b { color: var(--ink); }
 
-/* ── How it is measured: three panels, the caveats, then the full method on demand ── */
-.method { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
-.panel { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: #fbfaf6; }
+/* ── How it is measured: the visit, the panels, the caveats, then the full method on demand ── */
+.panel { margin-top: 14px; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: #fbfaf6; }
 .panel h3 { margin: 0 0 16px; font-size: 1.05rem; letter-spacing: -.01em; }
-.specs { display: grid; gap: 14px; margin: 0; }
-.specs div { display: grid; gap: 3px; }
-.specs dt { display: flex; align-items: center; gap: 8px; color: var(--muted); font: 700 var(--text-micro)/1.3 var(--font-code); letter-spacing: .08em; text-transform: uppercase; }
-.specs dt svg { color: #5142b7; }
-.specs dd { margin: 0 0 0 23px; color: var(--ink); font-size: var(--text-small); font-weight: 600; }
 .points { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .points li { display: grid; grid-template-columns: 17px minmax(0, 1fr); gap: 11px; color: #43453f; font-size: var(--text-small); }
 .points svg { margin-top: 2px; color: #5142b7; }
@@ -99,8 +65,6 @@
 
 /* Tablet: the story stacks, the visit becomes a vertical timeline. */
 @media (max-width: 900px) {
-  .story { grid-template-columns: 1fr; }
-  .changes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps { grid-template-columns: 1fr; gap: 0; }
   .step { grid-template-columns: 36px minmax(0, 1fr); gap: 14px; padding-bottom: 22px; }
   .step:last-child { padding-bottom: 0; }
@@ -108,11 +72,11 @@
   .stepBody { padding-top: 7px; }
 }
 
-/* Phone: the changes and the caveats go to one column. */
+/* Phone: the caveats go to one column. */
 @media (max-width: 720px) {
-  .changes, .caveats ul { grid-template-columns: 1fr; }
+  .caveats ul { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .change, .fullMethod summary svg { transition: none; }
+  .fullMethod summary svg { transition: none; }
 }
