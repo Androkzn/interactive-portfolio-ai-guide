@@ -380,7 +380,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
               <button type="button" className={styles.replayButton} onClick={toggleReplay} aria-pressed={replaying}>
                 {replaying ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />} {replaying ? "Pause" : "Replay side by side"}
               </button>
-              <input type="range" min={0} max={Math.round(maxT)} step={10} value={Math.round(scrub ?? maxT)} aria-label="Photo finish: moment to show on both screens"
+              <input type="range" min={0} max={Math.round(maxT)} step={10} value={Math.round(scrub ?? maxT)} aria-label="Photo finish: moment to show on every screen"
                 onChange={(event) => { setReplaying(false); const value = Number(event.target.value); setScrub(value >= maxT ? null : value); }} />
               <span>{tLabel ? <><Timer size={14} aria-hidden="true" /> Every screen at <b>{tLabel}</b></> : "Drag to compare the screens at the same moment"}</span>
             </div>
