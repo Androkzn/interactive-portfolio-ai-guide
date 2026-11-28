@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "ClaudeInChromeDomain(localhost:3000)",
-      "ClaudeInChromeDomain(localhost:3001)"
+      "ClaudeInChromeDomain(localhost:3001)",
+      "Bash(perl -e 'select\\(undef,undef,undef,235\\)')"
     ]
   }
 }
