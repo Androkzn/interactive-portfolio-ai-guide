@@ -4,7 +4,10 @@ import { LEGACY_CAPS, RACE_CAPS } from "../../packages/contracts/src/site-race";
 import type { LaneId, LaneMetrics, RaceEvent, RaceLogLine } from "../../packages/contracts/src/site-race";
 import { parseRaceLog } from "./reports";
 import { scoreRace } from "./scoring";
-import { firstPagesIn, foldRaceLog, pendingLanes, verdictFinal, verdictOf } from "./use-race";
+import { firstPagesIn, foldRaceLog, lanesOf, pendingLanes, resultOf, verdictFinal, type RaceState } from "./use-race";
+
+/** A two-lane race (every saved race before the three-lane race) has one head-to-head: lane a vs lane b. */
+const verdictOf = (state: RaceState) => resultOf(state)?.duels[0].verdict ?? null;
 
 // A recorded journey race (site-race/1: both results at the very end) and the same race as the
 // site-race/2 Worker streams it: each lane's first page as soon as it is measured, its visit
@@ -120,6 +123,10 @@ describe("old saved races (site-race/1)", () => {
     expect(state.lanes.a.capMs).toBe(30_000);
     expect(state.lanes.a.cap).toBe("loading");
     expect(state.lanes.a.fullPage).toBeNull();
+    // A two-lane race stays two lanes: lane c is absent, not failed.
+    expect(lanesOf(state)).toEqual(["a", "b"]);
+    expect(state.lanes.c.info).toBeNull();
+    expect(resultOf(state)!.duels.map((d) => d.id)).toEqual(["pair"]);
     const verdict = verdictOf(state)!;
     expect(verdict.pending).toBe(0);
     expect(plain(verdict)).toEqual(plain(scoreRace(finalOf("a"), finalOf("b"))));

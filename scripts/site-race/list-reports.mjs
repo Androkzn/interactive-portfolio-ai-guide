@@ -18,7 +18,7 @@ if (!res.ok) throw new Error(`listing failed: ${res.status} ${await res.text()}`
 const { reports } = await res.json();
 if (!reports.length) console.log("No saved races yet.");
 
-const lcp = (lane) => (lane.lcp !== null ? `${(lane.lcp / 1000).toFixed(2)} s` : lane.capped ? "> 30 s" : "n/a");
+const lcp = (lane, capMs = 30000) => (lane.lcp !== null ? `${(lane.lcp / 1000).toFixed(2)} s` : lane.capped ? `> ${capMs / 1000} s` : "n/a");
 const build = (url) => { const host = new URL(url).hostname; return host.split(".")[0].replace(/^hr-?concrete-?pumps(-next)?$/, (_, next) => (next ? "next (production)" : "original")); };
 for (const row of reports) {
   const saved = new Date(row.savedAt).toLocaleString("en-CA", { dateStyle: "short", timeStyle: "short" });
@@ -27,8 +27,9 @@ for (const row of reports) {
     `${row.measure ?? "v1"}${row.version ? `@${row.version.slice(0, 8)}` : ""}`.padEnd(12),
     row.page.padEnd(10),
     row.profile.padEnd(8),
-    `vs ${build(row.lanes.b.url)}`.padEnd(22),
-    `LCP ${lcp(row.lanes.a)} → ${lcp(row.lanes.b)}`.padEnd(26),
+    // Two-lane rows (before the three-lane race): original vs a Next.js build. Three-lane rows: a · b · c.
+    (row.lanes.c ? "three builds" : `vs ${build(row.lanes.b.url)}`).padEnd(22),
+    `LCP ${["a", "b", "c"].filter((id) => row.lanes[id]).map((id) => lcp(row.lanes[id], row.capMs)).join(" · ")}`.padEnd(34),
     `${site}/lab/site-race/?report=${row.id}#race`,
   ].join(" "));
 }

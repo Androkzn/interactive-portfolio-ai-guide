@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import { LEGACY_CAPS, RACE_CAPS } from "../../packages/contracts/src/site-race";
+import { LANE_IDS, LEGACY_CAPS, RACE_CAPS } from "../../packages/contracts/src/site-race";
 import type { CapReason, FullPageWeight, LaneId, LaneMetrics, LanePhase, MarkName, RaceCaps, RaceEvent, RaceLaneInfo, RaceLink, RaceLogLine, RacePageId, RaceProfile } from "@/packages/contracts/src/site-race";
 import { fetchReportLog, parseRaceLog, SITE_RACE_API } from "./reports";
-import { scoreRace, type Pending, type Verdict } from "./scoring";
+import { seatingOf } from "./lanes";
+import { scoreLanes, type Pending, type RaceResult } from "./standings";
 
 
 export type Frame = { t: number; src: string };
@@ -50,6 +51,7 @@ export type RaceState = {
   caps: RaceCaps;
   /** The throttled connection, for download-time estimates; null when unthrottled or not recorded. */
   link: RaceLink | null;
+  /** Every lane id has a state; a lane the race did not have (lane c of a two-lane race) keeps `info` null. */
   lanes: Record<LaneId, LaneState>;
   error: string | null;
   elapsedMs: number | null;
@@ -62,8 +64,26 @@ const emptyLane = (capMs: number = RACE_CAPS.firstPageMs): LaneState => ({
 
 export const idleRace = (profile: RaceProfile = "mobile"): RaceState => ({
   status: "idle", source: null, profile, profileLabel: "", page: null, recordedAt: null, reportId: null,
-  protocol: null, caps: { ...RACE_CAPS }, link: null, lanes: { a: emptyLane(), b: emptyLane() }, error: null, elapsedMs: null,
+  protocol: null, caps: { ...RACE_CAPS }, link: null, lanes: { a: emptyLane(), b: emptyLane(), c: emptyLane() }, error: null, elapsedMs: null,
 });
+
+/** Which lane sits in which seat of the story (original, optimized, challenger), from what each raced. */
+export const seatsOf = (state: Pick<RaceState, "lanes">) => seatingOf(LANE_IDS.filter((id) => state.lanes[id].info).map((id) => ({ id, info: state.lanes[id].info })));
+
+/**
+ * The lanes this race has, in story order (original, optimized, challenger), whatever lanes they
+ * raced in: those its start named (two in races saved before the three-lane race, three since), or
+ * all three before the start arrives.
+ */
+export function lanesOf(state: Pick<RaceState, "lanes">): LaneId[] {
+  const named = LANE_IDS.filter((id) => state.lanes[id].info !== null);
+  if (named.length < 3) return named.length ? named : [...LANE_IDS];
+  const seats = seatsOf(state);
+  return [seats.original, seats.optimized, seats.challenger];
+}
+
+const mapLanes = (state: RaceState, fn: (lane: LaneState) => LaneState): Record<LaneId, LaneState> =>
+  ({ a: fn(state.lanes.a), b: fn(state.lanes.b), c: fn(state.lanes.c) });
 
 /** Why a capped lane stopped, for races that do not say (site-race/1): read from its numbers or its phase note. */
 const capReason = (m: LaneMetrics): CapReason => (m.timing.load === null || m.timing.load > (m.capMs ?? LEGACY_CAPS.firstPageMs) ? "loading" : "busy");
@@ -91,7 +111,7 @@ function reducer(state: RaceState, action: Action): RaceState {
       // A lane still running when the race ends says so instead of "loading"; it keeps its phase,
       // so the progress bar shows the step where the race stopped.
       const end = (lane: LaneState): LaneState => (lane.phase === "done" || lane.phase === "failed" ? lane : { ...lane, phaseDetail: action.message });
-      return { ...state, status: "failed", error: action.message, lanes: { a: end(state.lanes.a), b: end(state.lanes.b) } };
+      return { ...state, status: "failed", error: action.message, lanes: mapLanes(state, (lane) => (lane.info ? end(lane) : lane)) };
     }
     case "event": {
       const { event, now } = action;
@@ -102,7 +122,12 @@ function reducer(state: RaceState, action: Action): RaceState {
           return {
             ...state, status: "racing", profile: event.profile, profileLabel: event.profileLabel, page: event.page ?? "home",
             protocol: event.protocol ?? null, caps, link: event.link ?? null,
-            lanes: { a: { ...emptyLane(caps.firstPageMs), info: event.lanes.a }, b: { ...emptyLane(caps.firstPageMs), info: event.lanes.b } },
+            lanes: {
+              a: { ...emptyLane(caps.firstPageMs), info: event.lanes.a },
+              b: { ...emptyLane(caps.firstPageMs), info: event.lanes.b },
+              // A two-lane race (saved before the three-lane race) has no c: it stays empty and is never shown.
+              c: { ...emptyLane(caps.firstPageMs), info: event.lanes.c ?? null },
+            },
           };
         }
         case "phase":
@@ -141,12 +166,12 @@ function reducer(state: RaceState, action: Action): RaceState {
         case "error":
           return event.lane ? updateLane(state, event.lane, () => ({ error: event.message })) : { ...state, status: "failed", error: event.message };
         case "done": {
-          const ok = state.lanes.a.metrics && state.lanes.b.metrics;
+          const ok = lanesOf(state).every((id) => state.lanes[id].metrics);
           // The race is over: whatever a lane has is all it will have.
           const settle = (lane: LaneState): LaneState => (lane.metrics ? { ...lane, complete: true } : lane);
           return {
             ...state, status: ok ? "finished" : "failed", elapsedMs: event.elapsedMs, reportId: event.reportId ?? state.reportId,
-            lanes: { a: settle(state.lanes.a), b: settle(state.lanes.b) },
+            lanes: mapLanes(state, settle),
             error: ok ? null : state.error ?? "One of the sites did not finish, so there is no verdict.",
           };
         }
@@ -165,25 +190,26 @@ export function foldRaceLog(lines: RaceLogLine[], source: RaceSource, now = 0): 
   return lines.reduce((state, line) => reducer(state, toAction(line, now)), reducer(idleRace(), { type: "begin", source, profile: "mobile" }));
 }
 
-/** Both first pages are measured: the scoreboard can show, while the visit may still be going. */
-export const firstPagesIn = (state: RaceState) => !!(state.lanes.a.metrics && state.lanes.b.metrics);
+/** Every lane's first page is measured: the scoreboard can show, while the visit may still be going. */
+export const firstPagesIn = (state: RaceState) => lanesOf(state).every((id) => !!state.lanes[id].metrics);
 
 /** Lanes still on their visit while the race runs: the visit's rounds wait for them. */
 export function pendingLanes(state: RaceState): Pending {
   const running = state.status === "connecting" || state.status === "racing";
-  return { a: running && !state.lanes.a.complete, b: running && !state.lanes.b.complete };
+  return Object.fromEntries(lanesOf(state).map((id) => [id, running && !state.lanes[id].complete]));
 }
 
 /** No lane has anything left to send: the verdict is the race's last word, even before `done`. */
-export const verdictFinal = (state: RaceState) => state.status === "finished" || (state.status === "racing" && state.lanes.a.complete && state.lanes.b.complete);
+export const verdictFinal = (state: RaceState) => state.status === "finished" || (state.status === "racing" && lanesOf(state).every((id) => state.lanes[id].complete));
 
 /**
- * The verdict so far: the first page's rounds as soon as both first pages are in, the visit's
- * rounds as each lane finishes them (provisional until `pending` is 0). Null before that.
+ * The race's result so far (head-to-heads, standings, per-metric ranks): the first page's rounds
+ * as soon as every first page is in, the visit's rounds as each lane finishes them (provisional
+ * until `pending` is 0). Null before that.
  */
-export function verdictOf(state: RaceState): Verdict | null {
-  const { a, b } = state.lanes;
-  return a.metrics && b.metrics ? scoreRace(a.metrics, b.metrics, pendingLanes(state)) : null;
+export function resultOf(state: RaceState): RaceResult | null {
+  if (!firstPagesIn(state)) return null;
+  return scoreLanes(Object.fromEntries(lanesOf(state).map((id) => [id, state.lanes[id].metrics!])), pendingLanes(state), seatsOf(state));
 }
 
 /** Parses an SSE body into events. EventSource is not used: it reconnects on close, which would start a second race. */
@@ -205,7 +231,8 @@ async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator<RaceEv
   }
 }
 
-export type RaceRequest = { a: string; b: string; profile: RaceProfile; page: RacePageId };
+/** Each lane a preset name or a URL; `c` is left out only by callers that want a two-lane race. */
+export type RaceRequest = { a: string; b: string; c?: string; profile: RaceProfile; page: RacePageId };
 
 export function useRace() {
   const [state, dispatch] = useReducer(reducer, undefined, () => idleRace());
@@ -228,11 +255,11 @@ export function useRace() {
     return abort;
   };
 
-  const runLive = useCallback(async ({ a, b, profile, page }: RaceRequest) => {
+  const runLive = useCallback(async ({ a, b, c, profile, page }: RaceRequest) => {
     const abort = fresh();
     dispatch({ type: "begin", source: "live", profile });
     try {
-      const query = new URLSearchParams({ a, b, profile, page });
+      const query = new URLSearchParams({ a, b, ...(c ? { c } : {}), profile, page });
       const res = await fetch(`${SITE_RACE_API}/race?${query}`, { signal: abort.signal, cache: "no-store" });
       if (!res.ok || !res.body) {
         const body = (await res.json().catch(() => null)) as { message?: string } | null;
@@ -240,10 +267,14 @@ export function useRace() {
         return { ok: false as const, status: res.status };
       }
       let finished = false;
+      // Cloudflare refused a browser after the stream opened: as unavailable as a 503 before it.
+      let busy = false;
       for await (const event of readSse(res.body)) {
         dispatch({ type: "event", event, now: performance.now() });
+        if (event.type === "error" && event.code === "busy") busy = true;
         if (event.type === "done") finished = true;
       }
+      if (busy) return { ok: false as const, status: 503 };
       if (!finished && !abort.signal.aborted) dispatch({ type: "fail", message: "The connection to the race closed early." });
       return { ok: finished, status: 200 };
     } catch {

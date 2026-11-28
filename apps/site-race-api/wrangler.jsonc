@@ -3,13 +3,17 @@
   "name": "site-race-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
-  // Cloudflare Browser Run: one headless Chrome per lane, launched per race.
+  // Cloudflare Browser Run: one headless Chrome per lane, launched per race (three per race since
+  // the three-lane race). Account limits: https://developers.cloudflare.com/browser-run/limits/
+  // (Workers Paid: 200 concurrent browsers, 3 new per second; Free: 3 concurrent, 1 new every 20 s).
   "browser": { "binding": "BROWSER" },
+  // Per IP. A race now holds three browsers instead of two, so the limits are lower to keep each
+  // connection's browser budget where it was (6 and 4 browsers a minute before, 6 and 3 now).
   "ratelimits": [
-    // Original vs optimized: 3 races per minute per IP.
-    { "name": "RACE_LIMITER", "namespace_id": "4201", "simple": { "limit": 3, "period": 60 } },
-    // A visitor's own site against the champion: 2 per minute per IP.
-    { "name": "CHALLENGE_LIMITER", "namespace_id": "4202", "simple": { "limit": 2, "period": 60 } }
+    // The three builds (or two, for older clients and scripts): 2 races per minute per IP.
+    { "name": "RACE_LIMITER", "namespace_id": "4201", "simple": { "limit": 2, "period": 60 } },
+    // A visitor's own site in the challenger's lane: 1 per minute per IP.
+    { "name": "CHALLENGE_LIMITER", "namespace_id": "4202", "simple": { "limit": 1, "period": 60 } }
   ],
   // One report per finished race between the project's own builds: the race's event
   // log (thinned frames included) under race:<id>, with a summary in the key metadata.

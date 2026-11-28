@@ -1,10 +1,16 @@
 import { LEGACY_CAPS } from "../../packages/contracts/src/site-race";
-import type { LaneId, LaneMetrics } from "@/packages/contracts/src/site-race";
+import type { LaneMetrics } from "@/packages/contracts/src/site-race";
+
+/**
+ * One head-to-head of two lanes, positional: "a" is the left lane, "b" the right one. A three-lane
+ * race is scored as several of these (standings.ts), each mapping its sides back to its lanes.
+ */
+export type Side = "a" | "b";
 
 export type Better = "lower" | "higher";
 
 /** Lanes whose visit is still running (a live race): their journey rounds wait instead of scoring a gap. */
-export type Pending = Partial<Record<LaneId, boolean>>;
+export type Pending = Partial<Record<Side, boolean>>;
 
 export type MetricRow = {
   id: string;
@@ -15,13 +21,13 @@ export type MetricRow = {
   b: number | null;
   format: (value: number) => string;
   better: Better;
-  winner: LaneId | "tie" | null;
+  winner: Side | "tie" | null;
   /** The lane hit the time cap first: its value is a lower bound ("> cap"). */
-  censored?: Partial<Record<LaneId, boolean>>;
+  censored?: Partial<Record<Side, boolean>>;
   /** The lane has not got to this step yet: no value and no winner yet. */
   pending?: Pending;
   /** A per-lane footnote under the value, e.g. the compressed size of a raw number. */
-  note?: Partial<Record<LaneId, string>>;
+  note?: Partial<Record<Side, string>>;
 };
 
 export type Round = {
@@ -31,8 +37,8 @@ export type Round = {
   title: string;
   subtitle: string;
   rows: MetricRow[];
-  points: Record<LaneId, number>;
-  winner: LaneId | "tie";
+  points: Record<Side, number>;
+  winner: Side | "tie";
   /** Still waiting for a lane's visit: not counted in the tally yet. */
   pending?: boolean;
 };
@@ -40,9 +46,9 @@ export type Round = {
 export type Verdict = {
   rounds: Round[];
   /** Decided rounds only: a round still waiting for a lane counts for no one. */
-  roundsWon: Record<LaneId, number>;
-  metricWins: Record<LaneId, number>;
-  winner: LaneId | "tie";
+  roundsWon: Record<Side, number>;
+  metricWins: Record<Side, number>;
+  winner: Side | "tie";
   /** Rounds still waiting for a lane's visit; 0 once the verdict is final. */
   pending: number;
 };
@@ -90,6 +96,9 @@ const NOISE: Record<string, { abs: number; rel: number }> = {
   "repeat-kb": { abs: 30, rel: 0.2 },
   "repeat-requests": { abs: 1, rel: 0 },
 };
+/** The draw rule for one metric (NOISE): a gap within `abs` (the metric's unit) or `rel` of the larger value is a draw. */
+export const drawRuleOf = (id: string): { abs: number; rel: number } | null => NOISE[id] ?? null;
+
 const NOISE_SOURCE = "110 same-site pairs from 20 live races (15 A/A) on the v2 Worker, plus 9 A/A journey races on the v3 Worker, 2026-11-24: thresholds sit near the 80th–90th percentile of the gap between two runs of one build.";
 
 /**
@@ -98,20 +107,20 @@ const NOISE_SOURCE = "110 same-site pairs from 20 live races (15 A/A) on the v2 
  * lose, but never win or draw against a value it might really exceed — for a "lower" metric it
  * loses only when even its lower bound is clearly worse, otherwise it is a draw.
  */
-export function compare(a: number | null, b: number | null, better: Better, floor = 0, rel = 0.05, censored: Partial<Record<LaneId, boolean>> = {}): LaneId | "tie" | null {
+export function compare(a: number | null, b: number | null, better: Better, floor = 0, rel = 0.05, censored: Partial<Record<Side, boolean>> = {}): Side | "tie" | null {
   // A missing measurement scores nothing: it must not hand the other lane a point. (Lanes that
   // were stopped at a cap are not missing: callers pass the cap as a censored lower bound.)
   if (a === null || b === null) return null;
   if (censored.a && censored.b) return "tie";
   const gap = Math.abs(a - b);
-  const winner: LaneId = (better === "lower" ? a < b : a > b) ? "a" : "b";
+  const winner: Side = (better === "lower" ? a < b : a > b) ? "a" : "b";
   if (gap <= floor || gap <= Math.max(Math.abs(a), Math.abs(b)) * rel) return "tie";
   // A lower bound that looks better proves nothing: the real value may be worse.
   if (censored[winner] && better === "lower") return "tie";
   return winner;
 }
 
-function row(id: string, label: string, hint: string, a: number | null, b: number | null, format: MetricRow["format"], better: Better, noise = NOISE[id], censored: Partial<Record<LaneId, boolean>> = {}, pending: Pending = {}): MetricRow {
+function row(id: string, label: string, hint: string, a: number | null, b: number | null, format: MetricRow["format"], better: Better, noise = NOISE[id], censored: Partial<Record<Side, boolean>> = {}, pending: Pending = {}): MetricRow {
   const waiting = !!(pending.a || pending.b);
   return {
     id, label, hint, a: pending.a ? null : a, b: pending.b ? null : b, format, better,
@@ -147,7 +156,7 @@ export const tbtCensored = (m: LaneMetrics) => (m.capped || m.tappedAt !== undef
 /** Still downloading when stopped: byte and request counts are lower bounds. */
 export const weightCensored = (m: LaneMetrics) => (m.capped || m.tappedAt !== undefined) && m.timing.load === null;
 
-export function formatValue(row: MetricRow, lane: LaneId): string {
+export function formatValue(row: MetricRow, lane: Side): string {
   if (row.pending?.[lane]) return "…";
   const value = row[lane];
   if (value === null) return "n/a";
@@ -213,7 +222,7 @@ export function scoreRace(a: LaneMetrics, b: LaneMetrics, pending: Pending = {})
     metricWins.a += r.points.a;
     metricWins.b += r.points.b;
   }
-  let winner: LaneId | "tie" = roundsWon.a === roundsWon.b ? "tie" : roundsWon.a > roundsWon.b ? "a" : "b";
+  let winner: Side | "tie" = roundsWon.a === roundsWon.b ? "tie" : roundsWon.a > roundsWon.b ? "a" : "b";
   if (winner === "tie" && metricWins.a !== metricWins.b) winner = metricWins.a > metricWins.b ? "a" : "b";
   return { rounds, roundsWon, metricWins, winner, pending: rounds.filter((r) => r.pending).length };
 }

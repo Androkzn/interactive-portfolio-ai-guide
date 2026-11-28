@@ -7,7 +7,7 @@ import { newReportId, RaceLog, REPORT_ID, summarize } from "./report";
 const recording = readFileSync(new URL("../../../public/lab/site-race/recorded-mobile-model.ndjson", import.meta.url), "utf8")
   .split("\n").filter(Boolean).map((line) => (JSON.parse(line) as RaceLogLine).event);
 const start = recording.find((event) => event.type === "start") as Extract<RaceEvent, { type: "start" }>;
-const metrics = (lane: "a" | "b") => (recording.find((event) => event.type === "result" && event.lane === lane) as { metrics: LaneMetrics }).metrics;
+const metrics = (lane: "a" | "b" | "c") => (recording.find((event) => event.type === "result" && event.lane === lane) as { metrics: LaneMetrics }).metrics;
 
 describe("report ids", () => {
   it("are valid and sort newest first", () => {
@@ -20,7 +20,7 @@ describe("report ids", () => {
 });
 
 describe("RaceLog", () => {
-  const frame = (lane: "a" | "b", t: number): RaceEvent => ({ type: "frame", lane, t, jpeg: `${lane}${t}` });
+  const frame = (lane: "a" | "b" | "c", t: number): RaceEvent => ({ type: "frame", lane, t, jpeg: `${lane}${t}` });
   const parse = (ndjson: string) => ndjson.trim().split("\n").map((line) => JSON.parse(line) as RaceLogLine);
 
   it("drops every second frame but keeps each lane's last one, before that lane's result", () => {
@@ -62,5 +62,23 @@ describe("summarize", () => {
     expect(row.lanes.b.lcp).toBeGreaterThan(0);
     expect(row.capMs).toBe(start.capMs);
     expect(new TextEncoder().encode(JSON.stringify(row)).length).toBeLessThan(1024);
+  });
+  it("fits three lanes in the KV metadata, and leaves lane c out of a two-lane race", () => {
+    const long = (host: string) => ({ ...start.lanes.a, url: `https://${host}.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/?${"x".repeat(300)}` });
+    const three = { ...start, lanes: { a: long("site-race-astro-original"), b: long("site-race-astro-optimized"), c: long("site-race-next-optimized") } };
+    const row = summarize("zd351hbd6-748b1f8e", "2026-11-28T00:00:00.000Z", three, { a: metrics("a"), b: metrics("b"), c: metrics("b") }, "f".repeat(40));
+    expect(row.lanes.c?.url).toContain("site-race-next-optimized");
+    expect(new TextEncoder().encode(JSON.stringify(row)).length).toBeLessThan(1024);
+    expect(summarize("id", "2026-11-24T00:00:00.000Z", start, { a: metrics("a"), b: metrics("b") }).lanes.c).toBeUndefined();
+  });
+});
+
+describe("RaceLog, three lanes", () => {
+  it("thins lane c's frames like the others and keeps its last one", () => {
+    const log = new RaceLog(0);
+    for (let t = 0; t < 4; t += 1) log.add({ type: "frame", lane: "c", t, jpeg: `c${t}` }, t);
+    const frames = log.toNdjson("2026-11-28T00:00:00.000Z", "id").trim().split("\n").map((line) => JSON.parse(line) as RaceLogLine)
+      .filter((line) => line.event.type === "frame").map((line) => (line.event as { jpeg: string }).jpeg);
+    expect(frames).toEqual(["c0", "c2", "c3"]);
   });
 });

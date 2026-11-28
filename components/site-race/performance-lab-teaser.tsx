@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, Gauge, Image as ImageIcon, TimerReset, Zap } from "lucide-react";
-import resultsData from "@/lib/site-race/results-data.json";
+import { ArrowDownRight, ArrowUpRight, Gauge, Image as ImageIcon, TimerReset } from "lucide-react";
+import { medianOf, pageWeightOf, resultCell, RESULTS_CAP_MS, censoredOf } from "@/lib/site-race/results";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import styles from "./performance-lab-teaser.module.css";
 import { F1Car, Hatchback } from "./race-cars";
@@ -57,49 +57,41 @@ function CrossedFlags() {
 
 const seconds = (value: number | null | undefined) => value == null ? "—" : `${(value / 1000).toFixed(1)}s`;
 const megabytes = (value: number | null | undefined) => value == null ? "—" : `${(value / 1024).toFixed(1)}MB`;
-/** Where the races behind these medians stopped a lane (results-data capMs; older files: 30 s). */
-const capSeconds = Math.round(((resultsData as { capMs?: number }).capMs ?? 30000) / 100) / 10;
-const reduction = (before: number | null | undefined, after: number | null | undefined) => before && after ? Math.max(0, Math.round((1 - after / before) * 100)) : null;
+const capSeconds = Math.round(RESULTS_CAP_MS / 100) / 10;
+const LANE_NAMES = { a: "A · Astro original", b: "B · Astro optimized", c: "C · Next.js" } as const;
 
 export function PerformanceLabTeaser() {
-  // Same medians as the lab's result block (lib/site-race/results-data.json): phone on slow 4G.
-  const cells = resultsData.cells as Record<string, { races: number; beforeCapped: boolean; before: Record<string, number | null>; after: Record<string, number | null> }>;
-  const product = cells["model/mobile"];
-  const homeCell = cells["home/mobile"];
-  // The weight card shows the product page, like the scoreboard above it.
-  const before = { lcp: homeCell.before.lcp ?? 0, pageKb: product.before.fullPageKb ?? product.before.totalKb ?? 0 };
-  const after = { lcp: homeCell.after.lcp ?? 0, pageKb: product.after.fullPageKb ?? product.after.totalKb ?? 0 };
-  const ratio = (a: number | null | undefined, b: number | null | undefined) => {
-    if (!a || !b) return null;
-    const r = a / b;
-    return r >= 9.5 ? `${Math.round(r)}×` : `${r.toFixed(1)}×`;
-  };
-  const productLcpX = ratio(product.before.lcp, product.after.lcp);
-  const homeLcpX = ratio(homeCell.before.lcp, homeCell.after.lcp);
-  const productWeightX = ratio(product.before.fullPageKb ?? product.before.totalKb, product.after.fullPageKb ?? product.after.totalKb);
-  const productAfter = product.after.lcp ?? 0;
-  const lcpGain = reduction(before?.lcp, after?.lcp);
-  // The weight bars to scale: the original is the full track.
-  const weightShare = before.pageKb ? `${Math.max(2, (after.pageKb / before.pageKb) * 100).toFixed(1)}%` : "10%";
-  const weightGain = reduction(before?.pageKb, after?.pageKb);
+  // Same medians as the lab's result block (lib/site-race/results-data.json, read through
+  // lib/site-race/results.ts): phone on slow 4G, product page, one three-lane race per sample.
+  // With no medians yet every figure reads "—" and the copy says the numbers are coming.
+  const product = resultCell("model", "mobile");
+  const lcp = (lane: "a" | "b" | "c") => medianOf(product, lane, "lcp");
+  const lcpText = (lane: "a" | "b" | "c") => (censoredOf(product, lane, "lcp") ? `> ${capSeconds}s` : seconds(lcp(lane)));
+  const weights = { a: pageWeightOf(product, "a"), b: pageWeightOf(product, "b"), c: pageWeightOf(product, "c") };
+  const heaviest = Math.max(0, ...Object.values(weights).map((kb) => kb ?? 0));
+  const share = (kb: number | null) => (kb && heaviest ? `${Math.max(2, (kb / heaviest) * 100).toFixed(1)}%` : "0%");
+  const finish = lcp("c") ?? lcp("b");
 
   return (
     <section className={styles.section} id="performance-lab" aria-labelledby="my-work-heading">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
         <div className="section-eyebrow"><Gauge size={14} aria-hidden="true" />My work</div>
         <h2 id="my-work-heading">Make a slow site <em>fast.</em></h2>
-        <p className="workspace-heading-note">A real business website rebuilt in Next.js 16 and optimized, then raced live against the original.</p>
+        {/* PLACEHOLDER (copy agent): teaser note, headline and paragraph for the three-build story. */}
+        <p className="workspace-heading-note">A real business website: the original Astro build, the same build after a performance pass, and a Next.js rebuild, raced live.</p>
       </div>
       <div className={styles.card}>
         <div className={styles.copy}>
           <div className={styles.kicker}><Gauge size={15} />Live performance lab <span>Next.js 16</span></div>
           <div className={styles.nextIdentity}><span className={styles.nextLogo}><NextMark /></span><span><small>Performance rebuild</small><strong>Built and optimized with Next.js</strong></span></div>
-          <h3 id="performance-lab-title">Original site.<br /><span>Next.js optimized.</span><br /><em>Race them live.</em></h3>
-          <p>Same pages. Same content. On a phone, a product page whose photo {product.beforeCapped ? `did not appear within ${capSeconds} seconds` : `took ${seconds(product.before.lcp)} to appear`} now shows it in {seconds(productAfter)}.</p>
-          <div className={styles.proof} aria-label="Measured mobile improvements">
-            <span><TimerReset size={16} /><b>{productLcpX ? `${product.beforeCapped ? "> " : ""}${productLcpX}` : "Faster"}</b><small>faster product page</small></span>
-            <span><TimerReset size={16} /><b>{homeLcpX ?? "Faster"}</b><small>faster home page</small></span>
-            <span><ImageIcon size={16} /><b>{productWeightX ?? "Lighter"}</b><small>less data</small></span>
+          <h3 id="performance-lab-title">Astro original.<br /><span>Astro optimized. Next.js.</span><br /><em>Race all three live.</em></h3>
+          <p>Same pages. Same content. {product
+            ? <>On a phone, the product photo appears after {lcpText("a")} on the original, {lcpText("b")} after the performance pass, and {lcpText("c")} on Next.js.</>
+            : <>The three builds are being measured; the live race already runs all three side by side.</>}</p>
+          <div className={styles.proof} aria-label="Product page photo on screen, phone on slow 4G">
+            <span><TimerReset size={16} /><b>{lcpText("a")}</b><small>A · original</small></span>
+            <span><TimerReset size={16} /><b>{lcpText("b")}</b><small>B · optimized</small></span>
+            <span><ImageIcon size={16} /><b>{lcpText("c")}</b><small>C · Next.js</small></span>
           </div>
           <Link className={styles.cta} href="/lab/site-race/"><CrossedFlags />See the result · race it live <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>
@@ -107,13 +99,11 @@ export function PerformanceLabTeaser() {
         <div className={styles.visual} aria-label="Animated comparison of the original site and the Next.js optimized site">
           <SyncAnimations />
           <PauseOffscreen />
-          <div className={styles.visualHead}><span><i><b /><b /></i>Product page · phone on slow 4G · median of {product.races} races</span><span className={styles.nextChip}><NextMark /> Next.js</span></div>
-          <div className={styles.scoreboard}>
-            <div className={styles.scoreOriginal}><span>Original site</span><strong>{product.beforeCapped ? `> ${capSeconds}s` : seconds(product.before.lcp)}</strong><small>product photo on screen</small></div>
-            {/* The pulse's glow is a copy of the bolt with the bolt's drop shadow, faded in and out
-                (opacity, on the compositor); the copy itself sits off to the side, clipped. */}
-            <div className={styles.racePulse} aria-hidden="true"><span className={styles.pulseGlow}><Zap size={18} fill="currentColor" /></span><Zap size={18} fill="currentColor" /></div>
-            <div className={styles.scoreNext}><span>Next.js optimized</span><strong>{seconds(productAfter)}</strong><small>product photo on screen</small></div>
+          <div className={styles.visualHead}><span><i><b /><b /></i>Product page · phone on slow 4G · {product ? `median of ${product.races} races` : "measurements pending"}</span><span className={styles.nextChip}><NextMark /> Next.js</span></div>
+          <div className={`${styles.scoreboard} ${styles.scoreboard3}`}>
+            <div className={styles.scoreOriginal}><span>{LANE_NAMES.a}</span><strong>{lcpText("a")}</strong><small>product photo on screen</small></div>
+            <div className={styles.scoreOptimized}><span>{LANE_NAMES.b}</span><strong>{lcpText("b")}</strong><small>product photo on screen</small></div>
+            <div className={styles.scoreNext}><span>{LANE_NAMES.c}</span><strong>{lcpText("c")}</strong><small>product photo on screen</small></div>
           </div>
           <div className={styles.chartGrid}>
             <div className={styles.chartCard}>
@@ -153,9 +143,10 @@ export function PerformanceLabTeaser() {
               <div className={styles.legend}><span><i className={styles.orange} />Original</span><span><i className={styles.purple} />Next.js</span></div>
             </div>
             <div className={styles.weightCard}>
-              <div className={styles.chartTitle}><span>Product page weight</span><b>{weightGain == null ? "Reduced" : `−${weightGain}%`}</b></div>
-              <div className={styles.weightRow}><span>Original</span><div><i className={styles.weightBefore} /></div><b>{megabytes(before?.pageKb)}</b></div>
-              <div className={styles.weightRow}><span>Next.js</span><div><i className={styles.weightAfter} style={{ "--finish": weightShare } as CSSProperties} /></div><b>{megabytes(after?.pageKb)}</b></div>
+              <div className={styles.chartTitle}><span>Product page weight</span></div>
+              <div className={styles.weightRow}><span>A</span><div><i className={styles.weightBefore} style={{ "--finish": share(weights.a) } as CSSProperties} /></div><b>{megabytes(weights.a)}</b></div>
+              <div className={styles.weightRow}><span>B</span><div><i className={styles.weightOptimized} style={{ "--finish": share(weights.b) } as CSSProperties} /></div><b>{megabytes(weights.b)}</b></div>
+              <div className={styles.weightRow}><span>C</span><div><i className={styles.weightAfter} style={{ "--finish": share(weights.c) } as CSSProperties} /></div><b>{megabytes(weights.c)}</b></div>
               <div className={styles.optimizations}><span>Images sized</span><span>Photo first</span><span>Less JS</span><span>Next page early</span></div>
             </div>
           </div>
@@ -164,7 +155,7 @@ export function PerformanceLabTeaser() {
             {/* The line is painted across the track; the flag is a marshal's, above the track beyond it. */}
             <div className={styles.finishLine} />
             <div className={styles.flag}><CheckeredFlag /></div>
-            <span className={styles.finishChip}>Finish · {seconds(productAfter)}</span>
+            <span className={styles.finishChip}>Finish · {seconds(finish)}</span>
             <div className={`${styles.lane} ${styles.laneNext}`}>
               <div className={`${styles.runner} ${styles.runnerNext}`}><div className={styles.speedLines}><i /><i /><i /></div><div className={styles.carNext}><F1Car /></div></div>
             </div>
@@ -177,7 +168,7 @@ export function PerformanceLabTeaser() {
             {/* What the track shows: the product page opening cold, from the request to its photo on screen. */}
             {/* Each checkpoint twice, grey and lime, cross-faded (see .checkpoint in the CSS). */}
             <span className={`${styles.checkpoint} ${styles.checkpoint0}`}><span><i />Page requested</span><span><i />Page requested</span></span>
-            <span className={`${styles.checkpoint} ${styles.checkpoint2}`}><span><i />Photo on screen · {seconds(productAfter)}</span><span><i />Photo on screen · {seconds(productAfter)}</span></span>
+            <span className={`${styles.checkpoint} ${styles.checkpoint2}`}><span><i />Photo on screen · {seconds(finish)}</span><span><i />Photo on screen · {seconds(finish)}</span></span>
           </div>
         </div>
       </div>

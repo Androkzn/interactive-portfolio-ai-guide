@@ -1,11 +1,12 @@
 import { OWN_HOST_PATTERN, RACE_PAGES, RACE_PRESETS, SITE_RACE_PROTOCOL } from "../../../packages/contracts/src/site-race";
-import type { LaneId, LaneMetrics, RaceEvent, RaceLaneInfo, RacePageId, RacePresetId, RaceProfile, RaceReportSummary } from "../../../packages/contracts/src/site-race";
-import { LANE_CAP_MS, linkOf, PROFILES, runLane, startGate } from "./lane";
+import type { LaneId, LaneMetrics, RaceEvent, RaceLaneInfo, RaceLanes, RacePageId, RacePresetId, RaceProfile, RaceReportSummary } from "../../../packages/contracts/src/site-race";
+import { BUSY_MESSAGE, browserCapacity } from "./browsers";
+import { LANE_CAP_MS, launchBrowsers, linkOf, PROFILES, runLane, startGate } from "./lane";
 import { NAV_CAP_MS, REPEAT_CAP_MS } from "./navigation";
 import { newReportId, RaceLog, REPORT_ID, REPORT_PREFIX, summarize } from "./report";
 import { normalizeRaceUrl } from "./url-guard";
 
-/** How long a lane that is ready waits for the other browser before it starts alone. */
+/** How long a lane that is ready waits for the other browsers before it starts without them. */
 const START_GATE_TIMEOUT_MS = 20_000;
 
 const SAVE_TIMEOUT_MS = 8_000;
@@ -15,7 +16,7 @@ const SAVE_TIMEOUT_MS = 8_000;
  * metadata. Only races between the project's own builds are saved — a visitor's URL
  * and screenshots of their site are not kept. Returns the id, or null if it did not save.
  */
-async function saveReport(env: Env, log: RaceLog, start: Extract<RaceEvent, { type: "start" }>, metrics: Record<LaneId, LaneMetrics>, elapsedMs: number): Promise<string | null> {
+async function saveReport(env: Env, log: RaceLog, start: Extract<RaceEvent, { type: "start" }>, metrics: RaceLanes<LaneMetrics>, elapsedMs: number): Promise<string | null> {
   const id = newReportId();
   const savedAt = new Date().toISOString();
   const body = log.toNdjson(savedAt, id, [{ type: "done", elapsedMs, reportId: id }]);
@@ -48,7 +49,7 @@ function json(data: unknown, status: number, headers: Record<string, string>) {
 export type LaneRequest = { ok: true; lane: RaceLaneInfo } | { ok: false; reason: string };
 
 /**
- * A lane is a preset name ("astro", "next"), a URL on one of the project's own hosts
+ * A lane is a preset name ("astro", "astro-optimized", "next"), a URL on one of the project's own hosts
  * (any deployment of either build — it gets the race page's path), or a visitor's URL.
  */
 export function resolveLane(value: string | null, pagePath: string = RACE_PAGES.home.path): LaneRequest {
@@ -98,22 +99,33 @@ export default {
     const pageParam = url.searchParams.get("page") ?? "home";
     if (!(pageParam in RACE_PAGES)) return json({ error: "invalid-page", message: "Unknown page." }, 400, cors);
     const page = pageParam as RacePageId;
-    const a = resolveLane(url.searchParams.get("a"), RACE_PAGES[page].path);
-    const b = resolveLane(url.searchParams.get("b"), RACE_PAGES[page].path);
-    if (!a.ok) return json({ error: "invalid-site", lane: "a", message: a.reason }, 400, cors);
-    if (!b.ok) return json({ error: "invalid-site", lane: "b", message: b.reason }, 400, cors);
-    // At most one visitor URL per race: the other lane is always one of ours.
-    if (!a.lane.own && !b.lane.own) return json({ error: "invalid-site", message: "One side of a race must be one of the project's builds." }, 400, cors);
-    if (a.lane.url === b.lane.url) return json({ error: "invalid-site", message: "Pick two different sites." }, 400, cors);
+    // Two lanes (a, b) or three (a, b, c): races before the three-lane race, and scripts, send two.
+    const ids: LaneId[] = url.searchParams.get("c") ? ["a", "b", "c"] : ["a", "b"];
+    const requested = new Map<LaneId, RaceLaneInfo>();
+    for (const id of ids) {
+      const lane = resolveLane(url.searchParams.get(id), RACE_PAGES[page].path);
+      if (!lane.ok) return json({ error: "invalid-site", lane: id, message: lane.reason }, 400, cors);
+      requested.set(id, lane.lane);
+    }
+    const infos = ids.map((id) => requested.get(id)!);
+    // At most one visitor URL per race: the other lanes are always ours.
+    if (infos.filter((lane) => !lane.own).length > 1) return json({ error: "invalid-site", message: "Only one side of a race can be your site; the others are the project's builds." }, 400, cors);
+    if (new Set(infos.map((lane) => lane.url)).size < infos.length) return json({ error: "invalid-site", message: "Pick different sites for each lane." }, 400, cors);
     const profile: RaceProfile = url.searchParams.get("profile") === "desktop" ? "desktop" : "mobile";
 
     const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
-    const challenger = !a.lane.own || !b.lane.own;
+    const challenger = infos.some((lane) => !lane.own);
     const limiter = challenger ? env.CHALLENGE_LIMITER : env.RACE_LIMITER;
     if (limiter) {
       const { success } = await limiter.limit({ key: ip });
       if (!success) return json({ error: "rate-limited", message: "Too many races from this connection. Give the browsers a minute to cool down." }, 429, { ...cors, "retry-after": "60" });
     }
+    // Every lane is its own Chrome. Ask the account first whether that many can start now, so a
+    // race that could not get its browsers is refused here, with a status the page understands,
+    // rather than streamed as a race with a lane that never starts.
+    const capacity = await browserCapacity(env.BROWSER, ids.length);
+    if (!capacity.ok) return json({ error: "busy", message: BUSY_MESSAGE }, 503, { ...cors, "retry-after": String(capacity.retryAfterS) });
+    const lanes = Object.fromEntries(ids.map((id) => [id, requested.get(id)!])) as RaceLanes<RaceLaneInfo>;
 
     const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
     const writer = writable.getWriter();
@@ -134,23 +146,40 @@ export default {
       try {
         const start: Extract<RaceEvent, { type: "start" }> = {
           type: "start", protocol: SITE_RACE_PROTOCOL, raceId: crypto.randomUUID(), profile, profileLabel: PROFILES[profile].label, page,
-          capMs: LANE_CAP_MS, caps: { firstPageMs: LANE_CAP_MS, repeatMs: REPEAT_CAP_MS, tapMs: NAV_CAP_MS }, link: linkOf(profile), lanes: { a: a.lane, b: b.lane },
+          capMs: LANE_CAP_MS, caps: { firstPageMs: LANE_CAP_MS, repeatMs: REPEAT_CAP_MS, tapMs: NAV_CAP_MS }, link: linkOf(profile), lanes,
         };
         await emit(start);
         const heartbeat = setInterval(() => { if (!closed) void writer.write(encoder.encode(`: keep-alive\n\n`)).catch(() => {}); }, 10_000);
-        const lanes: LaneId[] = ["a", "b"];
-        // The visitor's journey (repeat visit, taps through the site) exists only between this project's
-        // builds: a challenger's site has none of these pages, and a skipped step must not score.
-        const journey = !!a.lane.own && !!b.lane.own;
-        // Each lane streams its own results (first page, each step, the whole visit) as it gets them.
-        // Both timed loads start at the same moment, after each lane's own launch and warm-up.
-        const gate = startGate(lanes.length, START_GATE_TIMEOUT_MS);
-        const results = await Promise.all(lanes.map((lane) => runLane(env, lane, (lane === "a" ? a : b).lane.url, profile, emit, abort.signal, journey, gate)));
-        clearInterval(heartbeat);
-        const elapsedMs = Date.now() - started;
-        const [metricsA, metricsB] = results;
-        const reportId = !challenger && metricsA && metricsB ? await saveReport(env, log, start, { a: metricsA, b: metricsB }, elapsedMs) : null;
-        await emit({ type: "done", elapsedMs, ...(reportId ? { reportId } : {}) });
+        try {
+          for (const id of ids) await emit({ type: "phase", lane: id, phase: "launching" });
+          // All browsers first, before any lane warms up or starts its clock: a launch Cloudflare
+          // refuses (the account's concurrent-browser or launch-rate limit) calls the race off at
+          // once, closes the browsers that did start, and never leaves a lane waiting for a peer.
+          const launched = await launchBrowsers(env.BROWSER, ids.length);
+          if (!launched.ok) {
+            for (const index of launched.failed) {
+              await emit({ type: "phase", lane: ids[index], phase: "failed", detail: "No browser available" });
+              await emit({ type: "error", lane: ids[index], message: launched.message, code: "busy" });
+            }
+            await emit({ type: "error", message: launched.message, code: "busy" });
+            await emit({ type: "done", elapsedMs: Date.now() - started });
+            return;
+          }
+          // The visitor's journey (repeat visit, taps through the site) exists only between this project's
+          // builds: a challenger's site has none of these pages, and a skipped step must not score.
+          const journey = infos.every((lane) => !!lane.own);
+          // Each lane streams its own results (first page, each step, the whole visit) as it gets them.
+          // All timed loads start at the same moment, after each lane's own warm-up.
+          const gate = startGate(ids.length, START_GATE_TIMEOUT_MS);
+          const results = await Promise.all(ids.map((id, index) => runLane(launched.browsers[index], id, requested.get(id)!.url, profile, emit, abort.signal, journey, gate)));
+          const elapsedMs = Date.now() - started;
+          const metrics = Object.fromEntries(ids.map((id, index) => [id, results[index]]));
+          const complete = results.every((result) => result !== null);
+          const reportId = !challenger && complete ? await saveReport(env, log, start, metrics as RaceLanes<LaneMetrics>, elapsedMs) : null;
+          await emit({ type: "done", elapsedMs, ...(reportId ? { reportId } : {}) });
+        } finally {
+          clearInterval(heartbeat);
+        }
       } catch {
         await emit({ type: "error", message: "The race could not be completed." });
       } finally {

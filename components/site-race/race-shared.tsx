@@ -3,24 +3,16 @@
 import { useEffect, useState } from "react";
 import type { LaneId } from "@/packages/contracts/src/site-race";
 import type { LaneState } from "@/lib/site-race/use-race";
-import { originalStage, stageById, stageForUrl, type StageId } from "@/lib/site-race/journey";
+import { identityOf, type LaneIdentity, type LaneKind } from "@/lib/site-race/lanes";
 import styles from "./site-race.module.css";
 
-export type LaneIdentity = { kind: "before" | "after" | "challenger"; role: string; label: string; stack?: string };
+export type { LaneIdentity } from "@/lib/site-race/lanes";
 
-/** Who a lane is, from the URL it raced (so recordings label themselves), or from the selection before a race. */
-export function laneIdentity(lane: LaneState, id: LaneId, selected: StageId): LaneIdentity {
-  const info = lane.info;
-  const stage = info ? (info.preset === "astro" ? originalStage : stageForUrl(info.url)) : id === "a" ? originalStage : stageById(selected);
-  // Before vs after is the whole story here: which optimization stage raced is not shown.
-  if (stage?.id === "original") return { kind: "before", role: "Before", label: "Original site" };
-  if (stage || info?.preset === "next") return { kind: "after", role: "After", label: "Next.js" };
-  return { kind: "challenger", role: "Challenger", label: info?.label ?? "Your site", stack: "Visitor's site · as served today" };
-}
+/** Who a lane is, from what it raced (so recordings label themselves), or from its default build before a race. */
+export const laneIdentity = (lane: LaneState, id: LaneId): LaneIdentity => identityOf(lane.info, id);
 
-export function toneClass(kind: LaneIdentity["kind"]): string {
-  return kind === "before" ? styles.toneAstro : kind === "after" ? styles.toneNext : styles.toneChallenger;
-}
+const TONE: Record<LaneKind, string> = { original: styles.toneAstro, optimized: styles.toneOptimized, next: styles.toneNext, visitor: styles.toneChallenger };
+export const toneClass = (kind: LaneKind): string => TONE[kind];
 
 export function useClock(active: boolean) {
   const [now, setNow] = useState(0);

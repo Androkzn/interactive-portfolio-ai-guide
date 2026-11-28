@@ -2,88 +2,87 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { ArrowDown } from "lucide-react";
-import resultsData from "@/lib/site-race/results-data.json";
+import { RACE_PRESETS, LANE_PRESETS, type LaneId } from "@/packages/contracts/src/site-race";
+import { pairResult, racesBehind, resultCell, RESULTS_CAP_MS, type PairMetric, type ResultCell } from "@/lib/site-race/results";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import styles from "./results.module.css";
 
-// Before → after across the site, mobile profile (390 px, slow 4G, 4× CPU): medians of the races
-// in lib/site-race/results-data.json (scripts/site-race/build-results.mjs). A median that hit its
-// cap is shown as "> cap"; a gap within single-run noise (the race's own draw rule) is shown as
-// "≈ same", never as a win. Where the original stays close is said in words below the rows.
-type Side = Record<string, number | null>;
-type Cell = { races: number; beforeCapped: boolean; before: Side; after: Side; censored?: { before?: Record<string, boolean>; after?: Record<string, boolean> } };
-const cells = resultsData.cells as unknown as Record<string, Cell>;
-const home = cells["home/mobile"];
-const model = cells["model/mobile"];
-const desktopModel = cells["model/desktop"];
+// The three builds across the site, mobile profile (390 px, slow 4G, 4× CPU): medians of three-lane
+// races in lib/site-race/results-data.json (scripts/site-race/build-results.mjs), read through
+// lib/site-race/results.ts, which tolerates a file with no data yet. Every row shows all three
+// lanes, then the two stories: the case study's gain (A → B) and the challenge's outcome (C against
+// B), each under the race's own draw rule: a gap within single-run noise reads "≈ same", never a win.
+// A median that hit its cap is "> cap" and hatched.
 
-/** Where the races behind these medians stopped a lane (build-results.mjs records it; older files: 30 s). */
-const CAP_MS = (resultsData as { capMs?: number }).capMs ?? 30000;
-const CAP_S = Math.round(CAP_MS / 100) / 10;
-const sec = (ms: number | null) => Number(((ms ?? 0) / 1000).toFixed(2));
-const mb = (kb: number | null) => Number(((kb ?? 0) / 1024).toFixed(2));
+const LANES: LaneId[] = ["a", "b", "c"];
+const BAR: Record<LaneId, string> = { a: styles.barA, b: styles.barB, c: styles.barC };
+const KEY: Record<LaneId, string> = { a: styles.keyA, b: styles.keyB, c: styles.keyC };
+const label = (lane: LaneId) => RACE_PRESETS[LANE_PRESETS[lane]].label;
+const CAP_S = Math.round(RESULTS_CAP_MS / 100) / 10;
 
 type Unit = "s" | "ms" | "MB";
-type Row = {
-  label: string; sub: string; unit: Unit; before: number; after: number; capped: boolean; afterCapped: boolean;
-  /** Bar lengths on the row's own scale: the longer side is the full track. */
-  wBefore: number; wAfter: number;
-  gain: string; atLeast: boolean; gainWord: string; hero?: boolean; same: boolean;
+type Spec = { key: string; label: string; sub: string; unit: Unit; hero?: boolean };
+type Row = Spec & {
+  values: Partial<Record<LaneId, { shown: number; capped: boolean; w: number }>>;
+  caseStudy: PairMetric | null;
+  challenge: PairMetric | null;
 };
-type Spec = { key: string; label: string; sub: string; unit: Unit; word: string; hero?: boolean; pct?: boolean };
 
-/** The race's draw thresholds (lib/site-race/scoring.ts NOISE): timings, blocking time, bytes. */
-const noiseFor = (key: string) => (key === "tbt" ? { abs: 300, rel: 0.4 } : /kb|Kb/.test(key) ? { abs: 10, rel: 0.02 } : { abs: 250, rel: 0.1 });
+const shown = (unit: Unit, v: number) => (unit === "s" ? Number((v / 1000).toFixed(2)) : unit === "MB" ? Number((v / 1024).toFixed(2)) : Math.round(v));
+const metricOf = (page: "home" | "model", base: LaneId, candidate: LaneId, key: string) => pairResult(page, "mobile", base, candidate)?.metrics.find((m) => m.key === key) ?? null;
 
-/** Older results files carry only `beforeCapped` (the load event hit the cap), not per-metric flags. */
-const beforeCensored = (cell: Cell, key: string, value: number) =>
-  cell.censored ? !!cell.censored.before?.[key] : (key === "load" && cell.beforeCapped) || (key === "lcp" && value >= CAP_MS);
+function row(page: "home" | "model", cell: ResultCell | null, spec: Spec): Row | null {
+  if (!cell) return null;
+  const raw = Object.fromEntries(LANES.map((lane) => [lane, cell.lanes[lane]?.[spec.key]])) as Partial<Record<LaneId, number | null | undefined>>;
+  const present = LANES.filter((lane) => typeof raw[lane] === "number");
+  if (present.length < 2) return null;
+  const top = Math.max(1e-9, ...present.map((lane) => raw[lane] as number));
+  const values = Object.fromEntries(present.map((lane) => [lane, { shown: shown(spec.unit, raw[lane] as number), capped: !!cell.censored[lane]?.[spec.key], w: Math.max(0.02, (raw[lane] as number) / top) }]));
+  return { ...spec, values, caseStudy: metricOf(page, "a", "b", spec.key), challenge: metricOf(page, "b", "c", spec.key) };
+}
 
-function row(cell: Cell | undefined, spec: Spec): Row | null {
-  const b = cell?.before[spec.key], a = cell?.after[spec.key];
-  if (b == null || a == null || !cell) return null;
-  const bc = beforeCensored(cell, spec.key, b), ac = !!cell.censored?.after?.[spec.key];
-  const value = (v: number) => (spec.unit === "s" ? sec(v) : spec.unit === "MB" ? mb(v) : Math.round(v));
-  const noise = noiseFor(spec.key);
-  const within = Math.abs(b - a) <= Math.max(noise.abs, Math.max(b, a) * noise.rel);
-  // A lower bound on the original's side that is already worse is a real win; anything else within noise is a draw.
-  const same = ac || (within && !(bc && b > a));
-  const r = b / Math.max(a, 1e-9);
-  const gain = same ? "≈" : spec.pct ? `${Math.round((1 - a / Math.max(b, 1)) * 100)}%` : `${r >= 9.5 ? Math.round(r) : r.toFixed(1)}×`;
-  const top = Math.max(a, b, 1e-9);
-  return {
-    label: spec.label, sub: spec.sub, unit: spec.unit, before: value(b), after: value(a), capped: bc, afterCapped: ac,
-    wBefore: Math.max(0.02, b / top), wAfter: Math.max(0.02, a / top),
-    gain, atLeast: bc && !same && !spec.pct, gainWord: same ? "about the same" : spec.word, hero: spec.hero, same,
-  };
+/** The case study's gain, A → B: "4.2×" faster, or "≈" within noise; "> 4.2×" when A was stopped at the cap. */
+function gainText(m: PairMetric | null): { text: string; word: string; atLeast: boolean } | null {
+  if (!m || m.base == null || m.candidate == null || m.outcome == null) return null;
+  if (m.outcome === "draw") return { text: "≈", word: "about the same", atLeast: false };
+  const r = m.base / Math.max(m.candidate, 1e-9);
+  const better = m.outcome === "better";
+  const x = better ? r : 1 / r;
+  return { text: `${x >= 9.5 ? Math.round(x) : x.toFixed(1)}×`, word: better ? "better than the original" : "worse than the original", atLeast: better && !!m.baseAtLeast };
+}
+
+/** The challenge, C against B: within noise ("no slower"), faster, or slower, with the gap in %. */
+function challengeText(m: PairMetric | null): string | null {
+  if (!m || m.base == null || m.candidate == null || m.outcome == null) return null;
+  if (m.outcome === "draw") return "≈ same as B";
+  const pct = Math.round(Math.abs(1 - m.candidate / Math.max(m.base, 1e-9)) * 100);
+  return m.outcome === "better" ? `${pct}% better than B` : `${pct}% worse than B`;
 }
 
 const firstLoad = (product: boolean): Spec[] => [
-  { key: "lcp", label: product ? "Product photo on screen" : "Main content on screen", sub: "Largest contentful paint", unit: "s", word: "faster", hero: true },
-  { key: "load", label: "Page fully loaded", sub: "Load event", unit: "s", word: "faster" },
-  { key: "totalKb", label: "Data downloaded", sub: "Page weight", unit: "MB", word: "lighter" },
-  ...(product ? [] : [{ key: "tbt", label: "Page frozen while loading", sub: "Total blocking time", unit: "ms", word: "less blocking", pct: true } as Spec]),
+  { key: "lcp", label: product ? "Product photo on screen" : "Main content on screen", sub: "Largest contentful paint", unit: "s", hero: true },
+  { key: "load", label: "Page fully loaded", sub: "Load event", unit: "s" },
+  { key: "fullPageKb", label: "Data downloaded", sub: "Page weight", unit: "MB" },
+  ...(product ? [] : [{ key: "tbt", label: "Page frozen while loading", sub: "Total blocking time", unit: "ms" } as Spec]),
 ];
 
+const home = resultCell("home", "mobile");
+const model = resultCell("model", "mobile");
+const RACES = racesBehind([home, model]);
 const GROUPS = [
-  { id: "product", title: "Product page", note: "A pump model's page, opened cold: its large product render is the main content.", rows: firstLoad(true).map((s) => row(model, s)) },
-  { id: "home", title: "Home page", note: "The first page a visitor opens, cold.", rows: firstLoad(false).map((s) => row(home, s)) },
+  { id: "product", title: "Product page", note: "A pump model's page, opened cold: its large product render is the main content.", rows: firstLoad(true).map((s) => row("model", model, s)) },
+  { id: "home", title: "Home page", note: "The first page a visitor opens, cold.", rows: firstLoad(false).map((s) => row("home", home, s)) },
   { id: "journey", title: "Then the visitor taps on", note: "From the catalogue, a tap on the HR40-5RZ card: scroll to it, tap, wait for the page.", rows: [
-    row(home, { key: "tap:hr40-5rz:content", label: "Tap → product page", sub: "Its heading on screen", unit: "s", word: "faster", hero: true }),
-    row(home, { key: "tap:hr40-5rz:image", label: "Tap → product photo", sub: "Loaded, decoded, painted", unit: "s", word: "faster" }),
-    row(home, { key: "tap:hr40-5rz:kb", label: "Downloaded for it", sub: "From scrolling to the card on", unit: "MB", word: "less" }),
+    row("home", home, { key: "tap:hr40-5rz:content", label: "Tap → product page", sub: "Its heading on screen", unit: "s", hero: true }),
+    row("home", home, { key: "tap:hr40-5rz:image", label: "Tap → product photo", sub: "Loaded, decoded, painted", unit: "s" }),
   ] },
   { id: "return", title: "And comes back", note: "The home page again in the same browser, cache on.", rows: [
-    row(home, { key: "repeatLcp", label: "Main content again", sub: "Largest contentful paint", unit: "s", word: "faster" }),
-    row(home, { key: "repeatKb", label: "Downloaded again", sub: "What the cache did not cover", unit: "MB", word: "less" }),
+    row("home", home, { key: "repeatLcp", label: "Main content again", sub: "Largest contentful paint", unit: "s" }),
+    row("home", home, { key: "repeatKb", label: "Downloaded again", sub: "What the cache did not cover", unit: "MB" }),
   ] },
 ].map((group) => ({ ...group, rows: group.rows.filter((item): item is Row => item !== null) })).filter((group) => group.rows.length > 0);
 
-const anyCapped = GROUPS.some((group) => group.rows.some((r) => r.capped));
-/** The headline's "before": "over <cap>" when the original's product photo never painted in time. */
-const productBefore = model.before.lcp ?? CAP_MS;
-const productBeforeText = beforeCensored(model, "lcp", productBefore) ? `over ${CAP_S} s` : `${Number((productBefore / 1000).toFixed(1))} s`;
-const show = (v: number, unit: string, capped?: boolean) => `${capped ? "> " : ""}${v} ${unit}`;
+const anyCapped = GROUPS.some((group) => group.rows.some((r) => Object.values(r.values).some((v) => v?.capped)));
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
 export function RaceResults() {
@@ -92,16 +91,15 @@ export function RaceResults() {
       <div className={styles.glow} aria-hidden="true" />
       <div className={styles.top}>
         <div>
-        <p className={styles.kicker}><i aria-hidden="true" />The result · phone on slow 4G</p>
-        <h2 id="race-results-title" className={styles.title}>
-          Same site, same content.<br /><span>The product page: from {productBeforeText} to {Number(((model.after.lcp ?? 0) / 1000).toFixed(1))}&nbsp;s.</span>
-        </h2>
-        <p className={styles.lede}>
-          Before: the original site, never tuned. After: rebuilt in Next.js, with images sized for the screen, the main photo loaded
-          first, less work at start, and the next page fetched while the visitor&apos;s finger is still on the link.
-        </p>
+          {/* PLACEHOLDER (copy agent): kicker, headline and lede of the measured results. */}
+          <p className={styles.kicker}><i aria-hidden="true" />The result · phone on slow 4G</p>
+          <h2 id="race-results-title" className={styles.title}>
+            One site, three builds.<br /><span>{GROUPS.length ? "Medians of the same races, side by side." : "New measurements are on their way."}</span>
+          </h2>
+          <p className={styles.lede}>
+            A: the original Astro site. B: the same site after a performance pass. C: the Next.js rebuild, which has to be no slower than B.
+          </p>
         </div>
-        {/* The one action on this block, up where the eye lands first. */}
         <p className={styles.ctaWrap}>
           <span>Don&apos;t take our word for it.</span>
           <a className={styles.cta} href="#race"><span className={styles.ctaGlow} aria-hidden="true" /><span className={styles.ctaLift} aria-hidden="true" /><span className={styles.ctaRing} aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></span><span className={styles.ctaFace} aria-hidden="true" />Race it yourself <ArrowDown size={18} aria-hidden="true" /></a>
@@ -109,32 +107,40 @@ export function RaceResults() {
         <PauseOffscreen />
       </div>
 
-      <div className={styles.board}>
-        <div className={styles.head}>
-          <span className={styles.colLabel}>Metric</span>
-          <p className={styles.legend}>
-            <span><i className={styles.keyBefore} aria-hidden="true" />Before · original site</span>
-            <span><i className={styles.keyAfter} aria-hidden="true" />After · Next.js</span>
-            {anyCapped && <span><i className={styles.keyCapped} aria-hidden="true" />Still loading at the {CAP_S}&nbsp;s cut-off</span>}
-          </p>
-          <span className={cx(styles.colLabel, styles.colGain)}>Gain</span>
+      {GROUPS.length ? (
+        <div className={styles.board}>
+          <div className={styles.head}>
+            <span className={styles.colLabel}>Metric</span>
+            <p className={styles.legend}>
+              {LANES.map((lane) => <span key={lane}><i className={KEY[lane]} aria-hidden="true" />{lane.toUpperCase()} · {label(lane)}</span>)}
+              {anyCapped && <span><i className={styles.keyCapped} aria-hidden="true" />Still loading at the {CAP_S}&nbsp;s cut-off</span>}
+            </p>
+            <span className={cx(styles.colLabel, styles.colGain)}>A → B · C vs B</span>
+          </div>
+          {GROUPS.map((group) => <Group key={group.id} {...group} />)}
         </div>
-        {GROUPS.map((group) => <Group key={group.id} {...group} />)}
-      </div>
+      ) : (
+        // No three-lane medians yet (the snapshots are re-measured after each re-freeze): say so, never fail.
+        <p className={styles.pending} role="status">
+          {/* PLACEHOLDER (copy agent): empty state while the three-lane medians are being recorded. */}
+          The three builds are being measured again in repeated races. Until the medians are in, the live race below shows them side by side.
+        </p>
+      )}
 
-      <footer className={styles.foot}>
-        <ul className={styles.facts}>
-          <li>Medians of {Math.min(home.races, model.races)} races per page, in the same cloud Chrome as the race below.</li>
-          <li>On a desktop, the product page downloads <b>{mb(desktopModel.before.totalKb)}&nbsp;MB</b> on the original and <b>{mb(desktopModel.after.totalKb)}&nbsp;MB</b> here.</li>
-          <li>Where the original stays close: it runs a little less JavaScript, so on pages without heavy images its blocking time can be lower. That is React&apos;s start-up cost, and the race shows it.</li>
-        </ul>
-      </footer>
+      {RACES !== null && (
+        <footer className={styles.foot}>
+          <ul className={styles.facts}>
+            <li>Medians of {RACES} three-lane races per page, in the same cloud Chrome as the race below.</li>
+            <li>&ldquo;≈&rdquo; means the gap is within what two runs of the same build differ by: the race calls it a draw.</li>
+          </ul>
+        </footer>
+      )}
     </section>
   );
 }
 
-/** One page's rows. They replay the race once the group scrolls into view: both bars grow at the
- *  same speed, so the after bar stops early and the gain lands when the original finishes. */
+/** One page's rows. They replay the race once the group scrolls into view: every bar grows at the
+ *  same speed, so the shorter ones stop early and the verdicts land when the slowest finishes. */
 function Group({ id, title, note, rows }: { id: string; title: string; note: string; rows: Row[] }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -154,23 +160,32 @@ function Group({ id, title, note, rows }: { id: string; title: string; note: str
     <section ref={ref} className={styles.group} aria-labelledby={`race-results-${id}`}>
       <h3 id={`race-results-${id}`} className={styles.groupTitle}>{title}<small>{note}</small></h3>
       <ol className={styles.rows}>
-        {rows.map((r, index) => (
-          <li key={r.label} className={cx(styles.row, r.hero && styles.rowHero, r.same && styles.rowSame)} style={{ "--i": index, "--wb": r.wBefore, "--wa": r.wAfter } as CSSProperties}>
-            <div className={styles.metric}><b>{r.label}</b><small>{r.sub}</small></div>
-            <div className={styles.bars}>
-              <div className={cx(styles.bar, styles.barBefore, r.capped && styles.capped)}>
-                <i aria-hidden="true" /><span className={styles.value}><span className={styles.sr}>Before: </span>{show(r.before, r.unit, r.capped)}</span>
+        {rows.map((r, index) => {
+          const gain = gainText(r.caseStudy);
+          const challenge = challengeText(r.challenge);
+          const wmax = Math.max(...Object.values(r.values).map((v) => v?.w ?? 0));
+          return (
+            <li key={r.label} className={cx(styles.row, r.hero && styles.rowHero, gain?.text === "≈" && styles.rowSame)} style={{ "--i": index, "--wmax": wmax } as CSSProperties}>
+              <div className={styles.metric}><b>{r.label}</b><small>{r.sub}</small></div>
+              <div className={styles.bars}>
+                {LANES.map((lane) => {
+                  const v = r.values[lane];
+                  if (!v) return null;
+                  return (
+                    <div key={lane} className={cx(styles.bar, BAR[lane], v.capped && styles.capped)} style={{ "--w": v.w } as CSSProperties}>
+                      <i aria-hidden="true" /><span className={styles.value}><span className={styles.sr}>{label(lane)}: </span>{v.capped ? "> " : ""}{v.shown} {r.unit}</span>
+                    </div>
+                  );
+                })}
               </div>
-              <div className={cx(styles.bar, styles.barAfter)}>
-                <i aria-hidden="true" /><span className={styles.value}><span className={styles.sr}>After: </span>{show(r.after, r.unit, r.afterCapped)}</span>
-              </div>
-            </div>
-            <p className={styles.gain}>
-              <strong>{r.atLeast && <><span className={styles.sr}>over </span><span className={styles.gt} aria-hidden="true">&gt;</span></>}{r.gain}</strong>
-              <small>{r.gainWord}</small>
-            </p>
-          </li>
-        ))}
+              <p className={styles.gain}>
+                {gain && <strong>{gain.atLeast && <><span className={styles.sr}>over </span><span className={styles.gt} aria-hidden="true">&gt;</span></>}{gain.text}</strong>}
+                {gain && <small>{gain.word}</small>}
+                {challenge && <small className={styles.challenge}>C: {challenge}</small>}
+              </p>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

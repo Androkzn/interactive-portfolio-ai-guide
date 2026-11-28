@@ -1,5 +1,5 @@
-/* Before = orange (#d95926 family), after = violet (#9085e9 family), gains = green: the same marks
-   the race uses. One row per metric, not a tile, so labels, bars and gains read down in columns.
+/* A = orange (#d95926 family), B = magenta (#b9459f family), C = violet (#9085e9 family), gains =
+   green: the same marks the race uses. One row per metric, not a tile, so labels, bars and gains read down in columns.
    Each row is scaled on its own: the longer side fills the track. Motion is transform/opacity only. */
 .results {
   position: relative;
@@ -11,6 +11,11 @@
   border-radius: 28px;
   background: #131412;
   isolation: isolate;
+  /* The glow is blurred past the block's edges: clip it (and contain its paint), so it can never
+     widen the page on a phone. */
+  overflow: clip;
+  contain: paint;
+  max-width: 100%;
 }
 .glow {
   position: absolute;
@@ -47,8 +52,9 @@
 .legend { grid-area: bars; display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; color: #c9cbc3; font-size: var(--text-meta); font-weight: 600; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .legend i { width: 20px; height: 8px; border-radius: 99px; }
-.keyBefore { background: linear-gradient(90deg, #a8431c, #ff8a4c); }
-.keyAfter { background: linear-gradient(90deg, #6d61d6, #b9aeff); }
+.keyA { background: linear-gradient(90deg, #a8431c, #ff8a4c); }
+.keyB { background: linear-gradient(90deg, #8a2f75, #ffa3dc); }
+.keyC { background: linear-gradient(90deg, #6d61d6, #b9aeff); }
 .keyCapped { background: repeating-linear-gradient(135deg, #ff8a4c 0 4px, #a8431c 4px 8px); }
 
 .group { margin-top: 24px; }
@@ -79,16 +85,20 @@
 
 .bars { grid-area: bars; display: grid; gap: 6px; min-width: 0; }
 .bar { --w: 1; display: flex; align-items: center; gap: 10px; min-width: 0; height: 18px; }
-.barBefore { --w: var(--wb); }
-.barAfter { --w: var(--wa); }
 /* 5.75rem is kept free for the value that sits at the bar's end. */
 .bar i { flex: none; width: max(6px, calc((100% - 5.75rem) * var(--w))); height: 8px; border-radius: 99px; transform-origin: left center; }
-.barBefore i { background: linear-gradient(90deg, #a8431c, #ff8a4c); }
-.barBefore.capped i { background: repeating-linear-gradient(135deg, #ff8a4c 0 6px, #a8431c 6px 11px); }
-.barAfter i { background: linear-gradient(90deg, #6d61d6, #b9aeff); box-shadow: 0 0 14px #9085e973; }
+.barA i { background: linear-gradient(90deg, #a8431c, #ff8a4c); }
+.barB i { background: linear-gradient(90deg, #8a2f75, #ffa3dc); }
+.barC i { background: linear-gradient(90deg, #6d61d6, #b9aeff); box-shadow: 0 0 14px #9085e973; }
+.barA.capped i { background: repeating-linear-gradient(135deg, #ff8a4c 0 6px, #a8431c 6px 11px); }
+.barB.capped i { background: repeating-linear-gradient(135deg, #ffa3dc 0 6px, #8a2f75 6px 11px); }
+.barC.capped i { background: repeating-linear-gradient(135deg, #b9aeff 0 6px, #6d61d6 6px 11px); }
 .value { font: 600 var(--text-meta)/1 var(--font-code); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.barBefore .value { color: #ff9a62; }
-.barAfter .value { color: #d9d4ff; font-weight: 800; }
+.barA .value { color: #ff9a62; }
+.barB .value { color: #ffc2e8; }
+.barC .value { color: #d9d4ff; font-weight: 800; }
+.gain .challenge { color: #d9d4ff; }
+.pending { margin: clamp(24px, 3vw, 36px) 0 0; padding: 18px 20px; color: #c9cbc3; border: 1px dashed #3a3d37; border-radius: 16px; background: #181917; }
 
 .gain { grid-area: gain; margin: 0; text-align: right; }
 .gain strong {
@@ -190,7 +200,7 @@
 /* ── Motion: paused until the block scrolls into view (data-play, set by results.tsx). ── */
 .bar i { animation: fill calc(var(--race) * var(--w)) linear both; animation-delay: var(--start); }
 .value { animation: land .35s ease-out both; animation-delay: calc(var(--start) + var(--race) * var(--w)); }
-.gain { animation: verdict .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--start) + var(--race) * max(var(--wb), var(--wa)) + 60ms); }
+.gain { animation: verdict .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--start) + var(--race) * var(--wmax) + 60ms); }
 .group:not([data-play]) :is(.bar i, .value, .gain) { animation-play-state: paused; }
 
 @keyframes fill { from { transform: scaleX(0); } }
