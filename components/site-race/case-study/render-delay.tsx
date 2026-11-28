@@ -29,7 +29,7 @@ function TraceChart() {
           <div className={styles.traceTrack} role="img" aria-label={`Hero bytes in at ${trace.loaded} ms, painted at ${trace.painted} ms: ${delay} ms of render delay.`}>
             <span className={`${styles.seg} ${styles.segLoad}`} style={{ width: pct(trace.loaded) }} />
             <span className={`${styles.seg} ${styles.segDelay}`} style={{ left: pct(trace.loaded), width: pct(delay) }}>
-              <span className={styles.segText}>render delay {delay} ms</span>
+              <span className={styles.segText}><span className={styles.segWord}>render </span>delay {delay} ms</span>
             </span>
             <span className={styles.paint} style={{ left: pct(trace.painted) } as CSSProperties}><b>{trace.painted} ms</b></span>
           </div>

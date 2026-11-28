@@ -50,6 +50,7 @@
 .sources summary::-webkit-details-marker { display: none; }
 .sources summary span { font-weight: 500; }
 .sources summary:hover { color: var(--ink); }
+@media (pointer: coarse) { .sources summary { min-height: 44px; } }
 .sources summary:focus-visible { outline: 2px solid #5142b7; outline-offset: 2px; border-radius: 4px; }
 .sources ul { display: grid; gap: 6px; margin: 6px 0 0; padding: 0 0 0 12px; list-style: none; border-left: 2px solid var(--line); }
 .sources li { color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
@@ -207,7 +208,12 @@
   .phaseList { grid-template-columns: 1fr 1fr; }
   .headlineLine { flex-direction: column; }
   .headlineLine i { display: none; }
+  .headlineLine span { white-space: normal; }
+  .headlineLine b { white-space: nowrap; }
   .also li { grid-template-columns: 1fr; gap: 8px; }
   .panel, .verdict, .found li, .trace { padding: 16px; }
   .feature { padding: 18px 16px; }
 }
+
+/* Below 360 px the delay bar's label drops its first word to fit its segment. */
+@media (max-width: 359px) { .segWord { display: none; } }
