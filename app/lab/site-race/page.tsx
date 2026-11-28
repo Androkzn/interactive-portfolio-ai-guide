@@ -14,15 +14,14 @@ import { LabIntro } from "@/components/site-race/case-study/lab-intro";
 import { MethodBox } from "@/components/site-race/case-study/method-box";
 import { Migration } from "@/components/site-race/case-study/migration";
 import type { PairResult } from "@/lib/site-race/case-study";
+import { storyPairs } from "@/lib/site-race/results";
 import { contactUrl, emailUrl, githubUrl, phoneUrl } from "@/lib/site-links";
 import styles from "@/components/site-race/lab-page.module.css";
 
-// PLACEHOLDER(race engine): the three-lane race's medians, one pair per comparison, in the PairResult
-// shape from lib/site-race/case-study.ts (per-metric medians plus the race's own better/draw/worse
-// outcome for the candidate). Until a reader of the three-lane results data exists, both stay null
-// and the page says the live numbers are pending; it never shows a verdict it does not have.
-const liveCaseStudy: PairResult | null = null; // base "a", candidate "b": the case study, live
-const liveChallenge: PairResult | null = null; // base "b", candidate "c": the challenge verdict
+// The three-lane race's medians (lib/site-race/results.ts reads results-data.json): one pair per
+// comparison, null until races are recorded, so the page says "pending" and never shows a verdict it
+// does not have.
+const { caseStudy: liveCaseStudy, challenge: liveChallenge }: { caseStudy: PairResult | null; challenge: PairResult | null } = storyPairs();
 
 // The original home page's weight on a phone (PageSpeed baseline, 5,903 KiB) over the race's slow-4G
 // link (1.6 Mbps), bytes alone.
