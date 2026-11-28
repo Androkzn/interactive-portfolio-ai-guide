@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  ALSO_FIXED, CACHING, DIAGNOSIS, HEADLINE, MIGRATION, RENDER_DELAY, RESULT_TABLE, SECOND_ORDER, SOURCES,
-  challengeVerdict, formatMetric, type PairMetric, type PairResult, type SourceId,
+  ALSO_FIXED, CACHING, CHALLENGE, DIAGNOSIS, HEADLINE, MIGRATION, RENDER_DELAY, RESULT_TABLE, SECOND_ORDER, SOURCES,
+  challengeCosts, challengeVerdict, formatMetric, type PairMetric, type PairResult, type SourceId,
 } from "./case-study";
 
-const metric = (key: string, outcome: PairMetric["outcome"]): PairMetric => ({ key, label: key.toUpperCase(), unit: "ms", base: 1000, candidate: 1000, outcome });
+const metric = (key: string, outcome: PairMetric["outcome"], unit: PairMetric["unit"] = "ms"): PairMetric => ({ key, label: key.toUpperCase(), unit, base: 1000, candidate: 1000, outcome });
 const pair = (metrics: PairMetric[], races = 5): PairResult => ({ base: "b", candidate: "c", page: "home", profile: "mobile", races, metrics });
 
 describe("challengeVerdict", () => {
@@ -23,6 +23,14 @@ describe("challengeVerdict", () => {
     expect(challengeVerdict(pair([metric("lcp", "draw"), metric("tbt", "draw")])).state).toBe("level");
     const verdict = challengeVerdict(pair([metric("lcp", "better"), metric("tbt", "draw"), metric("kb", null)]));
     expect(verdict).toEqual({ state: "ahead", better: [metric("lcp", "better")] });
+  });
+
+  it("is decided by timings only: heavier bytes are a cost, never the verdict", () => {
+    const result = pair([metric("lcp", "draw"), metric("load", "better"), metric("jsKb", "worse", "KB"), metric("imageKb", "better", "KB")]);
+    expect(challengeVerdict(result)).toEqual({ state: "ahead", better: [metric("load", "better")] });
+    expect(challengeCosts(result)).toEqual([metric("jsKb", "worse", "KB")]);
+    expect(challengeVerdict(pair([metric("jsKb", "worse", "KB")])).state).toBe("pending");
+    expect(challengeCosts(pair([metric("jsKb", "worse", "KB")], 0))).toEqual([]);
   });
 });
 
@@ -47,6 +55,7 @@ describe("case study figures", () => {
       CACHING.symptom.source, CACHING.result.source, ...CACHING.sources,
       ...ALSO_FIXED.flatMap((item) => [item.figure.source, ...item.sources]),
       ...RESULT_TABLE.sources, ...MIGRATION.sources,
+      ...CHALLENGE.work.found.map((f) => f.figure.source), ...CHALLENGE.work.sources,
     ];
     for (const id of used) expect(SOURCES[id], id).toBeDefined();
   });

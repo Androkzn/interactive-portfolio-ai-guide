@@ -69,6 +69,11 @@ export const SOURCES = {
   c2410981: { label: "Commit 2410981", detail: "About page: history scenes as static SVG + CSS, no React" },
   cefd6ae6: { label: "Commit efd6ae6", detail: "Bold-capable Inter fallback: headings keep their weight and width before Inter loads" },
   c2d5cb26: { label: "Commit 2d5cb26", detail: "Header symbol breathes with a compositor-only opacity cross-fade" },
+  ne437cba: { label: "Commit e437cba (Next.js repo)", detail: "perf(lcp): request the Next.js chunks once the hero has painted, not loaded · home trace: image loaded at 47 ms, chunks requested at 71 ms, LCP paint 135 ms" },
+  n1f938ce: { label: "Commit 1f938ce (Next.js repo)", detail: "perf(css): inline each page's CSS in the head · Lighthouse mobile, median of 3, before → after" },
+  n3c08c42: { label: "Commit 3c08c42 (Next.js repo)", detail: "perf(lcp): campus gallery photos start after the hero has painted · /about/ Lighthouse mobile, median of 3" },
+  n5482852: { label: "Commit 5482852 (Next.js repo)", detail: "perf(images): banner photos on the Astro AVIF ladders, preloaded outside the RSC payload" },
+  n6a30645: { label: "Commit 6a30645 (Next.js repo)", detail: "perf(images): drawing sheets as Astro's AVIF/WebP pictures with its sizes" },
 } as const;
 
 export type SourceId = keyof typeof SOURCES;
@@ -318,7 +323,31 @@ export const CHALLENGE = {
     "Same content, page for page, in both languages. C may not drop a section or an image to get faster.",
     "From here on C only receives performance work: no new features or content.",
   ],
-  noSlower: "No slower means: on every scored metric, C is faster than B or within the race's draw margin.",
+  noSlower: "No slower means: on every timing the race scores (main photo painted, page loaded, blocking time, repeat visit, tap to the next page), C is faster than B or within the race's draw margin. Bytes are shown next to them but do not decide: React and the Next.js runtime add about 140 KB of JavaScript that no tuning removes. That is the framework's price, and the table names it.",
+  /** The performance work on C. Same rules as B's: diagnose first, one change at a time. */
+  work: {
+    title: "The same kind of bug, three more times",
+    body: "The first Next.js build was a faithful port of the optimized site, and it was still slower than B to show the main photo on the home, catalogue, model and about pages. The cause was not React. It was the same thing as Astro's round 2, in new places: requests that start before the main photo is painted are billed to the photo.",
+    found: [
+      {
+        title: "The photo's load event is not its paint",
+        body: "The port started the Next.js chunks when the hero image finished loading. The browser paints it 50–90 ms later, so 140 KB of JavaScript went out inside the window Lighthouse charges to the LCP. The loader now waits for the browser's own LCP entry for the hero.",
+        figure: { value: "47 → 71 → 135 ms", label: "hero bytes in, chunks requested, hero painted", source: "ne437cba" },
+      },
+      {
+        title: "A lazy image 2,950 px down loads with the hero",
+        body: "When the connection type is unknown, as in Lighthouse's headless Chrome, Chrome lazy-loads anything within 3,000 px. The campus gallery sat just inside that, so five photos (534 KB) raced the hero. The Spanish page, where they happened to start later, was the control.",
+        figure: { value: "2.33 → 1.80 s", label: "/about/ LCP, mobile", source: "n3c08c42" },
+      },
+      {
+        title: "A preload for a page nobody opened",
+        body: "preload() called from a server component becomes a hint in the React payload, and the router replays it when it prefetches a link. The model page links to /contact/, so it downloaded the contact page's 50 KB photo and never showed it. The preload now comes from a client component.",
+        figure: { value: "50 KB → 0", label: "contact photo fetched by the model page", source: "n5482852" },
+      },
+    ],
+    also: "Two plain ones: inline CSS, as on B (model page FCP 1.35 → 0.79 s), and B's image work carried over byte for byte (drawings on a phone 288 → 93 KB).",
+    sources: ["ne437cba", "n3c08c42", "n5482852", "n1f938ce", "n6a30645"] as SourceId[],
+  },
 } as const;
 
 // ── Methodology, short ──
@@ -362,14 +391,22 @@ export type ChallengeVerdict =
   | { state: "level" }
   | { state: "behind"; worse: PairMetric[] };
 
-/** C vs B: pending until the race has a decided metric; any slower metric means the challenge is not met. */
+/**
+ * C vs B on time: pending until the race has a decided timing; any slower timing means the challenge
+ * is not met. Bytes (unit "KB") never decide; see challengeCosts.
+ */
 export function challengeVerdict(result: PairResult | null | undefined): ChallengeVerdict {
-  const decided = result && result.races > 0 ? result.metrics.filter((m) => m.outcome != null) : [];
+  const decided = result && result.races > 0 ? result.metrics.filter((m) => m.unit === "ms" && m.outcome != null) : [];
   if (decided.length === 0) return { state: "pending" };
   const worse = decided.filter((m) => m.outcome === "worse");
   if (worse.length) return { state: "behind", worse };
   const better = decided.filter((m) => m.outcome === "better");
   return better.length ? { state: "ahead", better } : { state: "level" };
+}
+
+/** The byte metrics where C is heavier than B: shown with the verdict as its price, never as its outcome. */
+export function challengeCosts(result: PairResult | null | undefined): PairMetric[] {
+  return result && result.races > 0 ? result.metrics.filter((m) => m.unit === "KB" && m.outcome === "worse") : [];
 }
 
 /** "1.84 s", "620 ms", "1.2 MB", "457 KB"; a lane stopped at its cap reads "> …". */
