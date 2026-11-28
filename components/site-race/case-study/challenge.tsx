@@ -6,7 +6,7 @@ import { Sources } from "./sources";
 import styles from "./case-study.module.css";
 
 const names = (metrics: PairMetric[]) => {
-  const labels = metrics.map((m) => m.label.toLowerCase());
+  const labels = metrics.map((m) => (m.label === "JavaScript" ? m.label : m.label.toLowerCase()));
   return labels.length < 2 ? labels.join("") : `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`;
 };
 

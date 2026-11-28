@@ -6,6 +6,10 @@ const OUTCOME: Record<NonNullable<PairMetric["outcome"]>, { text: string; tone: 
   draw: { text: "draw", tone: styles.pillDraw },
   worse: { text: "slower", tone: styles.pillBad },
 };
+/** Byte rows read as weight, not speed. */
+const BYTES: Partial<Record<NonNullable<PairMetric["outcome"]>, string>> = { better: "lighter", worse: "heavier" };
+const pillText = (m: PairMetric & { outcome: NonNullable<PairMetric["outcome"]> }) =>
+  (m.unit === "KB" && BYTES[m.outcome]) || OUTCOME[m.outcome].text;
 const lane = (key: PairResult["base"]) => LANES.find((l) => l.key === key)!;
 
 /**
@@ -32,7 +36,7 @@ export function PairTable({ result, caption }: { result: PairResult; caption: st
               <th scope="row">{m.label}</th>
               <td>{formatMetric(m.base, m.unit, m.baseAtLeast)}</td>
               <td>{formatMetric(m.candidate, m.unit, m.candidateAtLeast)}</td>
-              <td>{m.outcome ? <span className={`${styles.pill} ${OUTCOME[m.outcome].tone}`}>{OUTCOME[m.outcome].text}</span> : <span className={styles.pill}>no verdict</span>}</td>
+              <td>{m.outcome ? <span className={`${styles.pill} ${OUTCOME[m.outcome].tone}`}>{pillText({ ...m, outcome: m.outcome })}</span> : <span className={styles.pill}>no verdict</span>}</td>
             </tr>
           ))}
         </tbody>

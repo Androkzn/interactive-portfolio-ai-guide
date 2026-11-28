@@ -326,8 +326,8 @@ export const CHALLENGE = {
   noSlower: "No slower means: on every timing the race scores (main photo painted, page loaded, blocking time, repeat visit, tap to the next page), C is faster than B or within the race's draw margin. Bytes are shown next to them but do not decide: React and the Next.js runtime add about 140 KB of JavaScript that no tuning removes. That is the framework's price, and the table names it.",
   /** The performance work on C. Same rules as B's: diagnose first, one change at a time. */
   work: {
-    title: "The same kind of bug, three more times",
-    body: "The first Next.js build was a faithful port of the optimized site, and it was still slower than B to show the main photo on the home, catalogue, model and about pages. The cause was not React. It was the same thing as Astro's round 2, in new places: requests that start before the main photo is painted are billed to the photo.",
+    title: "Three bugs a faithful port carried in",
+    body: "The first Next.js build was a faithful port of the optimized site, and it was still slower than B to show the main photo on the home, catalogue, model and about pages. The cause was not React. Mostly it was Astro's round-2 lesson in new places: requests that start before the main photo is painted are billed to the photo.",
     found: [
       {
         title: "The photo's load event is not its paint",
