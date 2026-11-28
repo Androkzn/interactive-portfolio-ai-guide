@@ -41,7 +41,7 @@ describe("case study figures", () => {
   it("name a known source for every figure", () => {
     const used: SourceId[] = [
       ...HEADLINE.line.map((f) => f.source),
-      ...RENDER_DELAY.hints.items.map((f) => f.source), RENDER_DELAY.phase.source, RENDER_DELAY.trace.source,
+      ...RENDER_DELAY.hints.items.map((f) => f.source), RENDER_DELAY.phases.source, RENDER_DELAY.trace.source,
       ...RENDER_DELAY.result.map((f) => f.source), ...RENDER_DELAY.sources,
       ...SECOND_ORDER.found.map((f) => f.figure.source), SECOND_ORDER.result.source, ...SECOND_ORDER.sources,
       CACHING.symptom.source, CACHING.result.source, ...CACHING.sources,
@@ -49,6 +49,12 @@ describe("case study figures", () => {
       ...RESULT_TABLE.sources, ...MIGRATION.sources,
     ];
     for (const id of used) expect(SOURCES[id], id).toBeDefined();
+  });
+
+  it("keep the baseline's LCP phases as recorded (mobile: bytes in by 350 ms, painted 2,050 ms later)", () => {
+    const ms = RENDER_DELAY.phases.mobile.map((p) => p.ms);
+    expect(ms).toEqual([20, 240, 90, 2050]);
+    expect(ms.slice(0, 3).reduce((a, b) => a + b, 0)).toBe(350);
   });
 
   it("keep the trace's order of events", () => {

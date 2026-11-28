@@ -21,7 +21,7 @@ function TraceChart() {
   return (
     <figure className={styles.trace}>
       <figcaption className={styles.traceCaption}>
-        Home hero in a desktop trace, ms from navigation start
+        The proof: home hero in a desktop trace, ms from navigation start
       </figcaption>
       <div className={styles.traceRows}>
         <div className={styles.traceRow}>
@@ -55,9 +55,40 @@ function TraceChart() {
   );
 }
 
+/**
+ * The baseline LCP of the home page on mobile, split into its four phases as one stacked bar on a
+ * shared ms scale: three thin slices for the bytes, one long slice for the render delay.
+ */
+function PhaseBar() {
+  const { phases } = RENDER_DELAY;
+  const total = phases.mobile.reduce((sum, p) => sum + p.ms, 0);
+  const bytesIn = total - phases.mobile[3].ms;
+  const summary = phases.mobile.map((p) => `${p.label} ${p.ms.toLocaleString("en-US")} ms`).join(", ");
+  return (
+    <figure className={styles.phases}>
+      <figcaption className={styles.traceCaption}>Baseline home page, mobile: LCP by phase</figcaption>
+      <div className={styles.phaseTrack} role="img" aria-label={`${summary}. Bytes in after ${bytesIn} ms.`}>
+        {phases.mobile.map((p) => (
+          <span key={p.key} className={`${styles.phaseSeg} ${styles[`phase_${p.key}`]}`} style={{ flexGrow: p.ms }} />
+        ))}
+        <span className={styles.phaseMark} style={{ left: `${(bytesIn / total) * 100}%` }}><b>bytes in · {bytesIn} ms</b></span>
+      </div>
+      <dl className={styles.phaseList}>
+        {phases.mobile.map((p) => (
+          <div key={p.key} className={p.key === "renderDelay" ? styles.phaseHot : undefined}>
+            <dt><span className={`${styles.phaseKey} ${styles[`phase_${p.key}`]}`} aria-hidden="true" />{p.label}</dt>
+            <dd>{p.ms.toLocaleString("en-US")} ms</dd>
+          </div>
+        ))}
+      </dl>
+      <p className={styles.phaseNote}>{phases.note}</p>
+    </figure>
+  );
+}
+
 /** The centrepiece of the case study: the hero photo's element render delay. */
 export function RenderDelay() {
-  const { hints, phase } = RENDER_DELAY;
+  const { hints } = RENDER_DELAY;
   return (
     <article className={styles.feature} aria-labelledby="render-delay-title">
       <p className={styles.featureKicker}><Crosshair size={14} aria-hidden="true" /> The main finding</p>
@@ -70,7 +101,7 @@ export function RenderDelay() {
             {hints.items.map((f) => <li key={f.label}><b>{f.value}</b> {f.label}</li>)}
           </ul>
           <p>{hints.outro}</p>
-          <p className={styles.phase}><b>{phase.value}</b> {phase.label}.</p>
+          <PhaseBar />
           <p>{RENDER_DELAY.cause}</p>
           <p>{RENDER_DELAY.proof}</p>
         </div>

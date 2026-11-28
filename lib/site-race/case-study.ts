@@ -15,6 +15,10 @@ export const SOURCES = {
     label: "PageSpeed baseline",
     detail: "content/reports/pagespeed/2026-11-27-baseline.md · Lighthouse 13.6.0 on pagespeed.web.dev, emulated Moto G Power, slow 4G · build 186226d",
   },
+  psiBreakdown: {
+    label: "PageSpeed baseline, LCP breakdown",
+    detail: "content/reports/pagespeed/2026-11-27-baseline.md, “LCP breakdown (home, mobile)” (added in 8575b02) · the report's LCP-breakdown insight, from the trace of the actual page load",
+  },
   psiRound1: {
     label: "PageSpeed, round 1",
     detail: "content/reports/pagespeed/2026-11-27-after-optimization.md · same setup as the baseline · build de014dc",
@@ -145,12 +149,23 @@ export const RENDER_DELAY = {
       { value: "300 ms", label: "Render-blocking requests (estimate)", source: "psiBaseline" },
       { value: "0 ms", label: "Total blocking time: JavaScript was not the problem", source: "psiBaseline" },
     ] satisfies Figure[],
-    outro: "All real, all worth fixing, and none of them explains a 16-second LCP. The answer was in the LCP breakdown instead.",
+    outro: "All real, all worth fixing, and none of them explains the LCP. The answer was in the LCP breakdown: the hero's bytes were in after about 350 ms, and the photo was painted about 2 seconds later.",
   },
-  phase: {
-    value: "2 s",
-    label: "of element render delay on the hero photo in PageSpeed's mobile trace: after the bytes were in, before the pixels were on screen",
-    source: "psiBaseline" as SourceId,
+  /**
+   * The baseline home page's LCP split into phases, ms, from PageSpeed's LCP-breakdown insight. These
+   * come from the trace of the real page load inside the PageSpeed run; the 16.1 s LCP is Lighthouse's
+   * simulated slow-4G estimate built from that trace, so the two do not add up and are not meant to.
+   */
+  phases: {
+    mobile: [
+      { key: "ttfb", label: "Time to first byte", ms: 20 },
+      { key: "loadDelay", label: "Resource load delay", ms: 240 },
+      { key: "loadDuration", label: "Resource load duration", ms: 90 },
+      { key: "renderDelay", label: "Element render delay", ms: 2050 },
+    ],
+    desktop: { ttfb: 10, loadDelay: 160, loadDuration: 80, renderDelay: 130 },
+    source: "psiBreakdown" as SourceId,
+    note: "Phases from the trace of the real page load inside the PageSpeed run. The 16.1 s LCP is Lighthouse's simulated slow-4G estimate, so the phases do not add up to it. The same breakdown on desktop: 10, 160, 80 and 130 ms.",
   },
   /** Desktop trace of the same page, ms from navigation start. */
   trace: {
@@ -161,7 +176,7 @@ export const RENDER_DELAY = {
   },
   cause:
     "Render delay with the bytes already in means the browser was busy with something else. The home page has a decorative control-panel illustration further down. Its five raster layers, about 5 MB of lossless WebP and PNG, were server-rendered as <image> elements inside the SVG, so the HTML parser started fetching them at once. On a phone they took the bandwidth, and their decoding kept the raster threads busy while the hero waited to be painted.",
-  proof: "To prove it rather than assume it, I blocked only those layer requests in a desktop trace. Nothing else changed, and the hero painted at 155 ms instead of 673 ms.",
+  proof: "To prove it rather than assume it, I recorded a desktop trace and then blocked only those layer requests. Nothing else changed, and the hero painted at 155 ms instead of 673 ms.",
   fix: [
     "The layers are requested only after the hero has painted and the illustration is within 600 px of the viewport.",
     "Delivery copies became lossy WebP at q82, about 40–60 KB each; the PNG masters stay in the repo.",
@@ -171,7 +186,7 @@ export const RENDER_DELAY = {
     { value: "673 → 155 ms", label: "hero paint, desktop trace", source: "c9388f3c" },
     { value: "16.1 → 3.2 s", label: "home LCP, PageSpeed mobile, with round 1's other fixes", source: "psiRound1" },
   ] satisfies Figure[],
-  sources: ["psiBaseline", "c9388f3c", "psiRound1"] as SourceId[],
+  sources: ["psiBaseline", "psiBreakdown", "c9388f3c", "psiRound1"] as SourceId[],
 };
 
 /** Round 2: what was still in the LCP window after the first round. */
