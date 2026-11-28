@@ -76,18 +76,18 @@ export function PerformanceLabTeaser() {
     <section className={styles.section} id="performance-lab" aria-labelledby="my-work-heading">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
         <div className="section-eyebrow"><Gauge size={14} aria-hidden="true" />My work</div>
-        <h2 id="my-work-heading">Make a slow site <em>fast.</em></h2>
-        {/* PLACEHOLDER (copy agent): teaser note, headline and paragraph for the three-build story. */}
-        <p className="workspace-heading-note">A real business website: the original Astro build, the same build after a performance pass, and a Next.js rebuild, raced live.</p>
+        <h2 id="my-work-heading">Make a fast site <em>actually fast.</em></h2>
+        {/* Figures in the copy: HR repo content/reports/pagespeed/2026-11-27-baseline.md and -after-optimization.md (round 2); lib/site-race/case-study.ts keeps the sources. */}
+        <p className="workspace-heading-note">A concrete-pump manufacturer&apos;s product site, built with Astro and still slow on phones. I found why, fixed it, and then set a Next.js rebuild the same bar.</p>
       </div>
       <div className={styles.card}>
         <div className={styles.copy}>
-          <div className={styles.kicker}><Gauge size={15} />Live performance lab <span>Next.js 16</span></div>
-          <div className={styles.nextIdentity}><span className={styles.nextLogo}><NextMark /></span><span><small>Performance rebuild</small><strong>Built and optimized with Next.js</strong></span></div>
-          <h3 id="performance-lab-title">Astro original.<br /><span>Astro optimized. Next.js.</span><br /><em>Race all three live.</em></h3>
-          <p>Same pages. Same content. {product
-            ? <>On a phone, the product photo appears after {lcpText("a")} on the original, {lcpText("b")} after the performance pass, and {lcpText("c")} on Next.js.</>
-            : <>The three builds are being measured; the live race already runs all three side by side.</>}</p>
+          <div className={styles.kicker}><Gauge size={15} />Live performance lab <span>Astro · Next.js 16</span></div>
+          <div className={styles.nextIdentity}><span className={styles.nextLogo}><NextMark /></span><span><small>Then the challenge</small><strong>Next.js has to match the optimized Astro build</strong></span></div>
+          <h3 id="performance-lab-title">The photo had arrived.<br /><span>It was not painted.</span><br /><em>16.1 s → 2.1 s.</em></h3>
+          <p>Home page LCP on a phone in Lighthouse, after I traced 2 seconds of render delay to decorative image layers no audit pointed at (score 71 → 99). {product
+            ? <>Live on the product page: {lcpText("a")} on the original, {lcpText("b")} optimized, {lcpText("c")} on Next.js.</>
+            : <>The live race runs all three builds side by side.</>}</p>
           <div className={styles.proof} aria-label="Product page photo on screen, phone on slow 4G">
             <span><TimerReset size={16} /><b>{lcpText("a")}</b><small>A · original</small></span>
             <span><TimerReset size={16} /><b>{lcpText("b")}</b><small>B · optimized</small></span>
@@ -96,10 +96,10 @@ export function PerformanceLabTeaser() {
           <Link className={styles.cta} href="/lab/site-race/"><CrossedFlags />See the result · race it live <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>
 
-        <div className={styles.visual} aria-label="Animated comparison of the original site and the Next.js optimized site">
+        <div className={styles.visual} aria-label="Animated comparison of the original Astro build, the optimized Astro build and the Next.js rebuild">
           <SyncAnimations />
           <PauseOffscreen />
-          <div className={styles.visualHead}><span><i><b /><b /></i>Product page · phone on slow 4G · {product ? `median of ${product.races} races` : "measurements pending"}</span><span className={styles.nextChip}><NextMark /> Next.js</span></div>
+          <div className={styles.visualHead}><span><i><b /><b /></i>Product page · phone on slow 4G · {product ? `median of ${product.races} races` : "measurements pending"}</span><span className={styles.nextChip}>A · B · C</span></div>
           <div className={`${styles.scoreboard} ${styles.scoreboard3}`}>
             <div className={styles.scoreOriginal}><span>{LANE_NAMES.a}</span><strong>{lcpText("a")}</strong><small>product photo on screen</small></div>
             <div className={styles.scoreOptimized}><span>{LANE_NAMES.b}</span><strong>{lcpText("b")}</strong><small>product photo on screen</small></div>
@@ -109,7 +109,7 @@ export function PerformanceLabTeaser() {
             <div className={styles.chartCard}>
               <div className={styles.chartTitle}><span>Loading progress</span><b><ArrowDownRight size={14} /> LCP</b></div>
               {/* Loading progress on the race's clock. x is time: both lines are drawn at the same pace
-                  (202 units over 12–58% of the cycle = 360 units over 12–94%). The Next.js line ends at
+                  (202 units over 12–58% of the cycle = 360 units over 12–94%). The optimized line ends at
                   the dot, so the dot lights exactly as the F1 car crosses the line (58%); the original
                   keeps crawling and stays under half, because its photo never arrives in the race. */}
               {/* Drawn on the compositor: each line is a whole, still path in its own <svg>, revealed by
@@ -127,27 +127,27 @@ export function PerformanceLabTeaser() {
                   <svg viewBox="0 0 360 112" preserveAspectRatio="none"><circle className={styles.pen} r="2" /></svg>
                 </div>
                 <svg viewBox="0 0 360 112" preserveAspectRatio="none"><circle className={styles.chartDot} cx="202" cy="14" r="5" /></svg>
-                {/* The Next.js line's glow, in the chart's own units: the line's drop shadow used to be
+                {/* The optimized line's glow, in the chart's own units: the line's drop shadow used to be
                     blurred in the stretched viewBox, so its blur is a fraction of this box (σ = 6 units
                     of 360 × 112, which is what drop-shadow(0 0 6px) gave there), not a fixed number of pixels. */}
                 <svg className={styles.sparkDefs} aria-hidden="true">
                   <filter id="race-next-glow" x="-10%" y="-60%" width="120%" height="220%" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
                     <feGaussianBlur in="SourceAlpha" stdDeviation={`${6 / 360} ${6 / 112}`} result="blur" />
-                    <feFlood floodColor="#8d7fff" floodOpacity="0.5333" />
+                    <feFlood floodColor="#ff7fcf" floodOpacity="0.5333" />
                     <feComposite in2="blur" operator="in" result="glow" />
                     <feMerge><feMergeNode in="glow" /><feMergeNode in="SourceGraphic" /></feMerge>
                   </filter>
                 </svg>
                 <SparklineDraw />
               </div>
-              <div className={styles.legend}><span><i className={styles.orange} />Original</span><span><i className={styles.purple} />Next.js</span></div>
+              <div className={styles.legend}><span><i className={styles.orange} />A · original</span><span><i className={styles.pink} />B · optimized</span></div>
             </div>
             <div className={styles.weightCard}>
               <div className={styles.chartTitle}><span>Product page weight</span></div>
               <div className={styles.weightRow}><span>A</span><div><i className={styles.weightBefore} style={{ "--finish": share(weights.a) } as CSSProperties} /></div><b>{megabytes(weights.a)}</b></div>
               <div className={styles.weightRow}><span>B</span><div><i className={styles.weightOptimized} style={{ "--finish": share(weights.b) } as CSSProperties} /></div><b>{megabytes(weights.b)}</b></div>
               <div className={styles.weightRow}><span>C</span><div><i className={styles.weightAfter} style={{ "--finish": share(weights.c) } as CSSProperties} /></div><b>{megabytes(weights.c)}</b></div>
-              <div className={styles.optimizations}><span>Images sized</span><span>Photo first</span><span>Less JS</span><span>Next page early</span></div>
+              <div className={styles.optimizations}><span>Render delay</span><span>Images sized</span><span>Photo first</span><span>Hashed cache</span></div>
             </div>
           </div>
           <div className={styles.race} aria-hidden="true">

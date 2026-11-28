@@ -100,7 +100,7 @@ export function HeroExplore({ onExplore, Logo }: Props) {
       <span className="section-eyebrow"><ArrowRight size={15} aria-hidden="true" />Explore my work</span>
       <a href="#performance-lab" className={styles.race} {...row(0)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<GaugeIcon /></span>
-        <span><strong>Watch a slow site get fast</strong><small>A real business site vs. my rebuild, racing side by side, live in your browser.</small></span>
+        <span><strong>Watch a slow site get fast</strong><small>An Astro product site, diagnosed and fixed, then a Next.js rebuild that has to keep up. Three builds racing live in your browser.</small></span>
         {clock(0)}
       </a>
       <a href="/work/technical-challenge/" className={styles.challenge} {...row(1)}>

@@ -76,7 +76,7 @@ export function RaceCoachMark() {
         <button type="button" className={styles.close} onClick={dismiss} aria-label="Close hint"><X size={16} /></button>
         <p className={styles.kicker}><MousePointerClick size={15} aria-hidden="true" /> Start here</p>
         <p className={styles.text}>
-          Press the button: two real Chrome browsers on Cloudflare load both sites at the same moment, and you watch them
+          Press the button: three real Chrome browsers on Cloudflare load the three builds at the same moment, and you watch them
           <b> live, side by side</b>, with every millisecond measured.
         </p>
         <button type="button" className={styles.ok} onClick={dismiss}>Got it</button>

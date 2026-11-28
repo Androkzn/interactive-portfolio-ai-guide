@@ -91,17 +91,17 @@ export function RaceResults() {
       <div className={styles.glow} aria-hidden="true" />
       <div className={styles.top}>
         <div>
-          {/* PLACEHOLDER (copy agent): kicker, headline and lede of the measured results. */}
-          <p className={styles.kicker}><i aria-hidden="true" />The result · phone on slow 4G</p>
+          <p className={styles.kicker}><i aria-hidden="true" />Measured in the race · phone on slow 4G</p>
           <h2 id="race-results-title" className={styles.title}>
-            One site, three builds.<br /><span>{GROUPS.length ? "Medians of the same races, side by side." : "New measurements are on their way."}</span>
+            Three builds, same pages.<br /><span>{GROUPS.length ? "Medians of the same three-lane races." : "Fresh medians are being recorded."}</span>
           </h2>
           <p className={styles.lede}>
-            A: the original Astro site. B: the same site after a performance pass. C: the Next.js rebuild, which has to be no slower than B.
+            A is the Astro site as first shipped, B the same Astro site after my diagnosis and fixes, C the Next.js rebuild, which
+            has to be no slower than B. Each row reads A → B for the case study, then C against B for the challenge.
           </p>
         </div>
         <p className={styles.ctaWrap}>
-          <span>Don&apos;t take our word for it.</span>
+          <span>Don&apos;t take my word for it.</span>
           <a className={styles.cta} href="#race"><span className={styles.ctaGlow} aria-hidden="true" /><span className={styles.ctaLift} aria-hidden="true" /><span className={styles.ctaRing} aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></span><span className={styles.ctaFace} aria-hidden="true" />Race it yourself <ArrowDown size={18} aria-hidden="true" /></a>
         </p>
         <PauseOffscreen />
@@ -122,8 +122,8 @@ export function RaceResults() {
       ) : (
         // No three-lane medians yet (the snapshots are re-measured after each re-freeze): say so, never fail.
         <p className={styles.pending} role="status">
-          {/* PLACEHOLDER (copy agent): empty state while the three-lane medians are being recorded. */}
-          The three builds are being measured again in repeated races. Until the medians are in, the live race below shows them side by side.
+          The frozen builds are being re-measured in repeated three-lane races. No numbers are shown here until the medians are
+          in; the live race below already runs all three.
         </p>
       )}
 

@@ -40,7 +40,7 @@
 .visualHead > span:first-child i b { position: absolute; inset: 0; border-radius: 50%; }
 .visualHead > span:first-child i b:first-child { background: #7fff7a; opacity: .094118; transform: scale(2.142857); animation: liveRing 18s ease-in-out infinite; }
 .visualHead > span:first-child i b:last-child { box-shadow: 0 0 14px #7fff7a; animation: liveGlow 18s ease-in-out infinite; }
-.nextChip { display: flex; align-items: center; gap: 6px; padding: 5px 9px; color: #eee; border: 1px solid #45483f; border-radius: 999px; background: #222420; text-transform: none; }.nextChip svg { width: 19px; height: 19px; }
+.nextChip { display: flex; flex: none; align-items: center; gap: 6px; padding: 5px 9px; white-space: nowrap; color: #eee; border: 1px solid #45483f; border-radius: 999px; background: #222420; text-transform: none; }.nextChip svg { width: 19px; height: 19px; }
 .scoreboard { position: relative; display: grid; grid-template-columns: 1fr 38px 1fr; align-items: stretch; gap: 9px; }
 .scoreboard > div:not(.racePulse) { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 13px 14px; border: 1px solid #34372f; border-radius: 15px; background: #1c1e1b; }
 .scoreboard span { align-self: center; font-size: var(--text-meta); font-weight: 800; }.scoreboard strong { grid-row: span 2; align-self: center; font: 800 clamp(25px, 2.3vw, 37px)/1 var(--font-code); }.scoreboard small { color: #858980; font: 600 var(--text-micro)/1.2 var(--font-code); text-transform: uppercase; }
@@ -58,14 +58,14 @@
 .sparkline svg, .lineOriginal, .lineNext { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .sparkline .sparkDefs { width: 0; height: 0; }
 .gridLine { fill: none; stroke: #30332e; stroke-width: 1; stroke-dasharray: 3 5; }
-.originalLine, .optimizedLine { fill: none; stroke-width: 4; stroke-linecap: round; }.originalLine { stroke: #ff8a4c; }.optimizedLine { stroke: #a99cff; }
+.originalLine, .optimizedLine { fill: none; stroke-width: 4; stroke-linecap: round; }.originalLine { stroke: #ff8a4c; }.optimizedLine { stroke: #ffa3dc; }
 /* Each line: its svg is clipped to the drawn part and the pen disc is the round cap (both animated by
    sparkline-draw.tsx; without it the lines show in full), and the pair fades out together at the end
    (94% → 99%), as the line did. The Next.js line's glow is on the pair. */
-.pen { opacity: 0; }.lineOriginal .pen { fill: #ff8a4c; }.lineNext .pen { fill: #a99cff; }
+.pen { opacity: 0; }.lineOriginal .pen { fill: #ff8a4c; }.lineNext .pen { fill: #ffa3dc; }
 .lineOriginal, .lineNext { animation: lineFade 4.8s .3s infinite linear; }.lineNext { filter: url(#race-next-glow); }
 .chartDot { fill: #d4ff76; opacity: 0; transform-box: fill-box; transform-origin: center; animation: dot 4.8s .3s infinite; filter: drop-shadow(0 0 5px #d4ff76); }
-.legend { display: flex; gap: 14px; color: #888c83; font: 600 var(--text-micro)/1 var(--font-code); }.legend span { display: flex; align-items: center; gap: 5px; }.legend i { width: 14px; height: 3px; border-radius: 3px; }.orange { background: #ff8a4c; }.purple { background: #a99cff; }
+.legend { display: flex; gap: 14px; color: #888c83; font: 600 var(--text-micro)/1 var(--font-code); }.legend span { display: flex; align-items: center; gap: 5px; }.legend i { width: 14px; height: 3px; border-radius: 3px; }.orange { background: #ff8a4c; }.pink { background: #ffa3dc; }
 .weightCard { display: grid; align-content: start; gap: 13px; }.weightRow { display: grid; grid-template-columns: 2ch 1fr 6ch; align-items: center; gap: 7px; color: #858980; font: 600 var(--text-micro)/1 var(--font-code); }.weightRow > div { height: 10px; border-radius: 999px; background: #292c27; overflow: hidden; }
 .weightRow i { display: block; width: var(--finish); height: 100%; border-radius: inherit; transform-origin: left center; transform: scaleX(0); animation: weight 4.8s .3s infinite; }.weightBefore { --finish: 100%; background: linear-gradient(90deg, #a34f2b, #ff8a4c); }.weightOptimized { --finish: 30%; background: linear-gradient(90deg, #8a2f75, #ffa3dc); }.weightAfter { --finish: 9%; background: linear-gradient(90deg, #796dca, #b9aeff); }.weightRow b { color: #c9ccc3; text-align: right; }
 .optimizations { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }.optimizations span { padding: 4px 6px; color: #aeb1a8; border: 1px solid #363933; border-radius: 6px; background: #21231f; font: 600 var(--text-micro)/1 var(--font-code); }

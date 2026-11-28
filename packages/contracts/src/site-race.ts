@@ -69,9 +69,9 @@ export type RaceProfile = "mobile" | "desktop";
  * `lane` is the lane each one races in, so every race reads left to right in the story's order.
  */
 export const RACE_PRESETS = {
-  astro: { url: "https://site-race-astro-original.a-tekhtelev.workers.dev/", lane: "a", role: "Original", label: "Astro original", stack: "Astro · never tuned" },
-  "astro-optimized": { url: "https://site-race-astro-optimized.a-tekhtelev.workers.dev/", lane: "b", role: "Optimized", label: "Astro optimized", stack: "Astro · after a performance pass" },
-  next: { url: "https://site-race-next-optimized.a-tekhtelev.workers.dev/", lane: "c", role: "Challenger", label: "Next.js", stack: "Next.js 16 rebuild · same content" },
+  astro: { url: "https://site-race-astro-original.a-tekhtelev.workers.dev/", lane: "a", role: "Original", label: "Astro original", stack: "Astro · as first shipped" },
+  "astro-optimized": { url: "https://site-race-astro-optimized.a-tekhtelev.workers.dev/", lane: "b", role: "Optimized", label: "Astro optimized", stack: "Astro · diagnosed and fixed" },
+  next: { url: "https://site-race-next-optimized.a-tekhtelev.workers.dev/", lane: "c", role: "Challenger", label: "Next.js", stack: "Next.js 16 · same pages, must match B" },
 } as const satisfies Record<string, { url: string; lane: LaneId; role: string; label: string; stack: string }>;
 export type RacePresetId = keyof typeof RACE_PRESETS;
 /** The preset each lane of a default race loads. */
