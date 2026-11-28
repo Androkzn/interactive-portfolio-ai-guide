@@ -1,9 +1,385 @@
 {
-  "measuredOn": null,
+  "measuredOn": "2026-11-28",
   "lanes": {
     "a": "astro",
     "b": "astro-optimized",
     "c": "next"
   },
-  "cells": {}
+  "capMs": 10000,
+  "cells": {
+    "home/mobile": {
+      "races": 5,
+      "lanes": {
+        "a": {
+          "lcp": 10000,
+          "load": 10000,
+          "tbt": 709,
+          "totalKb": 2192.6,
+          "fullPageKb": 5506.6,
+          "imageKb": 1857.1,
+          "jsKb": 162.3,
+          "repeatLcp": 516,
+          "repeatKb": 97.6,
+          "repeatRequests": 2,
+          "tap:pumps:content": 1658,
+          "tap:pumps:image": 1658,
+          "tap:pumps:kb": 298.4,
+          "tap:hr40-5rz:content": 10000,
+          "tap:hr40-5rz:image": 10000,
+          "tap:hr40-5rz:kb": 2137.3
+        },
+        "b": {
+          "lcp": 1112,
+          "load": 1110,
+          "tbt": 155,
+          "totalKb": 628.4,
+          "fullPageKb": 628.4,
+          "imageKb": 409.7,
+          "jsKb": 119.8,
+          "repeatLcp": 380,
+          "repeatKb": 54.5,
+          "repeatRequests": 1,
+          "tap:pumps:content": 980,
+          "tap:pumps:image": 980,
+          "tap:pumps:kb": 65,
+          "tap:hr40-5rz:content": 931,
+          "tap:hr40-5rz:image": 932,
+          "tap:hr40-5rz:kb": 269.9
+        },
+        "c": {
+          "lcp": 972,
+          "load": 1970,
+          "tbt": 75,
+          "totalKb": 682.1,
+          "fullPageKb": 682.1,
+          "imageKb": 369.9,
+          "jsKb": 162.9,
+          "repeatLcp": 528,
+          "repeatKb": 74.1,
+          "repeatRequests": 2,
+          "tap:pumps:content": 881,
+          "tap:pumps:image": 882,
+          "tap:pumps:kb": 24.1,
+          "tap:hr40-5rz:content": 1337,
+          "tap:hr40-5rz:image": 1337,
+          "tap:hr40-5rz:kb": 287.7
+        }
+      },
+      "censored": {
+        "a": {
+          "lcp": true,
+          "load": true,
+          "tbt": true,
+          "totalKb": true,
+          "imageKb": true,
+          "jsKb": true,
+          "tap:hr40-5rz:content": true,
+          "tap:hr40-5rz:image": true,
+          "tap:hr40-5rz:kb": true
+        },
+        "b": {},
+        "c": {}
+      }
+    },
+    "catalogue/mobile": {
+      "races": 4,
+      "lanes": {
+        "a": {
+          "lcp": 2496,
+          "load": 10000,
+          "tbt": 2,
+          "totalKb": 2150.15,
+          "fullPageKb": 2088.8500000000004,
+          "imageKb": 2050.8999999999996,
+          "jsKb": 17.45,
+          "repeatLcp": 340,
+          "repeatKb": 10.7,
+          "repeatRequests": 2,
+          "tap:hr40-5rz:content": 10000,
+          "tap:hr40-5rz:image": 10000,
+          "tap:hr40-5rz:kb": 2134.55
+        },
+        "b": {
+          "lcp": 1158,
+          "load": 1240,
+          "tbt": 0,
+          "totalKb": 317.4,
+          "fullPageKb": 317.4,
+          "imageKb": 223.7,
+          "jsKb": 22.9,
+          "repeatLcp": 404,
+          "repeatKb": 26.2,
+          "repeatRequests": 1,
+          "tap:hr40-5rz:content": 1036.5,
+          "tap:hr40-5rz:image": 1037,
+          "tap:hr40-5rz:kb": 275
+        },
+        "c": {
+          "lcp": 824,
+          "load": 2166,
+          "tbt": 63,
+          "totalKb": 380.35,
+          "fullPageKb": 380.35,
+          "imageKb": 141.8,
+          "jsKb": 157.9,
+          "repeatLcp": 486,
+          "repeatKb": 41.3,
+          "repeatRequests": 2,
+          "tap:hr40-5rz:content": 1340,
+          "tap:hr40-5rz:image": 1340,
+          "tap:hr40-5rz:kb": 305.95000000000005
+        }
+      },
+      "censored": {
+        "a": {
+          "load": true,
+          "tbt": true,
+          "totalKb": true,
+          "imageKb": true,
+          "jsKb": true,
+          "tap:hr40-5rz:content": true,
+          "tap:hr40-5rz:image": true,
+          "tap:hr40-5rz:kb": true
+        },
+        "b": {},
+        "c": {}
+      }
+    },
+    "model/mobile": {
+      "races": 5,
+      "lanes": {
+        "a": {
+          "lcp": 10000,
+          "load": 10000,
+          "tbt": 0,
+          "totalKb": 2154.1,
+          "fullPageKb": 8497.3,
+          "imageKb": 2054.6,
+          "jsKb": 14.3,
+          "repeatLcp": 404,
+          "repeatKb": 13.4,
+          "repeatRequests": 2,
+          "tap:hr21-4zr:content": 727,
+          "tap:hr21-4zr:image": 727,
+          "tap:hr21-4zr:kb": 70.7
+        },
+        "b": {
+          "lcp": 968,
+          "load": 1690,
+          "tbt": 2,
+          "totalKb": 263.1,
+          "fullPageKb": 263.1,
+          "imageKb": 168.5,
+          "jsKb": 19.8,
+          "repeatLcp": 436,
+          "repeatKb": 30.5,
+          "repeatRequests": 1,
+          "tap:hr21-4zr:content": 657,
+          "tap:hr21-4zr:image": 872,
+          "tap:hr21-4zr:kb": 113.6
+        },
+        "c": {
+          "lcp": 672,
+          "load": 2330,
+          "tbt": 18,
+          "totalKb": 444.8,
+          "fullPageKb": 444.8,
+          "imageKb": 168.5,
+          "jsKb": 163.4,
+          "repeatLcp": 428,
+          "repeatKb": 44.6,
+          "repeatRequests": 3,
+          "tap:hr21-4zr:content": 624,
+          "tap:hr21-4zr:image": 624,
+          "tap:hr21-4zr:kb": 83.2
+        }
+      },
+      "censored": {
+        "a": {
+          "lcp": true,
+          "load": true,
+          "tbt": true,
+          "totalKb": true,
+          "imageKb": true,
+          "jsKb": true
+        },
+        "b": {},
+        "c": {}
+      }
+    },
+    "home/desktop": {
+      "races": 4,
+      "lanes": {
+        "a": {
+          "lcp": 414,
+          "load": 436.5,
+          "tbt": 14,
+          "totalKb": 6177.7,
+          "fullPageKb": 6177.7,
+          "imageKb": 5841.15,
+          "jsKb": 162.3,
+          "repeatLcp": 468,
+          "repeatKb": 98.4,
+          "repeatRequests": 2,
+          "tap:pumps:content": 473,
+          "tap:pumps:image": 473,
+          "tap:pumps:kb": 10108.4,
+          "tap:hr40-5rz:content": 425,
+          "tap:hr40-5rz:image": 425,
+          "tap:hr40-5rz:kb": 1921.85
+        },
+        "b": {
+          "lcp": 202,
+          "load": 201.5,
+          "tbt": 0,
+          "totalKb": 733.8,
+          "fullPageKb": 733.8,
+          "imageKb": 515,
+          "jsKb": 119.7,
+          "repeatLcp": 158,
+          "repeatKb": 54.5,
+          "repeatRequests": 1,
+          "tap:pumps:content": 274,
+          "tap:pumps:image": 274,
+          "tap:pumps:kb": 231.2,
+          "tap:hr40-5rz:content": 187,
+          "tap:hr40-5rz:image": 208,
+          "tap:hr40-5rz:kb": 178
+        },
+        "c": {
+          "lcp": 204,
+          "load": 127,
+          "tbt": 0,
+          "totalKb": 713.3,
+          "fullPageKb": 713.3,
+          "imageKb": 382.4,
+          "jsKb": 181.35000000000002,
+          "repeatLcp": 154,
+          "repeatKb": 76.1,
+          "repeatRequests": 5,
+          "tap:pumps:content": 68,
+          "tap:pumps:image": 68,
+          "tap:pumps:kb": 78.2,
+          "tap:hr40-5rz:content": 79.5,
+          "tap:hr40-5rz:image": 104.5,
+          "tap:hr40-5rz:kb": 234.9
+        }
+      },
+      "censored": {
+        "a": {},
+        "b": {},
+        "c": {}
+      }
+    },
+    "catalogue/desktop": {
+      "races": 4,
+      "lanes": {
+        "a": {
+          "lcp": 394,
+          "load": 544,
+          "tbt": 0,
+          "totalKb": 10688.2,
+          "fullPageKb": 10688.2,
+          "imageKb": 10587.9,
+          "jsKb": 17.4,
+          "repeatLcp": 248,
+          "repeatKb": 10.7,
+          "repeatRequests": 2,
+          "tap:hr40-5rz:content": 367.5,
+          "tap:hr40-5rz:image": 367.5,
+          "tap:hr40-5rz:kb": 1921.85
+        },
+        "b": {
+          "lcp": 224,
+          "load": 215,
+          "tbt": 0,
+          "totalKb": 567.2,
+          "fullPageKb": 567.2,
+          "imageKb": 473.5,
+          "jsKb": 23,
+          "repeatLcp": 172,
+          "repeatKb": 26.2,
+          "repeatRequests": 1,
+          "tap:hr40-5rz:content": 223.5,
+          "tap:hr40-5rz:image": 223.5,
+          "tap:hr40-5rz:kb": 193.2
+        },
+        "c": {
+          "lcp": 242,
+          "load": 135.5,
+          "tbt": 0,
+          "totalKb": 458.7,
+          "fullPageKb": 458.7,
+          "imageKb": 220.1,
+          "jsKb": 158,
+          "repeatLcp": 180,
+          "repeatKb": 41.3,
+          "repeatRequests": 2,
+          "tap:hr40-5rz:content": 97,
+          "tap:hr40-5rz:image": 131.5,
+          "tap:hr40-5rz:kb": 211.15
+        }
+      },
+      "censored": {
+        "a": {},
+        "b": {},
+        "c": {}
+      }
+    },
+    "model/desktop": {
+      "races": 4,
+      "lanes": {
+        "a": {
+          "lcp": 376,
+          "load": 507,
+          "tbt": 0,
+          "totalKb": 12067.1,
+          "fullPageKb": 12067.1,
+          "imageKb": 11966.45,
+          "jsKb": 14.3,
+          "repeatLcp": 222,
+          "repeatKb": 13.4,
+          "repeatRequests": 2,
+          "tap:hr21-4zr:content": 311.5,
+          "tap:hr21-4zr:image": 311.5,
+          "tap:hr21-4zr:kb": 1867.6
+        },
+        "b": {
+          "lcp": 228,
+          "load": 184.5,
+          "tbt": 0,
+          "totalKb": 241.4,
+          "fullPageKb": 241.4,
+          "imageKb": 146.75,
+          "jsKb": 19.8,
+          "repeatLcp": 176,
+          "repeatKb": 30.5,
+          "repeatRequests": 1,
+          "tap:hr21-4zr:content": 186,
+          "tap:hr21-4zr:image": 186,
+          "tap:hr21-4zr:kb": 148.75
+        },
+        "c": {
+          "lcp": 184,
+          "load": 101,
+          "tbt": 0,
+          "totalKb": 423.25,
+          "fullPageKb": 423.25,
+          "imageKb": 146.8,
+          "jsKb": 163.5,
+          "repeatLcp": 162,
+          "repeatKb": 47.9,
+          "repeatRequests": 6,
+          "tap:hr21-4zr:content": 92.5,
+          "tap:hr21-4zr:image": 105.5,
+          "tap:hr21-4zr:kb": 111.9
+        }
+      },
+      "censored": {
+        "a": {},
+        "b": {},
+        "c": {}
+      }
+    }
+  }
 }
