@@ -24,6 +24,10 @@
 
 /* ── The right column: the board and a browser, on the same left and right edges ── */
 .stack { display: grid; gap: 18px; min-width: 0; }
+/* Until this block is hydrated (it hydrates as it comes near the screen), its loops stay paused: off
+   screen they would be ticked on the main thread every frame with nothing to see. PauseOffscreen marks
+   the block data-live when it starts and takes over from there. */
+.stack:not([data-live]) *, .stack:not([data-live]) *::before, .stack:not([data-live]) *::after { animation-play-state: paused !important; }
 
 /* ── The board ── */
 /* z-index 1: the board's drop shadow keeps falling over the browser's tab strip below it, as it did
