@@ -1,52 +1,58 @@
 "use client";
 
-import { Suspense, lazy, memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ComponentType } from "react";
 import { ArrowDown, ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BatteryFull, Bot, Braces, Check, ClipboardCheck, Code2, CornerDownLeft, DatabaseZap, FileCheck2, Layers3, LockKeyhole, Mail, MonitorCog, Moon, Phone, Play, RotateCcw, SearchCheck, Send, ShieldCheck, Signal, Smartphone, Sparkles, Sun, TabletSmartphone, WandSparkles, Wifi } from "lucide-react";
 import { DEFAULT_PROJECT_ID, DevicePreview, Project, ScreenInsight, projectById, projects, screenInsightFor } from "@/lib/content";
 import { acceptsPreviewMessage, createPortfolioSessionId, deviceWidths, portfolioDemoMessageFor } from "@/lib/preview";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import { HeroExplore } from "@/components/hero/hero-explore";
-// The lazy teasers' stylesheets stay in the page's own CSS, as before their code was split off, so the
-// prerendered sections are styled from the first paint and the render-blocking CSS is not split up.
-import "@/components/site-race/performance-lab-teaser.module.css";
-import "@/components/technical-challenge/challenge-teaser.module.css";
+import { EngineeringWorkSection } from "@/components/engineering-work/engineering-work-section";
+import { PerformanceLabTeaser } from "@/components/site-race/performance-lab-teaser";
+import { ChallengeTeaser } from "@/components/technical-challenge/challenge-teaser";
 import { contactUrl, emailUrl, githubUrl, phoneUrl, recommendationsUrl } from "@/lib/site-links";
 
-/**
- * Resolves once the element with this id is within `margin` of the screen, at once where that can't be
- * watched (prerendering, no IntersectionObserver, no such element).
- */
+const nearby = new Map<string, Promise<void>>();
+/** One promise per section id: settles once the element is within `margin` of the screen, or at once where that can't be watched. */
 function whenNear(id: string, margin = "300px 0px"): Promise<void> {
-  if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") return Promise.resolve();
-  const element = document.getElementById(id);
-  if (!element) return Promise.resolve();
-  return new Promise(resolve => {
+  let near = nearby.get(id);
+  if (near) return near;
+  const element = typeof IntersectionObserver === "undefined" ? null : document.getElementById(id);
+  near = element ? new Promise<void>(resolve => {
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
       resolve();
     }, { rootMargin: margin });
     observer.observe(element);
-  });
+  }) : Promise.resolve();
+  nearby.set(id, near);
+  return near;
 }
 
-// The three heaviest sections sit below the first screen. They are prerendered as before (their HTML and
-// CSS are in the page), but their code is fetched, run and hydrated only as each comes near the screen,
-// so starting the page no longer runs it all in one long task; their loops stay paused until then.
-// React.lazy rather than next/dynamic, which would also preload their chunks at start-up for nothing.
-const PerformanceLabTeaser = lazy(() => whenNear("performance-lab").then(() => import("@/components/site-race/performance-lab-teaser")).then(module => ({ default: module.PerformanceLabTeaser })));
-const ChallengeTeaser = lazy(() => whenNear("technical-challenge").then(() => import("@/components/technical-challenge/challenge-teaser")).then(module => ({ default: module.ChallengeTeaser })));
-const EngineeringWorkSection = lazy(() => whenNear("engineering-work").then(() => import("@/components/engineering-work/engineering-work-section")).then(module => ({ default: module.EngineeringWorkSection })));
-
 /**
- * One lazy section in its own Suspense boundary, behind memo (its only prop is a module constant), so
- * waiting for it never holds back the rest of the page. Until it hydrates, the boundary keeps the
- * prerendered HTML, and an update reaching it in that time would make React drop that HTML for the
- * empty fallback: Home re-renders on every scroll and as the live preview loads, and memo stops there.
+ * The three heaviest sections sit below the first screen. They are prerendered in place, as before; in the
+ * browser each first stays that prerendered HTML, not hydrated, and is rendered for real only as it comes
+ * within 300 px of the screen. Hydrating all three at start-up was most of the page's blocking time, and
+ * their loops stay paused until then (see PauseOffscreen).
+ *
+ * How: an element with dangerouslySetInnerHTML has no children for React to hydrate, and React leaves the
+ * prerendered ones it finds in it alone; when `near` flips, React clears them and renders the section in
+ * one commit. No Suspense boundary: React's server renderer moves a boundary bigger than 12.8 KB to the
+ * end of the HTML, so on a fast desktop the page painted without these sections and then jumped.
+ * The wrapper is display: contents (no box), and memo keeps Home's re-renders (on every scroll) out.
  */
-const LazySection = memo(function LazySection({ section: Section }: { section: ComponentType }) {
-  return <Suspense fallback={null}><Section /></Suspense>;
+const NearSection = memo(function NearSection({ id, section: Section }: { id: string; section: ComponentType }) {
+  const [near, setNear] = useState(() => typeof window === "undefined");
+  useEffect(() => {
+    if (near) return;
+    let mounted = true;
+    void whenNear(id).then(() => { if (mounted) setNear(true); });
+    return () => { mounted = false; };
+  }, [id, near]);
+  return near
+    ? <div style={{ display: "contents" }}><Section /></div>
+    : <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: "" }} suppressHydrationWarning />;
 });
 
 type Message = { id: number; role: "guide" | "visitor"; text: string; animate?: boolean };
@@ -1780,15 +1786,15 @@ export default function Home() {
       </div>
       <HeroExplore onExplore={explore} Logo={ProjectLogo} />
     </section>
-    <LazySection section={PerformanceLabTeaser} />
-    <LazySection section={ChallengeTeaser} />
+    <NearSection id="performance-lab" section={PerformanceLabTeaser} />
+    <NearSection id="technical-challenge" section={ChallengeTeaser} />
     <section className="workspace-section" id="workspace" aria-labelledby="lab-heading"><div className="workspace-section-heading"><div><div className="section-eyebrow"><Layers3 size={14} />My personal projects</div><h2 id="lab-heading">Explore my <em>projects.</em></h2><p className="workspace-heading-note">Products built for real users and teams—from the first workflow to a reliable production handoff.</p></div></div>
       <nav className="project-rail" aria-label="Choose a live project">{projects.map(item => <button key={item.id} aria-pressed={activeId === item.id} onClick={() => chooseProject(item.id)}><ProjectLogo id={item.id} /><span className="project-copy"><strong>{item.name}</strong><small>{item.summary}</small></span></button>)}</nav>
       <div className="workspace"><section className="workbench" aria-label="Live application preview"><ConnectedSourcePreview project={project} device={device} onDeviceChange={setDevice} onNavigate={setAppPath} onPreviewState={handlePreviewState} /></section><GuidePanel project={project} appPath={appPath} onCoreFlow={focusLivePreview} previewState={previewState} /></div>
     </section>
     {/* Temporarily hidden: AI with guardrails / Fun & magic sections. */}
     {/* <Architecture /> */}
-    <LazySection section={EngineeringWorkSection} />
+    <NearSection id="engineering-work" section={EngineeringWorkSection} />
     <section className="case-study linkedin-reviews-section" id="recommendations" aria-labelledby="recommendations-heading"><div className="case-study-heading"><div className="section-eyebrow"><BrandLogo brand="linkedin" />What colleagues say</div><h2 id="recommendations-heading">People I’ve<br /><em>worked with.</em></h2><p>Recommendations from teammates and collaborators.</p></div><LinkedInReviewsCarousel /></section>
     <FinalCallToAction />
     </main>
