@@ -3,16 +3,20 @@ import styles from "./performance-lab-teaser.module.css";
 
 /*
  * Race-lane art, drawn as original inline SVG for this site (no third-party car designs).
- * The only mark on either car is the Next.js logo on the F1 car, which labels the optimized lane.
+ * The only marks are lane labels: the Next.js logo on the F1 car (lane C), and the "B" roundel and
+ * ASTRO endplate on the prototype (lane B, the optimized Astro build). The hatchback carries none.
  *
- * Both cars share one scale, 1 unit = 25 mm, so they read as real vehicles side by side:
+ * All three cars share one scale, 1 unit = 25 mm, so they read as real vehicles side by side:
  *   F1 car    5.6 m long, 0.95 m tall, 3.6 m wheelbase, 720 mm tyres on 18" rims
+ *   prototype 5.0 m long, 1.06 m tall, 3.1 m wheelbase, 710 mm tyres on 18" rims (a closed-cockpit
+ *             endurance racer: fin, rear wing, splitter)
  *   hatchback 4.06 m long, 1.46 m tall, 2.56 m wheelbase, 195/65 R15 tyres
- * The ground line is y = 62 in both viewBoxes. Body, wheels and suspension are separate layers so the
+ * The ground line is y = 62 in every viewBox. Body, wheels and suspension are separate layers so the
  * CSS can roll the wheels with the distance travelled and pitch the body under load (see the .module.css).
  */
 
 const F1_VIEW = { w: 236, h: 66 };
+const PROTO_VIEW = { w: 206, h: 66 };
 const HATCH_VIEW = { w: 166, h: 66 };
 
 const origin = (x: number, y: number) => ({ transformOrigin: `${x}px ${y}px` }) as CSSProperties;
@@ -204,6 +208,109 @@ export function F1Car() {
 
       <F1Wheel cx={44} />
       <F1Wheel cx={188} />
+    </svg>
+  );
+}
+
+/* ---------- Endurance prototype (optimized-Astro lane) ---------- */
+
+function ProtoWheel({ cx }: { cx: number }) {
+  const cy = 47.8;
+  const spokes = Array.from({ length: 10 }, (_, i) => {
+    const c = Math.cos((i * Math.PI) / 5), s = Math.sin((i * Math.PI) / 5);
+    return `M${(cx + c * 2.9).toFixed(1)} ${(cy + s * 2.9).toFixed(1)}L${(cx + c * 8.5).toFixed(1)} ${(cy + s * 8.5).toFixed(1)}`;
+  }).join("");
+  return (
+    <g>
+      <ellipse cx={cx} cy={61.6} rx={12.8} ry={1.3} fill="#000" opacity=".75" />
+      <circle cx={cx} cy={cy} r={14.2} fill="url(#rc-f1Tyre)" />
+      <circle cx={cx} cy={cy} r={13.85} fill="none" stroke="#000" strokeWidth=".5" />
+      {/* Brake disc and the pink caliper stay put while the ten-spoke centre-lock wheel turns in front of them. */}
+      <circle cx={cx} cy={cy} r={9.4} fill="#0e0f12" />
+      <circle cx={cx} cy={cy} r={7.6} fill="url(#rc-f1Rim)" opacity=".75" />
+      <path d={`M${cx - 7.3} ${cy - 3.4}A8 8 0 0 1 ${cx - 3.4} ${cy - 7.3}L${cx - 2.3} ${cy - 4.9}A5.4 5.4 0 0 0 ${cx - 4.9} ${cy - 2.3}Z`} fill="#ff7fcf" stroke="#5c1442" strokeWidth=".3" />
+      <g className={styles.rollNext} style={origin(cx, cy)}>
+        <circle cx={cx} cy={cy} r={12.6} fill="none" stroke="#8c9098" strokeWidth=".7" strokeDasharray="1.1 .45 .7 .45 1.5 .45 .5 .45 1.1 9 .8 .45 1.3 .45 .6 .45 1.2 14" />
+        <path d={spokes} stroke="#3b3e46" strokeWidth="1.3" strokeLinecap="round" />
+        <circle cx={cx} cy={cy} r={9.1} fill="none" stroke="#2a2c32" strokeWidth="1" />
+        <circle cx={cx} cy={cy} r={9.7} fill="none" stroke="#ffa3dc" strokeWidth=".55" />
+        <circle cx={cx} cy={cy} r={2.4} fill="#16171b" stroke="#ffa3dc" strokeWidth=".5" />
+      </g>
+      <circle className={styles.wheelBlur} cx={cx} cy={cy} r={9.7} fill="none" stroke="#ffa3dc" strokeWidth=".9" />
+      <path d={`M${cx - 12.2} ${cy - 5}A13.2 13.2 0 0 1 ${cx + 4} ${cy - 12.6}`} fill="none" stroke="#fff" strokeOpacity=".12" strokeWidth=".8" strokeLinecap="round" />
+    </g>
+  );
+}
+
+const PROTO_BODY = "M7 54.5L5.2 47L4.6 40.4L5.4 36.4C12 34.6 20 33.2 27.6 31C32 29.6 36 29.2 40 29.2C46 29.2 52 29.8 58 31.4C66 33.2 76 33.8 84 33.8L92 33.2L146.6 32.4C152 31 158 30.2 164 30.2C172 30.2 180 31.2 186 33.6C192 36 197 40 200 44C202.4 47.6 203.8 51.4 204.4 55.6L204 58H176.6A16.2 16.2 0 1 0 151.4 58H52.6A16.2 16.2 0 1 0 27.4 58L16 57.4C12 56.6 9 55.8 7 54.5Z";
+
+export function PrototypeCar() {
+  return (
+    <svg viewBox={`0 0 ${PROTO_VIEW.w} ${PROTO_VIEW.h}`} className={styles.carSvg} aria-hidden="true">
+      <defs>
+        <linearGradient id="rc-pPaint" x1="0" y1="19" x2="0" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#ffe8f6" /><stop offset=".22" stopColor="#ffb0df" /><stop offset=".42" stopColor="#ef77c0" />
+          <stop offset=".45" stopColor="#c44a96" /><stop offset=".76" stopColor="#86296f" /><stop offset="1" stopColor="#3a0c2f" />
+        </linearGradient>
+        <linearGradient id="rc-pFin" x1="0" y1="21" x2="0" y2="36" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#c2569f" /><stop offset=".6" stopColor="#8a2a72" /><stop offset="1" stopColor="#4c1240" /></linearGradient>
+      </defs>
+      {/* Tyres, carbon, brake discs, glass, helmet and the ground shadow use the F1's paints (F1Car's <defs>, on the same page). */}
+      <ellipse cx="104" cy="62.2" rx="102" ry="3.6" fill="url(#rc-shadow)" />
+
+      <g className={styles.carPitch} style={origin(40, 62)}>
+        <g className={styles.carBob}>
+          {/* Shark fin from the roof back to the rear wing, lime along its top; the engine cover hides its root. */}
+          <path d="M21 37V21.6L99 20.6L100 37Z" fill="url(#rc-pFin)" />
+          <path d="M22 21.9L98.4 20.9" stroke="#d4ff76" strokeWidth=".7" />
+          {/* Engine cover, sloping from the canopy down to the tail. */}
+          <path d="M98.6 21.6C84 23.4 66 25.6 50 27.6C34 29.6 18 32.4 5.4 36.4L5 40H100Z" fill="url(#rc-pPaint)" />
+          <path d="M96 22.1C82 23.8 64 26 48 28C32 30 18 32.8 8 35.6" stroke="#fff" strokeOpacity=".55" strokeWidth=".55" fill="none" strokeLinecap="round" />
+
+          {/* Wheel-arch liners, floor, diffuser and splitter. */}
+          <path d="M27.4 58A16.2 16.2 0 1 1 52.6 58ZM151.4 58A16.2 16.2 0 1 1 176.6 58Z" fill="#0b0b0d" />
+          <path d="M24 59.4H182V60.8H24ZM27.4 58C20 57.6 12 56.4 6.6 54.2L6 57.4C12 59.4 20 60 28 60Z" fill="#0b0c0e" />
+          <path d="M178 59.6H205C205.8 59.6 206 59 205.6 58.4L204.2 56.8H180Z" fill="url(#rc-carbon)" />
+
+          {/* Bodywork in one pressing: tail, rear fender, waist, front fender, nose; carbon side skirt. */}
+          <path d={PROTO_BODY} fill="url(#rc-pPaint)" />
+          <path d="M52.6 58L54.8 54.4H149.2L151.4 58Z" fill="url(#rc-carbon)" />
+          <path d="M14 34.6C22 32.6 30 30.2 40 29.8C48 29.6 54 30.4 58 31.6M150 31.6C156 30.6 162 30.3 168 30.5C176 30.8 182 32 188 34.6" stroke="#fff" strokeOpacity=".55" strokeWidth=".55" fill="none" strokeLinecap="round" />
+          <path d="M58 52.6C84 51.4 116 51 138 51.4M182 50.6C189 50.2 196 50.6 202.6 52" stroke="#d4ff76" strokeWidth=".8" fill="none" strokeLinecap="round" />
+          <path d="M95 33.6L93.6 53.6M136.4 32.6L137.2 53.6" stroke="#5c1442" strokeOpacity=".7" strokeWidth=".45" />
+
+          {/* Sidepod inlet ahead of the rear wheel, louvred outlet behind the front wheel. */}
+          <path d="M66.6 43.2C71.4 42 76.4 41.6 81 41.8L81.4 47.6C76.6 48.4 71.6 48.8 67 48.8C66.2 47 66.1 45 66.6 43.2ZM140.4 36.4C143 35.8 145.4 36 147 37C145.8 41.4 145.6 46 146.4 50.6L142 51.2C140.4 46.4 139.8 41.4 140.4 36.4Z" fill="#07080a" />
+          <path d="M67.2 49.2C71.8 49.2 76.8 48.8 81.4 48" stroke="#ffd1ec" strokeOpacity=".4" strokeWidth=".45" fill="none" />
+          <path d="M141 40H146.2M141.2 43.6H145.8M141.6 47.2H146" stroke="#3a3d44" strokeWidth=".5" />
+
+          {/* Canopy: roof and A-pillar in the paint, tinted side glass, the driver's helmet behind it. */}
+          <path d="M86.4 34.4L98.2 21.6C101.4 20.1 107 19.6 113.6 19.6C119.4 19.6 123.4 20 126.6 21.2C134.4 24.2 141.4 28.4 147.6 33L92 33.8Z" fill="url(#rc-pPaint)" />
+          <path d="M93.6 32.8L101.4 23.2C103.4 22.4 107 22.1 112.6 22.1H119.6C122 22.1 123.8 22.6 125.4 23.6L139.6 31.8Z" fill="url(#rc-visor)" />
+          <path d="M113 31.6C113 28.6 114.8 26.6 117.4 26.6C120.2 26.6 122 28.4 122 30.8L121.8 32.2H113Z" fill="url(#rc-helmet)" opacity=".35" />
+          <path d="M105.6 22.3L110.4 22.2L102.8 32.6L98.2 32.7Z" fill="#fff" opacity=".12" />
+          <path d="M100 21.4C104 20.4 109 20.1 114 20.1C119 20.1 123 20.5 125.8 21.4" stroke="#fff" strokeOpacity=".6" strokeWidth=".55" fill="none" strokeLinecap="round" />
+
+          {/* Lane roundel where the race number goes. */}
+          <circle cx="116" cy="43.4" r="6.2" fill="#fff" stroke="#3a0c2f" strokeOpacity=".3" strokeWidth=".6" />
+          <text x="116" y="46.6" textAnchor="middle" fill="#111" fontFamily="Inter, system-ui, sans-serif" fontSize="9" fontWeight="800">B</text>
+
+          {/* Mirror at the foot of the windscreen, headlight, dive plane, tail light. */}
+          <path d="M146.4 31.4L145.6 29.4" stroke="#1a1b20" strokeWidth=".9" />
+          <path d="M141.6 26.6H147.2C148 26.6 148.4 27.2 148.2 28L147.8 29C147.6 29.4 147.2 29.6 146.8 29.6H142.2C141.6 29.6 141.2 29.2 141.2 28.6V27C141.2 26.8 141.4 26.6 141.6 26.6Z" fill="url(#rc-pPaint)" stroke="#5c1442" strokeWidth=".35" />
+          <path d="M188.2 35.2C191.8 36.8 195.2 39.4 197.4 42.2L196.2 43.2C193.8 40.6 190.6 38.2 187.4 36.6Z" fill="#fff4c8" stroke="#5c1442" strokeWidth=".3" />
+          <path d="M195 49.6L202 48.4L202.6 49.4L195.6 50.8Z" fill="url(#rc-carbon)" />
+          <rect x="4.2" y="37.8" width="1.6" height="5.4" rx=".6" fill="#ff3b30" />
+
+          {/* Rear wing seen end-on: the endplate, with its rain light. */}
+          <path d="M3 19H24.6C25.6 19 26 19.8 25.7 20.8L22.9 33C22.5 34.3 21.6 35 20.4 35H4.6C3.2 35 2.4 34.2 2.4 32.8V19.6C2.4 19.3 2.7 19 3 19Z" fill="url(#rc-carbon)" />
+          <path d="M3 19.4H24.8" stroke="#ffa3dc" strokeWidth=".9" />
+          <text x="13.6" y="29.2" textAnchor="middle" fill="#fff" fontFamily="Inter, system-ui, sans-serif" fontSize="4.6" fontWeight="800" letterSpacing=".2">ASTRO</text>
+          <rect x="3" y="31" width="2.2" height="2.8" rx=".5" fill="#ff3b30" className={styles.rainLight} />
+        </g>
+      </g>
+
+      <ProtoWheel cx={40} />
+      <ProtoWheel cx={164} />
     </svg>
   );
 }

@@ -2,9 +2,10 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Gauge, Image as ImageIcon, TimerReset } from "lucide-react";
 import { medianOf, pageWeightOf, resultCell, RESULTS_CAP_MS, censoredOf } from "@/lib/site-race/results";
+import { compare, drawRuleOf } from "@/lib/site-race/scoring";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import styles from "./performance-lab-teaser.module.css";
-import { F1Car, Hatchback } from "./race-cars";
+import { F1Car, Hatchback, PrototypeCar } from "./race-cars";
 import { SparklineDraw } from "./sparkline-draw";
 import { SyncAnimations } from "./sync-animations";
 
@@ -70,7 +71,13 @@ export function PerformanceLabTeaser() {
   const weights = { a: pageWeightOf(product, "a"), b: pageWeightOf(product, "b"), c: pageWeightOf(product, "c") };
   const heaviest = Math.max(0, ...Object.values(weights).map((kb) => kb ?? 0));
   const share = (kb: number | null) => (kb && heaviest ? `${Math.max(2, (kb / heaviest) * 100).toFixed(1)}%` : "0%");
-  const finish = lcp("c") ?? lcp("b");
+  // The race cars, B and C, cross the line together when the race's own draw rule calls their LCP
+  // medians a draw (lib/site-race/scoring.ts, as the lab's challenge verdict does). A gap past that
+  // rule is at least a quarter of a run, so the slower car then trails clearly (.trailing).
+  const lcpRule = drawRuleOf("lcp") ?? { abs: 0, rel: 0.05 };
+  const duel = compare(lcp("b"), lcp("c"), "lower", lcpRule.abs, lcpRule.rel, { a: censoredOf(product, "b", "lcp"), b: censoredOf(product, "c", "lcp") });
+  const trails = (lane: "b" | "c") => ((lane === "b" ? duel === "b" : duel === "a") ? ` ${styles.trailing}` : "");
+  const finish = duel === "a" ? lcp("b") : (lcp("c") ?? lcp("b"));
 
   return (
     <section className={styles.section} id="performance-lab" aria-labelledby="my-work-heading">
@@ -157,7 +164,10 @@ export function PerformanceLabTeaser() {
             <div className={styles.flag}><CheckeredFlag /></div>
             <span className={styles.finishChip}>Finish · {seconds(finish)}</span>
             <div className={`${styles.lane} ${styles.laneNext}`}>
-              <div className={`${styles.runner} ${styles.runnerNext}`}><div className={styles.speedLines}><i /><i /><i /></div><div className={styles.carNext}><F1Car /></div></div>
+              <div className={`${styles.runner} ${styles.runnerNext}${trails("c")}`}><div className={styles.speedLines}><i /><i /><i /></div><div className={styles.carNext}><F1Car /></div></div>
+            </div>
+            <div className={styles.lane}>
+              <div className={`${styles.runner} ${styles.runnerOptimized}${trails("b")}`}><div className={`${styles.speedLines} ${styles.speedLinesPink}`}><i /><i /><i /></div><div className={styles.carOptimized}><PrototypeCar /></div></div>
             </div>
             <div className={`${styles.lane} ${styles.laneOriginal}`}>
               <div className={`${styles.runner} ${styles.runnerOriginal}`}><div className={styles.carOriginal}><Hatchback /></div></div>

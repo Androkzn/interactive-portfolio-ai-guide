@@ -86,24 +86,28 @@
 .sectionHeading { max-width: 1540px; margin: 0 auto 24px; }
 
 
-/* Race lanes. Same 4.8s cycle and .3s offset as .optimizedLine/.chartDot. The F1 car accelerates
-   and its nose crosses the painted finish line at 58% of the cycle, the moment the lime dot lands on
-   the purple line, then drives on out of frame; the marshal beyond the line waves the chequered flag
-   as it crosses. Positions are in container units of .visual (--line-x: the line's left edge), so
-   the race and the rail below it agree at every width. Transform/opacity only. Both cars are drawn
-   at one scale (race-cars.tsx: 236 and 166 viewBox units). */
-.race { --start: 12px; --car-next: clamp(118px, 30cqw, 210px); --car-orig: calc(var(--car-next) * 166 / 236); --band: 44px; position: relative; display: grid; grid-template-rows: 1fr 1fr; gap: 4px; height: calc(var(--band) + 152px); padding: calc(var(--band) + 2px) 0 6px; border: 1px solid #34372f; border-radius: 15px; background: linear-gradient(#ffffff05 0 0) 0 50% / 100% 1px no-repeat, repeating-linear-gradient(90deg, #ffffff06 0 2px, transparent 2px 46px), radial-gradient(120% 90% at 50% 120%, #2a2d27, transparent 70%), linear-gradient(#1b1d1a, #121411); overflow: hidden; contain: layout paint; }
+/* Race lanes. Same 4.8s cycle and .3s offset as .optimizedLine/.chartDot. The two race cars (C, the
+   F1, and B, the prototype) accelerate and their noses cross the painted finish line together at 58%
+   of the cycle, the moment the lime dot lands on the pink line, then drive on out of frame; the
+   marshal beyond the line waves the chequered flag as they cross. If their medians stop being a draw,
+   the teaser marks the slower one .trailing. Positions are in container units of .visual (--line-x:
+   the line's left edge), so the race and the rail below it agree at every width. Transform/opacity
+   only. All three cars are drawn at one scale (race-cars.tsx: 236, 206 and 166 viewBox units). */
+.race { --start: 12px; --car-next: clamp(118px, 30cqw, 210px); --car-opt: calc(var(--car-next) * 206 / 236); --car-orig: calc(var(--car-next) * 166 / 236); --band: 44px; position: relative; display: grid; grid-template-rows: repeat(3, 1fr); gap: 4px; height: calc(var(--band) + 200px); padding: calc(var(--band) + 2px) 0 6px; border: 1px solid #34372f; border-radius: 15px; background: linear-gradient(#ffffff05 0 0) 0 50% / 100% 1px no-repeat, repeating-linear-gradient(90deg, #ffffff06 0 2px, transparent 2px 46px), radial-gradient(120% 90% at 50% 120%, #2a2d27, transparent 70%), linear-gradient(#1b1d1a, #121411); overflow: hidden; contain: layout paint; }
 /* Above the track: the pit wall the marshal stands on, so the flag waves over the line instead of next to it. */
 .race::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--band); background: linear-gradient(180deg, #0d0e0c, #151713); border-bottom: 3px solid #3d4039; box-shadow: 0 1px 0 #ffffff10; pointer-events: none; }
 .lane { position: relative; }
 .lane::after { content: ""; position: absolute; left: 0; right: 0; bottom: 1px; height: 1px; background: linear-gradient(90deg, transparent, #ffffff10 12%, #ffffff10 88%, transparent); }
 .lane + .lane::before { content: ""; position: absolute; left: 10px; right: 10px; top: -3px; border-top: 1px dashed #3a3d37; }
 .runner { position: absolute; left: var(--start); bottom: 0; display: flex; align-items: flex-end; will-change: transform; }
-.runnerNext { animation: raceNext 4.8s .3s infinite; }
+.runnerNext { --car: var(--car-next); animation: raceFast 4.8s .3s infinite; }
+.runnerOptimized { --car: var(--car-opt); animation: raceFast 4.8s .3s infinite; }
+.trailing { animation: raceTrail 4.8s .3s infinite; }
 .runnerOriginal { animation: raceOriginal 4.8s .3s infinite linear; }
 .carNext { width: var(--car-next); flex: none; }
+.carOptimized { width: var(--car-opt); flex: none; }
 .carOriginal { width: var(--car-orig); flex: none; }
-.carNext, .carOriginal { position: relative; z-index: 1; }
+.carNext, .carOptimized, .carOriginal { position: relative; z-index: 1; }
 .lane { z-index: 1; }
 .carSvg { display: block; width: 100%; height: auto; overflow: visible; }
 
@@ -128,7 +132,7 @@
 .exhaust circle:nth-child(3) { animation-delay: 1s; }
 
 .speedLines { position: absolute; left: -46px; bottom: 10px; width: 50px; height: 24px; display: grid; align-content: space-between; animation: speed 4.8s .3s infinite; }
-.speedLines i { height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #b9aeff); }.speedLines i:nth-child(2) { margin-left: 14px; }.speedLines i:nth-child(3) { margin-left: 6px; }
+.speedLines i { height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #b9aeff); }.speedLines i:nth-child(2) { margin-left: 14px; }.speedLines i:nth-child(3) { margin-left: 6px; }.speedLinesPink i { background: linear-gradient(90deg, transparent, #ffa3dc); }
 
 /* The finish line as it is painted on a circuit: a band of two rows of chequers across the whole
    track, edged in white, leaning a little for the track's perspective. */
@@ -169,7 +173,9 @@
 @container (max-width: 359px) { .timeline { height: 61px; } .checkpoint2 i { margin-bottom: 17px; } }
 
 /* Travel: an ease-in run to the line (fastest as it crosses), then on at speed and out of frame. */
-@keyframes raceNext { 0%, 12% { transform: translateX(0); animation-timing-function: cubic-bezier(.62, 0, .92, .5); } 58% { transform: translateX(calc(var(--line-x) - 3px - var(--start) - var(--car-next))); animation-timing-function: linear; } 67%, 100% { transform: translateX(calc(100cqw + 24px)); } }
+@keyframes raceFast { 0%, 12% { transform: translateX(0); animation-timing-function: cubic-bezier(.62, 0, .92, .5); } 58% { transform: translateX(calc(var(--line-x) - 3px - var(--start) - var(--car))); animation-timing-function: linear; } 67%, 100% { transform: translateX(calc(100cqw + 24px)); } }
+/* The same run stretched by 30%: about 40% of the way to the line as the winner crosses, over it at 72%. */
+@keyframes raceTrail { 0%, 12% { transform: translateX(0); animation-timing-function: cubic-bezier(.62, 0, .92, .5); } 72% { transform: translateX(calc(var(--line-x) - 3px - var(--start) - var(--car))); animation-timing-function: linear; } 81%, 100% { transform: translateX(calc(100cqw + 24px)); } }
 @keyframes raceOriginal { 0%, 12% { transform: translateX(0); opacity: 1; } 94% { transform: translateX(calc((var(--line-x) - var(--start) - var(--car-orig)) * .28)); opacity: 1; } 99%, 100% { transform: translateX(calc((var(--line-x) - var(--start) - var(--car-orig)) * .28)); opacity: 0; } }
 @keyframes rollNext { 0%, 12% { transform: rotate(0); animation-timing-function: cubic-bezier(.62, 0, .92, .5); } 58% { transform: rotate(1300deg); animation-timing-function: linear; } 67%, 100% { transform: rotate(2600deg); } }
 @keyframes rollOriginal { 0%, 12% { transform: rotate(0); } 94%, 100% { transform: rotate(405deg); } }
@@ -197,11 +203,11 @@
 @keyframes cp2On { 0%, 57% { opacity: 0; } 59%, 94% { opacity: 1; } 99%, 100% { opacity: 0; } }
 @keyframes cp2Off { 0%, 57% { opacity: 1; } 59%, 94% { opacity: 0; } 99%, 100% { opacity: 1; } }
 
-@media (max-width: 620px) { .race { --band: 36px; height: calc(var(--band) + 114px); --car-next: clamp(96px, 30cqw, 132px); } .flag { width: 28px; left: calc(var(--line-x) + 6px - 28px * .083); top: calc(var(--band) - 28px * 62 / 52 * .927 + 1px); } .finishChip { right: calc(100cqw - var(--line-x) + 30px); top: 9px; } }
+@media (max-width: 620px) { .race { --band: 36px; height: calc(var(--band) + 132px); --car-next: clamp(96px, 30cqw, 132px); } .flag { width: 28px; left: calc(var(--line-x) + 6px - 28px * .083); top: calc(var(--band) - 28px * 62 / 52 * .927 + 1px); } .finishChip { right: calc(100cqw - var(--line-x) + 30px); top: 9px; } }
 @media (prefers-reduced-motion: reduce) {
   .runner, .speedLines, .finishGlow, .finishChip, .flag, .flagCloth, .flagCol, .carPitch, .carBob, .carBobSlow, .rollNext, .rollOriginal, .wheelBlur, .wheelBlurSlow, .rainLight, .exhaust circle, .railFill, .railHead, .checkpoint > span { animation: none; }
-  /* The crossing frozen: nose just past the line, flag up. */
-  .runnerNext { transform: translateX(calc(var(--line-x) + 26px - var(--start) - var(--car-next))); } .runnerOriginal { transform: translateX(calc((var(--line-x) - var(--start) - var(--car-orig)) * .28)); }
+  /* The crossing frozen: noses just past the line (a trailing car still short of it), flag up. */
+  .runnerNext, .runnerOptimized { transform: translateX(calc(var(--line-x) + 26px - var(--start) - var(--car))); } .trailing { transform: translateX(calc((var(--line-x) - 3px - var(--start) - var(--car)) * .4)); } .runnerOriginal { transform: translateX(calc((var(--line-x) - var(--start) - var(--car-orig)) * .28)); }
   .flag { transform: rotate(-30deg); } .flagCloth { transform: rotate(12deg); }
   .speedLines, .railHead { opacity: 0; } .finishGlow { opacity: .7; } .finishChip { opacity: 1; }
   .railFill { transform: none; } .checkpoint > span { opacity: 0; } .checkpoint > span + span { opacity: 1; }
