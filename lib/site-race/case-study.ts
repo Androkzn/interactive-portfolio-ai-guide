@@ -74,6 +74,8 @@ export const SOURCES = {
   n3c08c42: { label: "Commit 3c08c42 (Next.js repo)", detail: "perf(lcp): campus gallery photos start after the hero has painted · /about/ Lighthouse mobile, median of 3" },
   n5482852: { label: "Commit 5482852 (Next.js repo)", detail: "perf(images): banner photos on the Astro AVIF ladders, preloaded outside the RSC payload" },
   n6a30645: { label: "Commit 6a30645 (Next.js repo)", detail: "perf(images): drawing sheets as Astro's AVIF/WebP pictures with its sizes" },
+  n4594167: { label: "Commit 4594167 (Next.js repo)", detail: "perf(load): request the Next chunks after the window load event, not only the hero paint · emulated race profile (slow 4G, 4× CPU), medians of 3" },
+  n5dd82ad: { label: "Commit 5dd82ad (Next.js repo)", detail: "perf(nav): no cold route prefetch on touch or tap focus · emulated race profile, /pumps/ → model page" },
 } as const;
 
 export type SourceId = keyof typeof SOURCES;
@@ -326,7 +328,7 @@ export const CHALLENGE = {
   noSlower: "No slower means: on every timing the race scores (main photo painted, page loaded, blocking time, repeat visit, tap to the next page), C is faster than B or within the race's draw margin. Bytes are shown next to them but do not decide: React and the Next.js runtime add about 140 KB of JavaScript that no tuning removes. That is the framework's price, and the table names it.",
   /** The performance work on C. Same rules as B's: diagnose first, one change at a time. */
   work: {
-    title: "Three bugs a faithful port carried in",
+    title: "Five things that made a faithful port slower",
     body: "The first Next.js build was a faithful port of the optimized site, and it was still slower than B to show the main photo on the home, catalogue, model and about pages. The cause was not React. Mostly it was Astro's round-2 lesson in new places: requests that start before the main photo is painted are billed to the photo.",
     found: [
       {
@@ -344,9 +346,19 @@ export const CHALLENGE = {
         body: "preload() called from a server component becomes a hint in the React payload, and the router replays it when it prefetches a link. The model page links to /contact/, so it downloaded the contact page's 50 KB photo and never showed it. The preload now comes from a client component.",
         figure: { value: "50 KB → 0", label: "contact photo fetched by the model page", source: "n5482852" },
       },
+      {
+        title: "The fix for the photo held the load event",
+        body: "Once the chunks waited for the paint, the race still had Next.js finishing its load well after B. A script inserted before the load event holds it, so the page waited for 150 KB of framework while its images shared the link. The chunks now wait for the paint and the load event; a return visit with them cached skips the wait.",
+        figure: { value: "1.99 → 1.02 s", label: "home page loaded, emulated race phone", source: "n4594167" },
+      },
+      {
+        title: "A prefetch that cannot win a tap",
+        body: "A cold Next.js prefetch is three round trips. Started on touchstart, about 100 ms before the click, it never finished: the click fetched the page anyway and the prefetch downloaded beside it. A touch now warms only the model's photo.",
+        figure: { value: "5 → 1", label: "requests per tap to a model page", source: "n5dd82ad" },
+      },
     ],
     also: "Two plain ones: inline CSS, as on B (model page FCP 1.35 → 0.79 s), and B's image work carried over byte for byte (drawings on a phone 288 → 93 KB).",
-    sources: ["ne437cba", "n3c08c42", "n5482852", "n1f938ce", "n6a30645"] as SourceId[],
+    sources: ["ne437cba", "n3c08c42", "n5482852", "n4594167", "n5dd82ad", "n1f938ce", "n6a30645"] as SourceId[],
   },
 } as const;
 
