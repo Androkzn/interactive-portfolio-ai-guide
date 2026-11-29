@@ -55,17 +55,21 @@
 /* Inline-block, like the inline <svg> it replaces: with no in-flow content its baseline is its bottom
    edge, so the line box below the chart keeps the same descender gap and the card keeps its height. */
 .sparkline { position: relative; display: inline-block; width: 100%; height: 106px; margin-top: 4px; }
-.sparkline svg, .lineOriginal, .lineNext { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sparkline svg, .lineOriginal, .lineOptimized, .lineNext { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .sparkline .sparkDefs { width: 0; height: 0; }
 .gridLine { fill: none; stroke: #30332e; stroke-width: 1; stroke-dasharray: 3 5; }
-.originalLine, .optimizedLine { fill: none; stroke-width: 4; stroke-linecap: round; }.originalLine { stroke: #ff8a4c; }.optimizedLine { stroke: #ffa3dc; }
+.originalLine, .optimizedLine, .nextLine { fill: none; stroke-width: 4; stroke-linecap: round; }.originalLine { stroke: #ff8a4c; }.optimizedLine { stroke: #ffa3dc; }.nextLine { stroke: #b9aeff; }
+/* A draw: C runs on B's curve as dashes, so the line reads pink and violet together. */
+.lineTied .nextLine { stroke-linecap: butt; stroke-dasharray: 7 7; }
 /* Each line: its svg is clipped to the drawn part and the pen disc is the round cap (both animated by
    sparkline-draw.tsx; without it the lines show in full), and the pair fades out together at the end
-   (94% → 99%), as the line did. The Next.js line's glow is on the pair. */
-.pen { opacity: 0; }.lineOriginal .pen { fill: #ff8a4c; }.lineNext .pen { fill: #ffa3dc; }
-.lineOriginal, .lineNext { animation: lineFade 4.8s .3s infinite linear; }.lineNext { filter: url(#race-next-glow); }
+   (94% → 99%), as the line did. The optimized line's glow is on its pair. */
+.pen { opacity: 0; }.lineOriginal .pen { fill: #ff8a4c; }.lineOptimized .pen { fill: #ffa3dc; }.lineNext .pen { fill: #b9aeff; }
+.lineOriginal, .lineOptimized, .lineNext { animation: lineFade 4.8s .3s infinite linear; }.lineOptimized { filter: url(#race-optimized-glow); }
 .chartDot { fill: #d4ff76; opacity: 0; transform-box: fill-box; transform-origin: center; animation: dot 4.8s .3s infinite; filter: drop-shadow(0 0 5px #d4ff76); }
-.legend { display: flex; gap: 14px; color: #888c83; font: 600 var(--text-micro)/1 var(--font-code); }.legend span { display: flex; align-items: center; gap: 5px; }.legend i { width: 14px; height: 3px; border-radius: 3px; }.orange { background: #ff8a4c; }.pink { background: #ffa3dc; }
+/* Three lanes: a 10px gap keeps them on one row from the iPad's 834px up (Safari's monospace runs wider), and
+   in a narrower card a whole label moves to the next row, never half of one. */
+.legend { display: flex; flex-wrap: wrap; gap: 7px 10px; color: #888c83; font: 600 var(--text-micro)/1 var(--font-code); }.legend span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }.legend i { width: 14px; height: 3px; border-radius: 3px; }.orange { background: #ff8a4c; }.pink { background: #ffa3dc; }.violet { background: #b9aeff; }
 .weightCard { display: grid; align-content: start; gap: 13px; }.weightRow { display: grid; grid-template-columns: 2ch 1fr 6ch; align-items: center; gap: 7px; color: #858980; font: 600 var(--text-micro)/1 var(--font-code); }.weightRow > div { height: 10px; border-radius: 999px; background: #292c27; overflow: hidden; }
 .weightRow i { display: block; width: var(--finish); height: 100%; border-radius: inherit; transform-origin: left center; transform: scaleX(0); animation: weight 4.8s .3s infinite; }.weightBefore { --finish: 100%; background: linear-gradient(90deg, #a34f2b, #ff8a4c); }.weightOptimized { --finish: 30%; background: linear-gradient(90deg, #8a2f75, #ffa3dc); }.weightAfter { --finish: 9%; background: linear-gradient(90deg, #796dca, #b9aeff); }.weightRow b { color: #c9ccc3; text-align: right; }
 .optimizations { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }.optimizations span { padding: 4px 6px; color: #aeb1a8; border: 1px solid #363933; border-radius: 6px; background: #21231f; font: 600 var(--text-micro)/1 var(--font-code); }
@@ -82,7 +86,7 @@
 @keyframes weight { 0%, 12% { transform: scaleX(0); opacity: 1; animation-timing-function: cubic-bezier(.62, 0, .92, .5); } 58%, 94% { transform: scaleX(1); opacity: 1; } 99%, 100% { transform: scaleX(1); opacity: 0; } }
 @media (max-width: 1080px) { .card { grid-template-columns: 1fr; }.copy { max-width: 760px; } }
 @media (max-width: 620px) { .section { padding: 48px var(--gutter); }.card { padding: 22px 16px; border-radius: 22px; }.chartGrid { grid-template-columns: 1fr; }.scoreboard { grid-template-columns: 1fr; }.racePulse { position: absolute; z-index: 2; left: calc(50% - 15px); top: calc(50% - 15px); width: 30px; height: 30px; border-radius: 50%; background: #111; transform: rotate(90deg); }}
-@media (prefers-reduced-motion: reduce) { .visualHead > span:first-child i, .visualHead > span:first-child i b, .racePulse > svg, .pulseGlow, .lineOriginal, .lineNext, .chartDot, .weightRow i { animation: none; }.chartDot { opacity: 1; }.weightRow i { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .visualHead > span:first-child i, .visualHead > span:first-child i b, .racePulse > svg, .pulseGlow, .lineOriginal, .lineOptimized, .lineNext, .chartDot, .weightRow i { animation: none; }.chartDot { opacity: 1; }.weightRow i { transform: none; } }
 .sectionHeading { max-width: 1540px; margin: 0 auto 24px; }
 
 

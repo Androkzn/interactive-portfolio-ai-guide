@@ -76,8 +76,19 @@ export function PerformanceLabTeaser() {
   // rule is at least a quarter of a run, so the slower car then trails clearly (.trailing).
   const lcpRule = drawRuleOf("lcp") ?? { abs: 0, rel: 0.05 };
   const duel = compare(lcp("b"), lcp("c"), "lower", lcpRule.abs, lcpRule.rel, { a: censoredOf(product, "b", "lcp"), b: censoredOf(product, "c", "lcp") });
-  const trails = (lane: "b" | "c") => ((lane === "b" ? duel === "b" : duel === "a") ? ` ${styles.trailing}` : "");
+  const lags = (lane: "b" | "c") => (lane === "b" ? duel === "b" : duel === "a");
+  const trails = (lane: "b" | "c") => (lags(lane) ? ` ${styles.trailing}` : "");
   const finish = duel === "a" ? lcp("b") : (lcp("c") ?? lcp("b"));
+  // Their lines in the loading chart end as the cars cross the line: at 58% of the cycle, or at 72% for
+  // the one that trails (raceTrail). x is time at one pace for every line (202 units over 12–58%), so a
+  // trailing line is the same rise stretched to 263.5. In a draw the two share one curve, and C is drawn
+  // as dashes over B so that both colours show.
+  const tied = !lags("b") && !lags("c");
+  const finishAt = (lane: "b" | "c") => (lags(lane) ? 0.72 : 0.58);
+  const riseTo = (lane: "b" | "c") => {
+    const x = (v: number) => +(lags(lane) ? (v * 263.5) / 202 : v).toFixed(1);
+    return `M0 100 C${x(46)} 98 ${x(78)} 86 ${x(110)} 62 S${x(170)} 18 ${x(202)} 14`;
+  };
 
   return (
     <section className={styles.section} id="performance-lab" aria-labelledby="my-work-heading">
@@ -115,30 +126,35 @@ export function PerformanceLabTeaser() {
           <div className={styles.chartGrid}>
             <div className={styles.chartCard}>
               <div className={styles.chartTitle}><span>Loading progress</span><b><ArrowDownRight size={14} /> LCP</b></div>
-              {/* Loading progress on the race's clock. x is time: both lines are drawn at the same pace
-                  (202 units over 12–58% of the cycle = 360 units over 12–94%). The optimized line ends at
-                  the dot, so the dot lights exactly as the F1 car crosses the line (58%); the original
-                  keeps crawling and stays under half, because its photo never arrives in the race. */}
+              {/* Loading progress on the race's clock. x is time: every line is drawn at the same pace
+                  (202 units over 12–58% of the cycle = 360 units over 12–94%). The race cars' lines end at
+                  the dot, which lights as the first of them crosses the line (58%); the original keeps
+                  crawling and stays under half, because its photo never arrives in the race. */}
               {/* Drawn on the compositor: each line is a whole, still path in its own <svg>, revealed by
                   an animated clip-path (the half-plane behind the pen, cut square to the stroke), with a
                   disc for the round cap riding at the pen point. That is the shape stroke-dashoffset
                   drew, frame by frame, without a repaint per frame. SparklineDraw builds those keyframes from the paths. */}
               <div className={styles.sparkline} aria-hidden="true">
                 <svg viewBox="0 0 360 112" preserveAspectRatio="none"><path className={styles.gridLine} d="M0 24H360M0 56H360M0 88H360" /></svg>
-                <div className={styles.lineOriginal} data-line="original">
+                <div className={styles.lineOriginal} data-line="original" data-end="0.94">
                   <svg viewBox="0 0 360 112" preserveAspectRatio="none"><path className={styles.originalLine} d="M0 100 C60 99 110 95 160 88 S270 70 360 60" /></svg>
                   <svg viewBox="0 0 360 112" preserveAspectRatio="none"><circle className={styles.pen} r="2" /></svg>
                 </div>
-                <div className={styles.lineNext} data-line="next">
-                  <svg viewBox="0 0 360 112" preserveAspectRatio="none"><path className={styles.optimizedLine} d="M0 100 C46 98 78 86 110 62 S170 18 202 14" /></svg>
+                <div className={styles.lineOptimized} data-line="optimized" data-end={finishAt("b")}>
+                  <svg viewBox="0 0 360 112" preserveAspectRatio="none"><path className={styles.optimizedLine} d={riseTo("b")} /></svg>
                   <svg viewBox="0 0 360 112" preserveAspectRatio="none"><circle className={styles.pen} r="2" /></svg>
+                </div>
+                {/* Tied, C's dashes ride on B's line and B's pen is the head of both, so C needs no pen of its own. */}
+                <div className={`${styles.lineNext}${tied ? ` ${styles.lineTied}` : ""}`} data-line="next" data-end={finishAt("c")}>
+                  <svg viewBox="0 0 360 112" preserveAspectRatio="none"><path className={styles.nextLine} d={riseTo("c")} /></svg>
+                  {tied ? null : <svg viewBox="0 0 360 112" preserveAspectRatio="none"><circle className={styles.pen} r="2" /></svg>}
                 </div>
                 <svg viewBox="0 0 360 112" preserveAspectRatio="none"><circle className={styles.chartDot} cx="202" cy="14" r="5" /></svg>
                 {/* The optimized line's glow, in the chart's own units: the line's drop shadow used to be
                     blurred in the stretched viewBox, so its blur is a fraction of this box (σ = 6 units
                     of 360 × 112, which is what drop-shadow(0 0 6px) gave there), not a fixed number of pixels. */}
                 <svg className={styles.sparkDefs} aria-hidden="true">
-                  <filter id="race-next-glow" x="-10%" y="-60%" width="120%" height="220%" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
+                  <filter id="race-optimized-glow" x="-10%" y="-60%" width="120%" height="220%" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
                     <feGaussianBlur in="SourceAlpha" stdDeviation={`${6 / 360} ${6 / 112}`} result="blur" />
                     <feFlood floodColor="#ff7fcf" floodOpacity="0.5333" />
                     <feComposite in2="blur" operator="in" result="glow" />
@@ -147,7 +163,7 @@ export function PerformanceLabTeaser() {
                 </svg>
                 <SparklineDraw />
               </div>
-              <div className={styles.legend}><span><i className={styles.orange} />A · original</span><span><i className={styles.pink} />B · optimized</span></div>
+              <div className={styles.legend}><span><i className={styles.orange} />A · original</span><span><i className={styles.pink} />B · optimized</span><span><i className={styles.violet} />C · Next.js</span></div>
             </div>
             <div className={styles.weightCard}>
               <div className={styles.chartTitle}><span>Product page weight</span></div>
