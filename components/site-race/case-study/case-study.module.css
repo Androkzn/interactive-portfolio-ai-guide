@@ -21,8 +21,6 @@
 .laneName { margin: 2px 0 4px; font-size: 1.2rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
 .laneName small { margin-left: 4px; color: var(--muted); font-size: var(--text-meta); font-weight: 600; letter-spacing: 0; }
 .laneBody { margin: 0; color: #43453f; font-size: var(--text-small); line-height: 1.5; }
-.parity { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 0; color: var(--muted); font-size: var(--text-small); }
-.parity svg { flex: none; margin-top: 3px; }
 
 /* ── Sections ── */
 .section { margin: clamp(56px, 7vw, 96px) 0 0; scroll-margin-top: 20px; }
@@ -110,14 +108,16 @@
 .feature { margin-top: 18px; padding: clamp(20px, 3vw, 36px); border: 1px solid #b9b0ee; border-top: 4px solid #5142b7; border-radius: 22px; background: #fff; }
 .featureKicker { display: inline-flex; align-items: center; gap: 7px; margin: 0; color: #5142b7; font: 800 var(--text-meta)/1.3 var(--font-code); letter-spacing: .08em; text-transform: uppercase; }
 .feature h3, .chapter h3 { margin: 6px 0 18px; font-size: var(--text-feature); line-height: 1.08; letter-spacing: -.04em; text-wrap: balance; }
-.featureGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
-.featureText { display: grid; gap: 12px; }
-.featureText p { max-width: 64ch; margin: 0; color: #43453f; font-size: var(--text-small); line-height: 1.6; }
+/* Rows of text + figure, so neither column runs on alone and leaves a hole beside it. */
+.featureGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 3.5vw, 44px) clamp(20px, 3vw, 40px); align-items: start; }
+.featureText { display: grid; align-content: start; gap: 12px; }
+.featureText > * { max-width: 64ch; }
+.featureText p { margin: 0; color: #43453f; font-size: var(--text-small); line-height: 1.6; }
 .hints { display: grid; gap: 6px; margin: 0; padding: 12px 14px; border: 1px dashed #c9cabf; border-radius: 14px; list-style: none; color: #4a4c47; font-size: var(--text-small); }
 .hints li { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 10px; }
 .hints b { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* The baseline LCP by phase: one stacked bar, then the four values. */
-.phases { margin: 0; padding: 16px; border: 1px solid #f0c9b3; border-radius: 16px; background: #fdf6f1; }
+.phases { container-type: inline-size; margin: 0; padding: 16px; border: 1px solid #f0c9b3; border-radius: 16px; background: #fdf6f1; }
 .phaseTrack { position: relative; display: flex; gap: 2px; height: 30px; margin: 30px 0 14px; }
 .phaseSeg { min-width: 4px; border-radius: 4px; }
 .phase_ttfb { background: #8a8c85; }
@@ -126,13 +126,18 @@
 .phase_renderDelay { background: repeating-linear-gradient(135deg, #e8743f 0 6px, #f19a6c 6px 12px); }
 .phaseMark { position: absolute; top: -8px; bottom: -4px; width: 2px; background: var(--ink); }
 .phaseMark b { position: absolute; bottom: 100%; left: -2px; padding-bottom: 3px; font: 800 var(--text-meta)/1 var(--font-code); white-space: nowrap; }
-.phaseList { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
-.phaseList div { display: grid; gap: 2px; }
+/* Each phase spans a label row and a value row of the list (subgrid): a label that wraps to two lines
+   no longer pushes its value below the others, and the values share one baseline. */
+.phaseList { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 10px; margin: 0; }
+.phaseList div { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
 .phaseList dt { display: flex; align-items: flex-start; gap: 6px; color: var(--muted); font-size: var(--text-meta); line-height: 1.3; }
-.phaseList dd { margin: 0 0 0 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.phaseHot dd { color: #9a3d16; font-size: 1.35rem; letter-spacing: -.02em; line-height: 1.1; }
+.phaseList dd { align-self: baseline; margin: 0 0 0 16px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Too narrow for four values side by side (a phone, or the figure's column on a small laptop): two by two. */
+@container (max-width: 480px) { .phaseList { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 4px; } .phaseList div:nth-child(n + 3) { margin-top: 10px; } }
+/* Scales with the figure (cqw), so "2,050 ms" stays on one line in a 320 px phone's two-by-two grid. */
+.phaseHot dd { color: #9a3d16; font-size: clamp(1.1rem, 7cqw, 1.35rem); letter-spacing: -.02em; line-height: 1.1; }
 .phaseKey { flex: none; width: 10px; height: 10px; margin-top: 2px; border-radius: 3px; }
-.phaseNote { margin: 12px 0 0 !important; color: var(--muted) !important; font-size: var(--text-meta) !important; line-height: 1.5 !important; }
+.phaseNote { margin: 12px 0 0; color: var(--muted); font-size: var(--text-meta); line-height: 1.5; }
 .featureFix { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
 .featureFix h4 { margin: 0 0 10px; color: var(--muted); font: 700 var(--text-micro)/1.3 var(--font-code); letter-spacing: .08em; text-transform: uppercase; }
 .ticks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -205,7 +210,6 @@
 
 @media (max-width: 560px) {
   .diagnosis, .methodBox ul { grid-template-columns: 1fr; }
-  .phaseList { grid-template-columns: 1fr 1fr; }
   .headlineLine { flex-direction: column; }
   .headlineLine i { display: none; }
   .headlineLine span { white-space: normal; }

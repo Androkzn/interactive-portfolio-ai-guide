@@ -116,14 +116,10 @@ export const LANES: { key: LaneKey; letter: string; name: string; build: string;
   },
 ];
 
-/** What every lane shares, so the only variable is the build. */
-export const LANE_PARITY =
-  "All three are frozen static copies of the same pages and content, without the manufacturer's logo, served from Cloudflare. A and B no longer change.";
-
 // ── Case study: A → B ──
 
 export const CONTEXT =
-  "A concrete-pump manufacturer's product site: a home page, a catalogue, a page per model, about and contact, in English and Spanish. Astro renders it to static HTML and ships JavaScript only for a few interactive islands. On a phone it still scored 71, and the home page's main photo appeared after 16.1 seconds.";
+  "A concrete-pump manufacturer's product site. Astro renders it to static HTML and ships JavaScript only for a few interactive islands. On a phone it still scored 71, and the home page's main photo appeared after 16.1 seconds.";
 
 /** How I worked before changing anything. */
 export const DIAGNOSIS: { title: string; body: string }[] = [

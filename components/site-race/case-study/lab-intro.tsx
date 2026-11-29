@@ -1,5 +1,4 @@
-import { Equal } from "lucide-react";
-import { HEADLINE, LANE_PARITY, LANES } from "@/lib/site-race/case-study";
+import { HEADLINE, LANES } from "@/lib/site-race/case-study";
 import { Sources } from "./sources";
 import styles from "./case-study.module.css";
 
@@ -29,7 +28,6 @@ export function LabIntro() {
           </li>
         ))}
       </ul>
-      <p className={styles.parity}><Equal size={16} aria-hidden="true" /><span>{LANE_PARITY}</span></p>
     </section>
   );
 }

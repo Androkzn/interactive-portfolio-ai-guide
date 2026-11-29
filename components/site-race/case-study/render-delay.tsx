@@ -94,6 +94,7 @@ export function RenderDelay() {
       <p className={styles.featureKicker}><Crosshair size={14} aria-hidden="true" /> The main finding</p>
       <h3 id="render-delay-title">{RENDER_DELAY.title}</h3>
 
+      {/* Two beats, each text beside its own figure: the hints and the LCP phases, then the cause and the trace. */}
       <div className={styles.featureGrid}>
         <div className={styles.featureText}>
           <p>{hints.intro}</p>
@@ -101,7 +102,9 @@ export function RenderDelay() {
             {hints.items.map((f) => <li key={f.label}><b>{f.value}</b> {f.label}</li>)}
           </ul>
           <p>{hints.outro}</p>
-          <PhaseBar />
+        </div>
+        <PhaseBar />
+        <div className={styles.featureText}>
           <p>{RENDER_DELAY.cause}</p>
           <p>{RENDER_DELAY.proof}</p>
         </div>
