@@ -14,7 +14,9 @@
  *    weight (`warmup`), and why a lane stopped at the cap (`phase.cap`).
  *  site-race/3: three lanes (`start.lanes.c`, events for lane "c"), all timed loads start together;
  *    an `error` with `code: "busy"` when Cloudflare refuses a browser. Two-lane races (a and b only)
- *    are still valid and read the same way.
+ *    are still valid and read the same way. Since 2026-11-29 a lane also reports the phase
+ *    `warming` (its browser is up, the warm-up visit runs) between `launching` and its start; older
+ *    streams go from `launching` straight to the start, and a reader may see either.
  */
 export const SITE_RACE_PROTOCOL = "site-race/3" as const;
 export type SiteRaceProtocol = "site-race/1" | "site-race/2" | typeof SITE_RACE_PROTOCOL;
@@ -323,7 +325,8 @@ export type RepeatMetrics = {
   html: { status: number | null; kb: number; cached: boolean } | null;
 };
 
-export type LanePhase = "queued" | "launching" | "loading" | "settling" | "inspecting" | "revisiting" | "navigating" | "done" | "failed";
+/** Before the start: `launching` (Chrome starting), `warming` (the warm-up visit), `launching` again with a detail (ready, waiting for the others). */
+export type LanePhase = "queued" | "launching" | "warming" | "loading" | "settling" | "inspecting" | "revisiting" | "navigating" | "done" | "failed";
 export type MarkName = "ttfb" | "fcp" | "lcp" | "dcl" | "load";
 
 export type RaceLaneInfo = { url: string; label: string; stack: string; preset: RacePresetId | null; own?: boolean };

@@ -30,6 +30,8 @@ export type LaneState = {
   cap: CapReason | null;
   /** The first page's full weight from the warm-up load, sent before the clock started (site-race/2). */
   fullPage: FullPageWeight | null;
+  /** The warm-up visit is over (its `warmup` event arrived): the lane is getting ready for the start. */
+  warmedUp: boolean;
   error: string | null;
 };
 
@@ -59,7 +61,7 @@ export type RaceState = {
 
 const emptyLane = (capMs: number = RACE_CAPS.firstPageMs): LaneState => ({
   info: null, phase: "queued", phaseDetail: null, frames: [], marks: {}, net: { requests: 0, kb: 0 }, startedAt: null,
-  metrics: null, complete: false, capMs, cap: null, fullPage: null, error: null,
+  metrics: null, complete: false, capMs, cap: null, fullPage: null, warmedUp: false, error: null,
 });
 
 export const idleRace = (profile: RaceProfile = "mobile"): RaceState => ({
@@ -141,7 +143,7 @@ function reducer(state: RaceState, action: Action): RaceState {
             ...(event.cap ? { cap: event.cap } : event.phase === "settling" && event.detail && !lane.cap ? { cap: /still downloading/i.test(event.detail) ? "loading" : "busy" } : {}),
           }));
         case "warmup":
-          return updateLane(state, event.lane, () => ({ fullPage: event.fullPage }));
+          return updateLane(state, event.lane, () => ({ fullPage: event.fullPage, warmedUp: true }));
         case "origin":
           return updateLane(state, event.lane, (lane) => ({ startedAt: lane.startedAt ?? now }));
         case "frame":

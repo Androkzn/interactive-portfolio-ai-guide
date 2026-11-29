@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RACE_CAPS } from "../../../packages/contracts/src/site-race";
 import type { LaneMetrics, NavigationMetrics, RepeatMetrics } from "../../../packages/contracts/src/site-race";
-import { journeyFor, NAV_CAP_MS, navTargetFor, REPEAT_CAP_MS, since, summarizeRows, visitSnapshot } from "./navigation";
+import { journeyFor, NAV_CAP_MS, navTargetFor, NetWindow, REPEAT_CAP_MS, since, STALL_MS, summarizeRows, visitSnapshot, waitForQuiet } from "./navigation";
 import { LANE_CAP_MS } from "./lane";
 import { newWire } from "./bytes";
 
@@ -27,6 +27,80 @@ describe("navigation helpers", () => {
       { wire: done(0), status: 200, cached: true },
     ]);
     expect(sum).toEqual({ kb: 2.3, network: 2, cached: 1, revalidated: 1 });
+  });
+});
+
+describe("the warm-up's quiet network", () => {
+  /** A CDP session that delivers the events a test sends, on a clock the test moves. */
+  const fake = () => {
+    const handlers = new Map<string, Set<(e: unknown) => void>>();
+    let now = 0;
+    const cdp = {
+      on: (name: string, fn: (e: unknown) => void) => { handlers.set(name, (handlers.get(name) ?? new Set()).add(fn)); return cdp; },
+      off: (name: string, fn: (e: unknown) => void) => { handlers.get(name)?.delete(fn); return cdp; },
+    };
+    const send = (name: string, requestId: string, extra: object = {}) => { for (const fn of handlers.get(`Network.${name}`) ?? []) fn({ requestId, ...extra }); };
+    const sent = (id: string, url = `https://site.test/${id}.js`) => send("requestWillBeSent", id, { request: { url }, type: "Script" });
+    const net = new NetWindow(cdp as never, () => now);
+    return { net, send, sent, at: (t: number) => { now = t; }, handlers };
+  };
+
+  it("counts only the requests started inside the window, until they finish or fail", () => {
+    const { net, send, sent } = fake();
+    sent("before");
+    net.start();
+    expect(net.open()).toBe(0);
+    sent("a");
+    sent("b");
+    sent("data", "data:image/png;base64,AA");
+    expect(net.open()).toBe(2);
+    send("loadingFinished", "a", { encodedDataLength: 10 });
+    send("loadingFailed", "b");
+    expect(net.open()).toBe(0);
+  });
+
+  it("ends a request that got its headers and then went silent, but not one still downloading or still waiting for its server", () => {
+    const { net, send, sent, at } = fake();
+    net.start();
+    // Chrome's orphan: response headers, then nothing (the Next.js chunks, the favicon).
+    sent("orphan");
+    send("responseReceivedExtraInfo", "orphan");
+    // A real download keeps sending data.
+    sent("download");
+    send("responseReceived", "download", { response: { status: 200, headers: {} } });
+    // A slow server: no headers yet.
+    sent("slow");
+    at(STALL_MS - 1);
+    send("dataReceived", "download", { dataLength: 1000, encodedDataLength: 1000 });
+    expect(net.open()).toBe(3);
+    at(STALL_MS);
+    expect(net.open()).toBe(2);
+    at(STALL_MS * 5);
+    send("dataReceived", "download", { dataLength: 1000, encodedDataLength: 1000 });
+    expect(net.open()).toBe(2);
+    send("loadingFinished", "download", { encodedDataLength: 2000 });
+    expect(net.open()).toBe(1);
+  });
+
+  it("stops listening once disposed", () => {
+    const { net, handlers } = fake();
+    net.dispose();
+    expect([...handlers.values()].every((set) => set.size === 0)).toBe(true);
+  });
+
+  it("waits for the requests to stay ended for the idle time, or gives up at the timeout", async () => {
+    let t = 0;
+    const clock = () => t;
+    // Open until 300 ms, quiet after: done once it has been quiet for 400 ms.
+    const settles = { open: () => { t += 50; return t < 300 ? 1 : 0; } };
+    expect(await waitForQuiet(settles, 400, 6_000, clock, 0)).toBe(true);
+    expect(t).toBeGreaterThanOrEqual(700);
+    expect(t).toBeLessThan(800);
+    // Busy for good: false at the timeout.
+    t = 0;
+    const busy = { open: () => { t += 50; return 1; } };
+    expect(await waitForQuiet(busy, 400, 6_000, clock, 0)).toBe(false);
+    expect(t).toBeGreaterThanOrEqual(6_000);
   });
 });
 

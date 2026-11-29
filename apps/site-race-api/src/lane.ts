@@ -3,7 +3,7 @@ import type { Browser, CDPSession, Page } from "@cloudflare/puppeteer";
 import { MEASURE_VERSION, RACE_CAPS } from "../../../packages/contracts/src/site-race";
 import { newWire, onData, onFinished, onResponse, wireBytes as bytesOf, type Wire } from "./bytes";
 import { BUSY_MESSAGE, isBrowserRefusal } from "./browsers";
-import { afterFirstPage, journeyFor, navTargetFor, NetWindow, visitSnapshot, type VisitSoFar } from "./navigation";
+import { afterFirstPage, journeyFor, navTargetFor, NetWindow, visitSnapshot, waitForQuiet, type VisitSoFar } from "./navigation";
 import { computeTti, QUIET_WINDOW_MS, totalBlockingTime, type Req, type Task } from "./tti";
 import type { FullPageWeight, HeavyResource, LaneId, LaneMetrics, LcpDetail, MarkName, RaceEvent, RaceLink, RaceProfile, ResourceBucket, ResourceType, ResultStage, SeoCheck, WaterfallEntry } from "../../../packages/contracts/src/site-race";
 
@@ -181,13 +181,20 @@ async function warmUp(browser: Browser, url: string, profile: (typeof PROFILES)[
     net.dispose();
     const fullPage: FullPageWeight | null = counted.network > 0 ? { kb: counted.kb, requests: counted.network + counted.cached, loaded } : null;
     // The journey's pages too, reached the way the timed lane reaches them (a click on the same
-    // link), so the edge also holds the second pages and any client-navigation payloads.
+    // link), so the edge also holds the second pages and any client-navigation payloads. Each tap
+    // waits for the requests it started (waitForQuiet), not for every request the page ever made.
     if (journey) {
-      for (const target of journeyFor(url)) {
-        const clicked = await page.evaluate(`(() => { const a = document.querySelector(${JSON.stringify(target.selectors[0])}); if (!a) return false; a.click(); return true; })()`).catch(() => false);
-        if (!clicked) break;
-        await page.waitForFunction(`location.pathname === ${JSON.stringify(target.to)}`, { timeout: 5_000 }).catch(() => {});
-        await page.waitForNetworkIdle({ idleTime: 400, timeout: 6_000 }).catch(() => {});
+      const tap = new NetWindow(cdp);
+      try {
+        for (const target of journeyFor(url)) {
+          tap.start();
+          const clicked = await page.evaluate(`(() => { const a = document.querySelector(${JSON.stringify(target.selectors[0])}); if (!a) return false; a.click(); return true; })()`).catch(() => false);
+          if (!clicked) break;
+          await page.waitForFunction(`location.pathname === ${JSON.stringify(target.to)}`, { timeout: 5_000 }).catch(() => {});
+          await waitForQuiet(tap, 400, 6_000);
+        }
+      } finally {
+        tap.dispose();
       }
     }
     return fullPage;
@@ -290,6 +297,8 @@ export async function runLane(browser: Browser, lane: LaneId, url: string, profi
 
   try {
     const journey = journeyEnabled && navTargetFor(url) !== null;
+    // The lane's Chrome is up: its screen shows the warm-up under way (older pages show the detail).
+    await emit({ type: "phase", lane, phase: "warming", detail: "Warm-up visit at full speed" });
     const fullPage = await warmUp(browser, url, profile, journey);
     // Before the clock starts, so a lane that the cap stops can say at once what it would have had to download.
     await emit({ type: "warmup", lane, fullPage });

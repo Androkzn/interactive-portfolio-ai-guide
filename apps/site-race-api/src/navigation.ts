@@ -81,7 +81,17 @@ export function since(from: number | null | undefined, to: number | null | undef
   return Math.max(0, Math.round(to - from));
 }
 
-type Row = { wire: Wire; status: number | null; cached: boolean; type: string; url: string };
+/** `ended`: finished or failed; `headersAt`/`lastAt`: when its response headers and its latest event arrived (ms). */
+type Row = { wire: Wire; status: number | null; cached: boolean; type: string; url: string; ended: boolean; headersAt: number | null; lastAt: number };
+
+/**
+ * A request that got its response headers and then nothing more for this long counts as ended (see
+ * `open`). Unthrottled, a real download sends data every few milliseconds until it finishes.
+ */
+export const STALL_MS = 1_000;
+
+/** The slice of a CDP session NetWindow listens on (a fake one in tests). */
+type CdpEvents = Pick<CDPSession, "on" | "off">;
 
 /** Requests started inside a window, with honest byte counts (see bytes.ts). */
 export class NetWindow {
@@ -89,23 +99,29 @@ export class NetWindow {
   private active = false;
   private readonly handlers: [string, (e: never) => void][];
 
-  constructor(private readonly cdp: CDPSession) {
+  constructor(private readonly cdp: CdpEvents, private readonly clock: () => number = Date.now) {
     const on = <T>(name: string, fn: (e: T) => void) => [name, fn as (e: never) => void] as [string, (e: never) => void];
+    /** The row of a request in the window, its latest event stamped now. */
+    const touch = (id: string) => { const r = this.rows.get(id); if (r) r.lastAt = this.clock(); return r; };
     this.handlers = [
       on<{ requestId: string; type?: string; request: { url: string } }>("Network.requestWillBeSent", (e) => {
-        if (this.active && /^https?:/.test(e.request.url) && !this.rows.has(e.requestId)) this.rows.set(e.requestId, { wire: newWire(), status: null, cached: false, type: e.type ?? "Other", url: e.request.url });
+        if (touch(e.requestId)) return;
+        if (this.active && /^https?:/.test(e.request.url)) this.rows.set(e.requestId, { wire: newWire(), status: null, cached: false, type: e.type ?? "Other", url: e.request.url, ended: false, headersAt: null, lastAt: this.clock() });
       }),
-      on<{ requestId: string }>("Network.requestServedFromCache", (e) => { const r = this.rows.get(e.requestId); if (r) r.cached = true; }),
+      on<{ requestId: string }>("Network.requestServedFromCache", (e) => { const r = touch(e.requestId); if (r) r.cached = true; }),
       on<{ requestId: string; response: { status: number; encodedDataLength?: number; headers: Record<string, string>; fromDiskCache?: boolean; fromPrefetchCache?: boolean } }>("Network.responseReceived", (e) => {
-        const r = this.rows.get(e.requestId);
+        const r = touch(e.requestId);
         if (!r) return;
         r.status = e.response.status;
+        r.headersAt ??= r.lastAt;
         if (e.response.fromDiskCache || e.response.fromPrefetchCache) r.cached = true;
         const enc = Object.entries(e.response.headers ?? {}).find(([k]) => k.toLowerCase() === "content-encoding")?.[1];
         onResponse(r.wire, e.response.encodedDataLength, enc);
       }),
-      on<{ requestId: string; dataLength?: number; encodedDataLength?: number }>("Network.dataReceived", (e) => { const r = this.rows.get(e.requestId); if (r) onData(r.wire, e.dataLength, e.encodedDataLength); }),
-      on<{ requestId: string; encodedDataLength: number }>("Network.loadingFinished", (e) => { const r = this.rows.get(e.requestId); if (r) onFinished(r.wire, e.encodedDataLength); }),
+      on<{ requestId: string }>("Network.responseReceivedExtraInfo", (e) => { const r = touch(e.requestId); if (r) r.headersAt ??= r.lastAt; }),
+      on<{ requestId: string; dataLength?: number; encodedDataLength?: number }>("Network.dataReceived", (e) => { const r = touch(e.requestId); if (r) onData(r.wire, e.dataLength, e.encodedDataLength); }),
+      on<{ requestId: string; encodedDataLength: number }>("Network.loadingFinished", (e) => { const r = touch(e.requestId); if (r) { onFinished(r.wire, e.encodedDataLength); r.ended = true; } }),
+      on<{ requestId: string }>("Network.loadingFailed", (e) => { const r = touch(e.requestId); if (r) r.ended = true; }),
     ];
     for (const [name, fn] of this.handlers) cdp.on(name as never, fn as never);
   }
@@ -114,11 +130,41 @@ export class NetWindow {
   stop() { this.active = false; }
   dispose() { this.active = false; for (const [name, fn] of this.handlers) this.cdp.off(name as never, fn as never); }
 
+  /**
+   * Requests of the window still open: neither finished nor failed. One that got its headers and then
+   * went silent for `STALL_MS` counts as ended. Chrome leaves such requests open for good: the Next.js
+   * build's script chunks, with the cache off, and the favicon. The edge has answered them already.
+   */
+  open(now = this.clock()): number {
+    let count = 0;
+    for (const r of this.rows.values()) if (!r.ended && !(r.headersAt !== null && now - r.lastAt >= STALL_MS)) count += 1;
+    return count;
+  }
+
   summary(): WindowNetwork { return summarizeRows([...this.rows.values()]); }
   document(): { status: number | null; kb: number; cached: boolean } | null {
     const doc = [...this.rows.values()].find((r) => r.type === "Document");
     return doc ? { status: doc.status, kb: kb(doc.cached ? 0 : wireBytes(doc.wire)), cached: doc.cached } : null;
   }
+}
+
+/**
+ * Resolves true once the window's requests have all been ended for `idleMs` in a row (see
+ * `NetWindow.open`), or false after `timeoutMs`. The warm-up waits with this rather than puppeteer's
+ * waitForNetworkIdle, which counts every request the page ever made and never saw the Next.js
+ * build's script chunks end. That made each warm-up tap on that lane wait out its full timeout, and
+ * every race started 11–12 s late, waiting for that one lane.
+ */
+export async function waitForQuiet(net: Pick<NetWindow, "open">, idleMs: number, timeoutMs: number, clock: () => number = Date.now, pollMs = 50): Promise<boolean> {
+  const deadline = clock() + timeoutMs;
+  let quietSince: number | null = null;
+  while (clock() < deadline) {
+    const now = clock();
+    if (net.open(now) > 0) quietSince = null;
+    else if (now - (quietSince ??= now) >= idleMs) return true;
+    await new Promise((resolve) => setTimeout(resolve, pollMs));
+  }
+  return false;
 }
 
 const kb = (bytes: number) => Math.round((bytes / 1024) * 10) / 10;

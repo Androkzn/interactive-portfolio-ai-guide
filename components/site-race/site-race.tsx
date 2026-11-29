@@ -24,6 +24,7 @@ const MARKS: { name: MarkName; label: string }[] = [
 const PHASE_LABEL: Record<LaneState["phase"], string> = {
   queued: "On the grid",
   launching: "Starting Chrome on Cloudflare…",
+  warming: "Warm-up visit at full speed",
   loading: "Home · loading",
   settling: "Loaded · waiting for 5 s of quiet (TTI)",
   inspecting: "Inspecting HTML, headers and SEO",
@@ -40,16 +41,46 @@ const fairnessNote = (caps: RaceCaps) => `Before the clock starts, every site is
  * page's scores arrive after the second step; the last step is the visit's rounds coming in.
  * Challenger races (a visitor's site) stop after the first page.
  */
-type ProgressStep = { id: string; label: string; phases: LaneState["phase"][] };
+type ProgressStep = { id: string; label: string; phases: LaneState["phase"][]; doing: string };
 const PROGRESS_STEPS: ProgressStep[] = [
-  { id: "start", label: "Starting the Chromes", phases: ["queued", "launching"] },
-  { id: "home", label: "Home page, cold", phases: ["loading", "settling", "inspecting"] },
-  { id: "repeat", label: "Return visit", phases: ["revisiting"] },
-  { id: "taps", label: "Taps through the site", phases: ["navigating"] },
-  { id: "score", label: "Final score", phases: ["done", "failed"] },
+  { id: "start", label: "Start & warm-up", phases: ["queued", "launching", "warming"], doing: "Starting the browsers" },
+  { id: "home", label: "Home page, cold", phases: ["loading", "settling", "inspecting"], doing: "Timing the first visit: no cache, no open connections" },
+  { id: "repeat", label: "Return visit", phases: ["revisiting"], doing: "Return visit: the same page again, cache on" },
+  { id: "taps", label: "Taps through the site", phases: ["navigating"], doing: "Tapping through the site: the catalogue, then a model page" },
+  { id: "score", label: "Final score", phases: ["done", "failed"], doing: "Scoring the visit" },
 ];
 /** Index of the step a lane is on. */
 const stepOf = (lane: LaneState, steps: ProgressStep[]) => Math.max(0, steps.findIndex((step) => step.phases.includes(lane.phase)));
+
+/**
+ * Where a lane is before its clock starts: its Chrome starting, its warm-up visit (a race from before
+ * the Worker said so shows Chrome starting until the warm-up is over), or ready and waiting for the
+ * others. Null once it races.
+ */
+type Prep = "chrome" | "warming" | "ready";
+function prepOf(lane: LaneState): Prep | null {
+  if (lane.phase === "queued") return "chrome";
+  if (lane.phase === "launching" || lane.phase === "warming") return lane.warmedUp ? "ready" : lane.phase === "warming" ? "warming" : "chrome";
+  return null;
+}
+const PREP_STEPS: { id: Prep; label: string }[] = [
+  { id: "chrome", label: "Start Chrome" },
+  { id: "warming", label: "Warm-up visit" },
+  { id: "ready", label: "Ready to race" },
+];
+const COUNT_WORD = ["no", "one", "two", "three"];
+/**
+ * What the start step is doing right now: one line, with the lanes that are ready. Every lane's Chrome
+ * starts at once, so "starting" holds until the first lane moves on; a race that does not report the
+ * warm-up (older streams, the recordings) then counts its lanes as they get ready.
+ */
+function prepLine(preps: (Prep | null)[]): string {
+  const ready = preps.filter((prep) => prep === "ready").length;
+  const n = preps.length;
+  if (preps.every((prep) => prep === "chrome")) return `Starting ${COUNT_WORD[n] ?? n} Chromes on Cloudflare`;
+  if (ready < n) return `Warm-up visits at full speed · ${ready} of ${n} ready`;
+  return `All ${COUNT_WORD[n] ?? n} ready · the timed loads start together`;
+}
 /** `revealed` when the whole scoreboard shows at once (a reopened race, reduced motion). */
 const REVEAL_ALL = Number.POSITIVE_INFINITY;
 const clockText = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}`;
@@ -297,6 +328,13 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   const stopped = state.status === "failed";
   const current = finished ? steps.length : Math.min(...lanes.map((id) => stepOf(state.lanes[id], steps)));
   const elapsed = racing && state.source === "live" && raceStart.current !== null ? clockText(Math.max(0, now - raceStart.current)) : null;
+  // The line under the steps says what is happening now, in words: before the start, per lane.
+  const stepNow = finished || stopped || replaying ? null : steps[Math.min(current, steps.length - 1)];
+  const nowText = finished ? (state.source === "live" ? "Race complete" : state.source === "report" ? "Saved race" : "Recorded race")
+    : stopped ? "Stopped"
+    : replaying ? "Replay"
+    : stepNow?.id === "start" ? prepLine(lanes.map((id) => prepOf(state.lanes[id])))
+    : stepNow?.doing;
 
   return (
     <section ref={sectionRef} className={styles.race} aria-labelledby="site-race-title" id="race">
@@ -345,10 +383,14 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
               );
             })}
           </ol>
-          <p className={styles.progressMeta}>
-            {finished ? (state.source === "live" ? "Race complete" : state.source === "report" ? "Saved race" : "Recorded race") : stopped ? "Stopped" : replaying ? "Replay" : `Step ${Math.min(current + 1, steps.length)} of ${steps.length}`}
-            {elapsed && <> · <b>{elapsed}</b></>}
+          <p className={styles.progressNow}>
+            {stepNow && <span className={styles.nowStep}>Step {Math.min(current + 1, steps.length)} of {steps.length}</span>}
+            <span className={styles.nowText}>{nowText}</span>
+            {elapsed && <b className={styles.nowClock}>{elapsed}</b>}
           </p>
+          {stepNow?.id === "start" && (
+            <p className={styles.nowHint}>Each site is loaded once at full speed first, so every CDN cache starts warm. The clock starts when all {COUNT_WORD[lanes.length] ?? lanes.length} are ready.</p>
+          )}
         </div>
       )}
 
@@ -468,6 +510,8 @@ function LaneView({ lane, rivals, identity, now, scrub, profile, link, running, 
   // without a final LCP shows the cap as a lower bound, exactly as the scoreboard does.
   const censoredClock = finishedNow && !hasLcp && capped;
   const clockNote = shownT === null ? null : finishedNow ? (hasLcp ? "to LCP" : capped ? "no final LCP" : "to first paint") : "elapsed";
+  // Before its clock starts, a running lane's screen lists what it is getting ready.
+  const prep = running && scrub === null ? prepOf(lane) : null;
   return (
     <article className={`${styles.lane} ${toneClass(identity.kind)} ${winner ? styles.laneWinner : ""}`} aria-label={`${label} lane`}>
       <header className={styles.laneHead}>
@@ -482,7 +526,9 @@ function LaneView({ lane, rivals, identity, now, scrub, profile, link, running, 
         </div>
       </header>
       <div className={`${styles.device} ${profile === "desktop" ? styles.deviceDesktop : ""}`}>
-        {frame ? <img src={frame.src} alt={`${label} as the test browser saw it`} /> : <div className={styles.blank}>{lane.phase === "queued" ? "Waiting for the start" : "No pixels yet"}</div>}
+        {frame ? <img src={frame.src} alt={`${label} as the test browser saw it`} />
+          : prep ? <PrepList prep={prep} label={label} />
+          : <div className={styles.blank}>{lane.phase === "queued" ? "Waiting for the start" : "No pixels yet"}</div>}
         {finishedNow && !leftWaiting && !failed && <span className={styles.finishBadge}>Finished · {hasLcp ? "LCP " : ""}{seconds(mine)}</span>}
         {finishedNow && leftWaiting && (
           <span className={`${styles.finishBadge} ${styles.finishCapped}`}>{hasLcp ? `LCP ${seconds(lane.marks.lcp!)} · ` : ""}still loading at {capS}</span>
@@ -492,7 +538,7 @@ function LaneView({ lane, rivals, identity, now, scrub, profile, link, running, 
         )}
         {scrub !== null
           ? <span className={styles.phase} data-phase="replay">Replay</span>
-          : lane.phase !== "done" && <span className={styles.phase} data-phase={lane.phase}>{lane.phaseDetail ?? PHASE_LABEL[lane.phase]}</span>}
+          : lane.phase !== "done" && !prep && <span className={styles.phase} data-phase={lane.phase}>{lane.phaseDetail ?? PHASE_LABEL[lane.phase]}</span>}
       </div>
       {/* On a phone a three-lane race stacks its lanes: the screen on the left, these beside it. */}
       <div className={styles.laneInfo}>
@@ -516,6 +562,27 @@ function LaneView({ lane, rivals, identity, now, scrub, profile, link, running, 
       {lane.error && <p className={styles.laneError}>{lane.error}</p>}
       </div>
     </article>
+  );
+}
+
+/** A lane's checklist before its clock starts, on its screen: done steps ticked, the current one spinning. */
+function PrepList({ prep, label }: { prep: Prep; label: string }) {
+  const at = prep === "ready" ? PREP_STEPS.length : PREP_STEPS.findIndex((step) => step.id === prep);
+  return (
+    <div className={`${styles.blank} ${styles.prep}`}>
+      <ol aria-label={`${label}: getting ready`}>
+        {PREP_STEPS.map((step, index) => {
+          const status = index < at ? "done" : index === at ? "active" : "next";
+          return (
+            <li key={step.id} data-status={status} aria-current={status === "active" ? "step" : undefined}>
+              <i aria-hidden="true">{status === "done" && <Check size={11} strokeWidth={3.5} />}</i>
+              {step.label}
+            </li>
+          );
+        })}
+      </ol>
+      {prep === "ready" && <p>Waiting for the others</p>}
+    </div>
   );
 }
 
