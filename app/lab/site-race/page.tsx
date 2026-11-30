@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowLeft, Braces, ChevronDown, Dices, EyeOff, Gauge, Globe, Hand, House, Info, Mail, Phone,
+  ArrowLeft, Braces, ChevronDown, Dices, EyeOff, Gauge, Hand, House, Info, Mail, Phone,
   RotateCcw, Scale, Snowflake, Swords, Timer, Trophy, Type, Users,
 } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
@@ -67,7 +67,6 @@ const caveats: { icon: LucideIcon; text: ReactNode }[] = [
   { icon: Braces, text: <><b>Different amounts of JavaScript.</b> Astro ships script only for its islands; Next.js ships the React runtime on every page. Where images do not dominate, B&apos;s main thread can be the freer one.</> },
   { icon: Type, text: <><b>A fallback font on a phone.</b> On a first visit a lane may paint in a metric-matched fallback before Inter arrives, so screens can briefly differ in typeface.</> },
   { icon: EyeOff, text: <><b>Preview hosts.</b> All three copies are marked noindex on purpose, so the Indexable check fails for each of them.</> },
-  { icon: Globe, text: <><b>Frozen copies.</b> Each lane loads a frozen static snapshot, not a live site. A and B never change; C changes only when it gets performance work.</> },
   { icon: Swords, text: <><b>Your site.</b> In the challenger round it races on the first page only. Public http(s) domains, two races a minute.</> },
 ];
 

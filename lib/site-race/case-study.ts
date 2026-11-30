@@ -317,7 +317,6 @@ export const CHALLENGE = {
   rule: "The Next.js rebuild has to be no slower than the optimized Astro build.",
   terms: [
     "The bar is B, not A. Beating the untuned original says nothing about the framework.",
-    "B is frozen. Astro gets no more tuning, so the bar does not move.",
     "Same content, page for page, in both languages. C may not drop a section or an image to get faster.",
     "From here on C only receives performance work: no new features or content.",
   ],
