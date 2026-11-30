@@ -205,7 +205,12 @@ const projectLogoSources: Record<Project["id"], string> = {
   "hoc-v2": "/images/apps/house-of-commons-main.webp",
   "symply-health": "/images/apps/symply-health.webp",
   "symply-budget": "/images/apps/symply-budget.webp",
+  "pacific-horizon-therapy": "/images/apps/pacific-horizon-therapy.webp",
 };
+
+/** Projects whose live preview opens on a public page rather than a sign-in screen. */
+const publicStartProjects = new Set(["hoc-v2", "pacific-horizon-therapy"]);
+const startPathFor = (id: string) => (publicStartProjects.has(id) ? "/" : "/login");
 
 function BrandLogo({ brand }: { brand: "github" | "linkedin" }) {
   return <img className={`brand-logo brand-logo-${brand}`} src={`/images/brand/${brand}.svg`} alt="" aria-hidden="true" />;
@@ -342,6 +347,9 @@ function guideModeContentFor(project: Project, mode: Exclude<ProjectGuideMode, "
     }
     if (project.id === "symply-health") {
       return { kicker: "System boundary", title: "Read-only import, device-side state", summary: "Health data is imported read-only in the background; the working state stays on the device and the safety checks sit ahead of the model, not inside it.", steps: ["Native read-only import", "Device-side store", "Write outbox", "Worker and data boundary", "Safety check before the model"] };
+    }
+    if (project.id === "pacific-horizon-therapy") {
+      return { kicker: "System boundary", title: "The database owns consistency, the edge owns access", summary: "Pages are prerendered Angular; the Spring Boot API keeps the original contract, and PostgreSQL refuses overlapping bookings whatever the application does.", steps: ["Prerendered Angular pages", "SSR proxy + admin gate", "Spring Boot contract API", "PostgreSQL exclusion constraint", "Cloudflare Tunnel + Access"] };
     }
     // hoc-v2 and anything added later: name it rather than inheriting another
     // project's architecture by accident.
@@ -1752,7 +1760,7 @@ export default function Home() {
       const saved = sessionStorage.getItem("portfolio:project");
       if (saved && saved !== DEFAULT_PROJECT_ID && projects.some(project => project.id === saved)) {
         setActiveId(saved);
-        setAppPath(saved === "hoc-v2" ? "/" : "/login");
+        setAppPath(startPathFor(saved));
       }
     } catch { /* private mode */ }
   }, []);
@@ -1769,7 +1777,7 @@ export default function Home() {
   }, []);
   const chooseProject = (id: string) => {
     setActiveId(id);
-    setAppPath(id === "hoc-v2" ? "/" : "/login");
+    setAppPath(startPathFor(id));
     try { sessionStorage.setItem("portfolio:project", id); } catch { /* private mode: selection just is not remembered */ }
   };
   const explore = (id = activeId) => { chooseProject(id); document.getElementById("workspace")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); };

@@ -1,6 +1,6 @@
 {
-  "corpusVersion": "0.4.1",
-  "reviewStatus": "four-project-corpus",
+  "corpusVersion": "0.5.0",
+  "reviewStatus": "five-project-corpus",
   "positioning": {
     "headline": "Build systems around models, not demos around prompts.",
     "principles": [
@@ -18,6 +18,13 @@
       "challenge": "Make parliamentary data usable in plain language while preserving evidence, accessibility and platform constraints.",
       "boundary": "The portfolio preview needs no account, sends no demo flag and involves no credentials anywhere in the chain — neither the portfolio nor the app bundle carries any: the embedded Web build reads public parliamentary data from its deployed public API. It does not impersonate a user or claim to run a native binary in the browser.",
       "sources": ["hoc-v2.app-access", "hoc-v2.platform-matrix", "hoc-v2.demo-boundary"]
+    },
+    {
+      "id": "pacific-horizon-therapy",
+      "name": "Pacific Horizon Therapy",
+      "challenge": "Rebuild a counselling practice's three-language site and booking system on Angular SSR, Spring Boot and PostgreSQL without changing a visible pixel or a byte of the API contract the pages depend on.",
+      "boundary": "The portfolio preview opens the production build of a client project that is still in progress; no account, demo flag or credentials are involved. The public pages and booking API are real, contact details are placeholders by design, no client data exists in the demo, and the admin area is behind Cloudflare Access, so the preview cannot reach it.",
+      "sources": ["pacific-horizon-therapy.app-access", "pacific-horizon-therapy.platform-matrix", "pacific-horizon-therapy.demo-boundary"]
     },
     {
       "id": "symply-budget",
@@ -41,5 +48,9 @@
       "sources": ["symply-house.app-access", "symply-house.platform-matrix", "symply-house.demo-boundary"]
     }
   ],
-  "globalSources": ["portfolio.ai-review-chain", "portfolio.public-boundary", "portfolio.native-preview-boundary"]
+  "globalSources": [
+    "portfolio.ai-review-chain",
+    "portfolio.public-boundary",
+    "portfolio.native-preview-boundary"
+  ]
 }

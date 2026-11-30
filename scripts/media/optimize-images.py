@@ -30,6 +30,7 @@ JOBS = [
     ("apps/symply-health.png", "apps/symply-health.webp", 160, 85),
     ("apps/symply-budget.png", "apps/symply-budget.webp", 160, 85),
     ("apps/house-of-commons-main.png", "apps/house-of-commons-main.webp", 160, 85),
+    ("apps/pacific-horizon-therapy.png", "apps/pacific-horizon-therapy.webp", 160, 85),
     # Device frames around the live preview: the iPhone frame is 538 css px wide → about 1100.
     ("device-frames/iphone-16-pro-black-titanium.png", "device-frames/iphone-16-pro-black-titanium.webp", 1100, 86),
     ("device-frames/ipad-pro-11-space-gray.png", "device-frames/ipad-pro-11-space-gray.webp", 1400, 86),
