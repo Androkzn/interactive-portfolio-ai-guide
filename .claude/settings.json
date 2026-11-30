@@ -4,7 +4,8 @@
       "ClaudeInChromeDomain(localhost:3000)",
       "ClaudeInChromeDomain(localhost:3001)",
       "Bash(perl -e 'select\\(undef,undef,undef,235\\)')",
-      "Bash(perl -e 'select\\(undef,undef,undef,590\\)')"
+      "Bash(perl -e 'select\\(undef,undef,undef,590\\)')",
+      "ClaudeInChromeDomain(dash.cloudflare.com)"
     ]
   }
 }
