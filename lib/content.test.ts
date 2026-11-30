@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_PROJECT_ID, projectById, screenInsightFor } from "./content";
 
 describe("default project", () => {
-  it("opens Symply Budget", () => {
-    expect(projectById(DEFAULT_PROJECT_ID).id).toBe("symply-budget");
+  it("opens Pacific Horizon Therapy", () => {
+    expect(projectById(DEFAULT_PROJECT_ID).id).toBe("pacific-horizon-therapy");
   });
 
   it("maps live app routes to one screen-level narrative", () => {

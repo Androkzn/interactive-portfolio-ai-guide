@@ -349,7 +349,7 @@ function guideModeContentFor(project: Project, mode: Exclude<ProjectGuideMode, "
       return { kicker: "System boundary", title: "Read-only import, device-side state", summary: "Health data is imported read-only in the background; the working state stays on the device and the safety checks sit ahead of the model, not inside it.", steps: ["Native read-only import", "Device-side store", "Write outbox", "Worker and data boundary", "Safety check before the model"] };
     }
     if (project.id === "pacific-horizon-therapy") {
-      return { kicker: "System boundary", title: "The database owns consistency, the edge owns access", summary: "Pages are prerendered Angular; the Spring Boot API keeps the original contract, and PostgreSQL refuses overlapping bookings whatever the application does.", steps: ["Prerendered Angular pages", "SSR proxy + admin gate", "Spring Boot contract API", "PostgreSQL exclusion constraint", "Cloudflare Tunnel + Access"] };
+      return { kicker: "System boundary", title: "The database owns consistency, the edge owns access", summary: "Designed like a financial system: a typed Spring Boot API, PostgreSQL constraints that keep bookings correct, and a Helm-deployed Kubernetes stack published without open ports.", steps: ["Angular 22 SSR pages", "Spring Boot 4 contract API", "PostgreSQL 17 constraints", "Helm chart on Kubernetes", "Cloudflare Tunnel + Access"] };
     }
     // hoc-v2 and anything added later: name it rather than inheriting another
     // project's architecture by accident.
@@ -1796,7 +1796,7 @@ export default function Home() {
     </section>
     <NearSection id="performance-lab" section={PerformanceLabTeaser} />
     <NearSection id="technical-challenge" section={ChallengeTeaser} />
-    <section className="workspace-section" id="workspace" aria-labelledby="lab-heading"><div className="workspace-section-heading"><div><div className="section-eyebrow"><Layers3 size={14} />My personal projects</div><h2 id="lab-heading">Explore my <em>projects.</em></h2><p className="workspace-heading-note">Products built for real users and teams—from the first workflow to a reliable production handoff.</p></div></div>
+    <section className="workspace-section" id="workspace" aria-labelledby="lab-heading"><div className="workspace-section-heading"><div><div className="section-eyebrow"><Layers3 size={14} />Projects</div><h2 id="lab-heading">Explore my <em>projects.</em></h2><p className="workspace-heading-note">Products built for real users and teams—from the first workflow to a reliable production handoff.</p></div></div>
       <nav className="project-rail" aria-label="Choose a live project">{projects.map(item => <button key={item.id} aria-pressed={activeId === item.id} onClick={() => chooseProject(item.id)}><ProjectLogo id={item.id} /><span className="project-copy"><strong>{item.name}</strong><small>{item.summary}</small></span></button>)}</nav>
       <div className="workspace"><section className="workbench" aria-label="Live application preview"><ConnectedSourcePreview project={project} device={device} onDeviceChange={setDevice} onNavigate={setAppPath} onPreviewState={handlePreviewState} /></section><GuidePanel project={project} appPath={appPath} onCoreFlow={focusLivePreview} previewState={previewState} /></div>
     </section>

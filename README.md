@@ -27,7 +27,7 @@ CI (`.github/workflows/ci.yml`) publishes automatically on a push to `main` only
 
 ## Published projects
 
-The portfolio currently contains House of Commons Citizen Companion, Symply Health, Symply Budget and Symply House. Their Device Lab entries load independently deployed Web builds connected to their production APIs. Authentication and account-scoped actions remain user-initiated; native iOS and Android binaries are not misrepresented as browser runtimes.
+The portfolio currently contains Pacific Horizon Therapy (client project), House of Commons Citizen Companion, Symply Health, Symply Budget and Symply House. Their Device Lab entries load independently deployed Web builds connected to their production APIs. Authentication and account-scoped actions remain user-initiated; native iOS and Android binaries are not misrepresented as browser runtimes.
 
 See [`documents/IMPLEMENTATION_STATUS.md`](documents/IMPLEMENTATION_STATUS.md) for requirement traceability, completed blocks and the next verification gates.
 

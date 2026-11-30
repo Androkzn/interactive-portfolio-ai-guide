@@ -22,7 +22,7 @@
     {
       "id": "pacific-horizon-therapy",
       "name": "Pacific Horizon Therapy",
-      "challenge": "Rebuild a counselling practice's three-language site and booking system on Angular SSR, Spring Boot and PostgreSQL without changing a visible pixel or a byte of the API contract the pages depend on.",
+      "challenge": "Design a counselling practice's three-language booking platform the way a financial system is designed: Angular SSR, a Spring Boot API and PostgreSQL constraints for correctness, Helm on Kubernetes for repeatable deployment, and least-privilege access for sensitive client data.",
       "boundary": "The portfolio preview opens the production build of a client project that is still in progress; no account, demo flag or credentials are involved. The public pages and booking API are real, contact details are placeholders by design, no client data exists in the demo, and the admin area is behind Cloudflare Access, so the preview cannot reach it.",
       "sources": ["pacific-horizon-therapy.app-access", "pacific-horizon-therapy.platform-matrix", "pacific-horizon-therapy.demo-boundary"]
     },
