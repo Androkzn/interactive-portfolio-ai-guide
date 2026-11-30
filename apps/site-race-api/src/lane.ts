@@ -593,6 +593,7 @@ async function assemble(url: string, finalUrl: string, snap: Snapshot, inspect: 
   return {
     measure: MEASURE_VERSION,
     observedMs: extra.observedMs,
+    longTasks: snap.longTasks.map(([start, duration]): [number, number] => [Math.round(start), Math.round(duration)]),
     capped,
     capMs: LANE_CAP_MS,
     lcpDetail,

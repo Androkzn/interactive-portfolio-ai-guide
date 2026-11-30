@@ -242,6 +242,12 @@ export type LaneMetrics = {
   measure?: string;
   /** How long the lane was observed, ms of page time. */
   observedMs?: number;
+  /**
+   * The first page's long tasks (Long Tasks API) as [start, duration], ms of page time: what its TTI
+   * and TBT were computed from, so a saved race can say when its main thread was busy. Absent in
+   * races before 2026-11-29.
+   */
+  longTasks?: [start: number, duration: number][];
   url: string;
   finalUrl: string;
   status: number | null;
