@@ -1,7 +1,6 @@
 /**
  * Specification-driven React Native to Ionic migration: evidence behind the homepage and case study.
- * Refreshed 2026-12-01 on one MacBook (Apple silicon). Repository counts are current snapshots;
- * timing rows are single local runs and are labelled as such.
+ * Development effort and milestones recorded on 2026-12-01.
  *
  * Effort is normalised the same way for both repositories: commits closer than 90 minutes form one work session,
  * and each session gets 30 minutes of lead-in before its first commit (scripts/… in the case study explains it).
@@ -36,15 +35,6 @@ export const effort = {
   },
 } as const;
 
-/**
- * What each check had to process, so raw times can be read per unit of code. TypeScript/TSX lines outside tests
- * (RN: src + app + packages, every brand; Ionic: src/app). Counted with `wc -l`.
- */
-export const scope = {
-  rn: { sourceFiles: 883, linesK: 205.6 },
-  ionic: { sourceFiles: 447, linesK: 55.0 },
-} as const;
-
 /** Where the Ionic hours went, in order (from its commit log). */
 export const ionicPhases = [
   { label: "Spec + contract", detail: "BRD, TRD, OpenAPI from the RN product" },
@@ -55,32 +45,8 @@ export const ionicPhases = [
   { label: "Shared demo", detail: "same guest login and demo household for comparing the two builds" },
 ] as const;
 
-export type LoopRow = {
-  readonly label: string;
-  readonly rn: number;
-  readonly ionic: number;
-  /** "s" seconds, "kB" kilobytes, "kloc" thousands of lines, "n" a plain count */
-  readonly unit: "s" | "kB" | "kloc" | "n";
-  readonly detail: string;
-};
-
-/**
- * Measured side by side. Native build timing is intentionally omitted until both clean builds can be repeated
- * under the same toolchain. Web payloads use each compiler's production output and disclose the different bundling.
- */
-export const loop: readonly LoopRow[] = [
-  { label: "Client-repository source", rn: 205.6, ionic: 55.0, unit: "kloc", detail: "not a framework benchmark · RN includes local-first packages; Ionic API is separate" },
-  { label: "Production dependencies", rn: 90, ionic: 35, unit: "n", detail: "67 Expo/RN native packages vs 16 Capacitor/native · different packaging granularity" },
-  { label: "Initial web payload", rn: 2446, ionic: 450, unit: "kB", detail: "RN main JS gzip vs Angular initial estimated transfer · production builds" },
-  { label: "Type-check the app", rn: 13.6, ionic: 4.3, unit: "s", detail: "npm run typecheck · one successful local run" },
-  { label: "Production web build", rn: 27.8, ionic: 19.0, unit: "s", detail: "expo export vs Angular bundle generation · one clean local run" },
-];
-
 export const carried = ["37 requirements", "29 acceptance cases", "Data contracts", "Security invariants", "User journeys"] as const;
 export const rewritten = ["UI layer", "Backend (Spring Boot)", "Crypto (WebCrypto)", "Sync protocol", "Stack-specific tests"] as const;
-
-export const scopeCaveat =
-  "Both products use the same 37 requirements and 29 acceptance cases. The case study reports client and API test results and tracks the remaining signed-device, two-device and provider evidence.";
 
 export const LINKS = {
   caseStudy: "/work/ionic-vs-react-native/",

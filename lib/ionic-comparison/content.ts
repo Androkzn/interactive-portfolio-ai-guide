@@ -7,10 +7,10 @@ export const IONIC_EMBED_URL = "https://symply-budget-ionic.pages.dev/auth/login
 export const RN_LIVE_URL = "https://symply-budget-web-portfolio.pages.dev/?portfolioDemo=1";
 
 export const migration = [
-  { topic: "Specify", rn: "Capture business rules, edge cases and quality requirements", ionic: "37 requirements describe expected behavior across both stacks" },
-  { topic: "Design", rn: "Choose stack-specific architecture within the product and security constraints", ionic: "Angular and Ionic handle the client, Capacitor bridges native capabilities, and Spring Boot exposes a contract-checked API" },
-  { topic: "Implement", rn: "Give agents bounded tasks with explicit expected outcomes", ionic: "Agents worked in parallel against the product requirements and technical contracts" },
-  { topic: "Verify", rn: "Require evidence at the level each acceptance case calls for", ionic: "Both apps use the same 29 cases, from automated domain checks to signed-device and provider journeys" },
+  { topic: "Specify", responsibility: "Define business rules, failure cases and quality requirements", inPractice: "The same 37 requirements govern both apps, including offline use and what the backend can store." },
+  { topic: "Design", responsibility: "Choose architecture for the target platform", inPractice: "Ionic and Angular handle the client, Capacitor handles native integrations, and Spring Boot exposes an API checked against OpenAPI." },
+  { topic: "Implement", responsibility: "Give each agent a bounded task and a way to check it", inPractice: "Agents worked in parallel on the client and API against the product specification and technical contracts." },
+  { topic: "Verify", responsibility: "Review against the expected behavior and the evidence each case requires", inPractice: "Both apps use the same 29 cases, from budget calculations to two-device sync and provider journeys." },
 ];
 
 export const stacks = [
@@ -91,11 +91,21 @@ export const acceptanceExamples = [
   },
 ];
 
-export const verified = [
-  { value: "2,192 / 2,192", label: "React Native client tests passing across 149 suites" },
-  { value: "1,467 / 1,467", label: "React Native backend tests passing across 107 files" },
-  { value: "231 / 231", label: "Ionic client tests passing across 39 files" },
-  { value: "188 / 188", label: "Spring Boot API tests passing" },
+export const automatedTestRuns = [
+  {
+    stack: "React Native",
+    suites: [
+      { passed: 2192, total: 2192, label: "React Native client tests across 149 suites" },
+      { passed: 1467, total: 1467, label: "React Native backend tests across 107 files" },
+    ],
+  },
+  {
+    stack: "Ionic",
+    suites: [
+      { passed: 231, total: 231, label: "Ionic client tests across 39 files" },
+      { passed: 188, total: 188, label: "Spring Boot API tests" },
+    ],
+  },
 ];
 
 export const next = [

@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowUpRight, GitCompareArrows } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
-import { carried, effort, ionicPhases, LINKS, loop, rewritten, scopeCaveat, type LoopRow } from "@/lib/stack-compare/data";
+import { automatedTestRuns } from "@/lib/ionic-comparison/content";
+import { carried, effort, ionicPhases, LINKS, rewritten } from "@/lib/stack-compare/data";
 import styles from "./stack-compare.module.css";
 
 /** `decorative` hides a mark from assistive tech where the text beside it already names the stack. */
@@ -32,28 +33,6 @@ function IonicMark({ decorative = false }: { decorative?: boolean }) {
 }
 
 const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
-
-function format(row: LoopRow, value: number): string {
-  if (!value) return "measuring";
-  if (row.unit === "kB") return value >= 1000 ? `${(value / 1024).toFixed(1)} MB` : `${value} kB`;
-  if (row.unit === "kloc") return `${Math.round(value)}k`;
-  if (row.unit === "n") return String(value);
-  if (value >= 120) return `${(value / 60).toFixed(1)} min`;
-  return `${value < 10 ? value.toFixed(1) : Math.round(value)} s`;
-}
-
-/** Bars share one scale per row (the slower side is full width), so every row reads as a ratio. */
-function LoopBars({ row }: { row: LoopRow }) {
-  const max = Math.max(row.rn, row.ionic) || 1;
-  const w = (v: number) => `${v ? Math.max(1.5, (v / max) * 100) : 0}%`;
-  const pending = !row.rn || !row.ionic;
-  return (
-    <div className={styles.bars}>
-      <div className={`${styles.bar} ${styles.bRn}${pending ? ` ${styles.pending}` : ""}`}><div><i style={{ "--w": w(row.rn) } as CSSProperties} /></div><b>{format(row, row.rn)}</b></div>
-      <div className={`${styles.bar} ${styles.bIonic}${pending ? ` ${styles.pending}` : ""}`}><div><i style={{ "--w": w(row.ionic) } as CSSProperties} /></div><b>{format(row, row.ionic)}</b></div>
-    </div>
-  );
-}
 
 export function StackCompareTeaser() {
   // The Ionic lane on the year axis: about a day of a year is a sliver; drawn at its true width with a 4px floor.
@@ -96,9 +75,9 @@ export function StackCompareTeaser() {
           </div>
         </div>
 
-        <div className={styles.visual} aria-label="React Native and Ionic compared: development time and what each web build ships">
+        <div className={styles.visual} aria-label="Development timeline and automated test results">
           <PauseOffscreen />
-          <div className={styles.visualHead}><span>Repository and build snapshot · Dec 1, 2026</span><span className={styles.chip}>RN · Ionic</span></div>
+          <div className={styles.visualHead}><span>Migration snapshot · Dec 1, 2026</span><span className={styles.chip}>RN · Ionic</span></div>
 
           <div className={styles.scoreboard}>
             <div className={styles.scoreRn}><span>Original product development</span><strong>{effort.rn.days}+ days</strong><small>Estimated effort from {effort.rn.sessions} work sessions</small></div>
@@ -116,14 +95,25 @@ export function StackCompareTeaser() {
           </div>
 
           <div className={styles.panel}>
-            <div className={styles.panelTitle}><span>Measured on the same machine</span></div>
-            {loop.map((row) => (
-              <div key={row.label} className={styles.loopRow}>
-                <div className={styles.loopLabel}>{row.label}<small>{row.detail}</small></div>
-                <LoopBars row={row} />
-              </div>
-            ))}
-            <div className={styles.legend}><span><i style={{ background: "#ff8a4c" }} />React Native</span><span><i style={{ background: "#b9aeff" }} />Ionic</span></div>
+            <div className={styles.panelTitle}>Recorded client and backend test pass rate</div>
+            <div className={styles.scoreboard}>
+              {automatedTestRuns.map(({ stack, suites }) => {
+                const passed = suites.reduce((sum, suite) => sum + suite.passed, 0);
+                const total = suites.reduce((sum, suite) => sum + suite.total, 0);
+
+                return (
+                  <div key={stack} className={passed === total ? styles.scorePassed : undefined}>
+                    <span>{stack}</span>
+                    <strong>{Math.floor((passed / total) * 100)}%</strong>
+                    <small>{passed.toLocaleString("en-US")} / {total.toLocaleString("en-US")} passed</small>
+                  </div>
+                );
+              })}
+            </div>
+            <p className={styles.acceptanceNote}>
+              A 100% functional match requires passing all 29 shared acceptance cases on both stacks. The case study tracks
+              the remaining device and provider checks.
+            </p>
           </div>
 
           <div className={styles.split}>
@@ -136,7 +126,6 @@ export function StackCompareTeaser() {
               <div className={styles.tags}>{rewritten.map((t) => <span key={t}>{t}</span>)}</div>
             </div>
           </div>
-          <p className={styles.caveat}>{scopeCaveat}</p>
         </div>
       </div>
     </section>

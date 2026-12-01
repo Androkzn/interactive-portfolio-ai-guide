@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Github, Mail, Phone } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import { contactUrl, emailUrl, githubUrl, phoneUrl } from "@/lib/site-links";
-import { acceptanceExamples, deploy, implementationNotes, IONIC_EMBED_URL, IONIC_LIVE_URL, migration, next, numbers, RN_LIVE_URL, security, stacks, verified } from "@/lib/ionic-comparison/content";
+import { acceptanceExamples, automatedTestRuns, deploy, implementationNotes, IONIC_EMBED_URL, IONIC_LIVE_URL, migration, next, numbers, RN_LIVE_URL, security, stacks } from "@/lib/ionic-comparison/content";
 import styles from "@/components/technical-challenge/challenge-page.module.css";
 import own from "@/components/ionic-comparison/ionic.module.css";
 
@@ -76,11 +76,11 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="method-title">
           <p className={styles.eyebrow}>02 · The migration method</p>
-          <h2 id="method-title">One baseline. Two implementations. One definition of done.</h2>
+          <h2 id="method-title">How I organized the migration</h2>
           <p className={styles.lede}>
-            The original build took months of product discovery, design and refinement. For the migration, I could give
-            agents scoped implementation tasks with explicit expected outcomes and use those same outcomes to review the
-            work on both stacks.
+            The original app took months of product discovery and refinement. Its behavior gave me a starting point for
+            the migration. I turned it into a product specification, chose the architecture for the new stack and used
+            acceptance cases to define what each agent task had to deliver.
           </p>
           <div className={styles.contrast} role="table" aria-label="Spec-driven development stages">
             <div className={styles.contrastHead} role="row">
@@ -91,16 +91,23 @@ export default function Page() {
             {migration.map((row) => (
               <div key={row.topic} className={styles.contrastRow} role="row">
                 <span role="rowheader" className={styles.topic}>{row.topic}</span>
-                <span role="cell" className={styles.paste}>{row.rn}</span>
-                <span role="cell" className={styles.mine}>{row.ionic}</span>
+                <span role="cell" className={styles.paste}>{row.responsibility}</span>
+                <span role="cell" className={styles.mine}>{row.inPractice}</span>
               </div>
             ))}
           </div>
-          <p className={styles.fine}>
-            I choose the architecture for each platform and learn its conventions where I have less experience.
-            The product specification still guides the work and defines how I verify it. A Flutter or native
-            Swift/Kotlin build could use the same business rules and acceptance cases, with runnable checks for
-            its own platform.
+          <h3 className={styles.subhead}>How I scoped encrypted sync</h3>
+          <p className={styles.lede}>
+            The specification allows the server to store encrypted budget records and the metadata needed to sync them.
+            The client handles encryption and decryption. The shared acceptance case requires a database and log scan
+            after sync for readable amounts, payees, notes, categories or secret keys. That gives an agent a concrete
+            boundary to implement and gives me a concrete outcome to review even when the storage and API code change.
+          </p>
+          <h3 className={styles.subhead}>Applying the same approach to another stack</h3>
+          <p className={styles.lede}>
+            On a framework I know less well, I focus on learning its conventions for navigation, storage and native
+            integrations. For a Flutter version, I would keep the business rules and acceptance cases, choose an
+            architecture that fits Flutter, then verify the new app with checks that run on its target platforms.
           </p>
         </section>
 
@@ -186,7 +193,9 @@ export default function Page() {
             both apps, including checks that need signed devices, two installations or provider sandboxes.
           </p>
           <ul className={styles.after}>
-            {verified.map(({ value, label }) => <li key={label}><b>{value}</b><span>{label}</span></li>)}
+            {automatedTestRuns.flatMap(({ suites }) => suites.map(({ passed, total, label }) => (
+              <li key={label}><b>{passed.toLocaleString("en-US")} / {total.toLocaleString("en-US")}</b><span>{label}</span></li>
+            )))}
           </ul>
         </section>
 
