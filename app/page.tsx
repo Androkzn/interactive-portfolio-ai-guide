@@ -1794,7 +1794,7 @@ export default function Home() {
     <section className="intro" aria-labelledby="hero-title">
       <div className="intro-main">
         <h1 id="hero-title">From idea to production.<br /><em>Serious about quality.</em></h1>
-        <p className="hero-description">I design and build web, mobile, and AI-powered products. My work spans architecture, implementation, testing, and production support. I run agentic workflows: parallel AI agents working from a written spec, with tests and review as the gates, so a 64-screen app can move to a new stack overnight without losing the product.</p>
+        <p className="hero-description">I design and build web, mobile, and AI-powered products. My work spans architecture, implementation, testing, and production support, with AI integrated throughout the development process.</p>
       </div>
       <HeroExplore onExplore={explore} Logo={ProjectLogo} />
     </section>
