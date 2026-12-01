@@ -82,7 +82,7 @@ export function StackCompareTeaser() {
           </p>
           <div className={styles.proof}>
             <span className={styles.proofRn}><b>{effort.rn.days}+ days</b><small>React Native: {effort.rn.hoursRange[0]}+ hands-on hours, 8-hour days</small></span>
-            <span className={styles.proofIonic}><b>{effort.ionic.hours} hours</b><small>Ionic copy: wall clock, AI agents in parallel</small></span>
+            <span className={styles.proofIonic}><b>{effort.ionic.hours} hours</b><small>Ionic migration: wall clock, AI agents in parallel</small></span>
             {download ? <span className={styles.proofLoop}><b>{format(download, download.ionic)} vs {format(download, download.rn)}</b><small>first web download (gzip)</small></span> : null}
           </div>
           <div className={styles.ctas}>
@@ -100,7 +100,7 @@ export function StackCompareTeaser() {
 
           <div className={styles.scoreboard}>
             <div className={styles.scoreRn}><span>React Native · built</span><strong>{effort.rn.days}+ days</strong><small>{effort.rn.sessions} work sessions · 8-hour days</small></div>
-            <div className={styles.scoreIonic}><span>Ionic · copied</span><strong>{effort.ionic.hours} hours</strong><small>wall clock · AI agents in parallel</small></div>
+            <div className={styles.scoreIonic}><span>Ionic · migrated</span><strong>{effort.ionic.hours} hours</strong><small>one baseline · AI agents in parallel</small></div>
           </div>
 
           <div className={styles.panel}>
@@ -126,11 +126,11 @@ export function StackCompareTeaser() {
 
           <div className={styles.split}>
             <div className={styles.panel}>
-              <div className={styles.panelTitle}><span>Carried over unchanged</span></div>
+              <div className={styles.panelTitle}><span>Shared delivery contract</span></div>
               <div className={`${styles.tags} ${styles.tagsKept}`}>{carried.map((t) => <span key={t}>{t}</span>)}</div>
             </div>
             <div className={styles.panel}>
-              <div className={styles.panelTitle}><span>Rewritten</span></div>
+              <div className={styles.panelTitle}><span>Independently implemented</span></div>
               <div className={styles.tags}>{rewritten.map((t) => <span key={t}>{t}</span>)}</div>
             </div>
           </div>

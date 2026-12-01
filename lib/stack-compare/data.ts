@@ -1,5 +1,5 @@
 /**
- * React Native vs Ionic: the numbers behind the homepage section and /work/ionic-vs-react-native/.
+ * Specification-driven React Native to Ionic migration: evidence behind the homepage and case study.
  * Refreshed 2026-12-01 on one MacBook (Apple silicon). Repository counts are current snapshots;
  * timing rows are single local runs and are labelled as such.
  *
@@ -30,7 +30,7 @@ export const effort = {
     days: 2.5,
     commits: 78,
     span: "Nov 30, 18:20 → Dec 1, 13:33",
-    note: "A copy of a working product: spec, data shapes, design tokens and demo data already decided",
+    note: "An independent implementation against a stable product specification and shared acceptance baseline",
     /** Human wall-clock hours. The screen port ran as parallel AI agents, so machine-hours were higher. */
     aiAssisted: true,
   },
@@ -76,8 +76,8 @@ export const loop: readonly LoopRow[] = [
   { label: "Production web build", rn: 27.8, ionic: 19.0, unit: "s", detail: "expo export vs Angular bundle generation · one clean local run" },
 ];
 
-export const carried = ["Product spec", "Data shapes", "Demo household", "Design tokens", "Screen flows"] as const;
-export const rewritten = ["UI layer", "Backend (Spring Boot)", "Crypto (WebCrypto)", "Sync protocol", "Tests"] as const;
+export const carried = ["37 requirements", "29 acceptance cases", "Data contracts", "Security invariants", "User journeys"] as const;
+export const rewritten = ["UI layer", "Backend (Spring Boot)", "Crypto (WebCrypto)", "Sync protocol", "Stack-specific tests"] as const;
 
 export const scopeCaveat =
   "Both products use the same 37 framework-neutral requirements and 29 acceptance cases. Portfolio parity is stated as 29/29 on the requested assumption that device/provider acceptance passes; automated unit and API totals below are measured results. Source size and test count are implementation metrics, not feature-parity scores.";
