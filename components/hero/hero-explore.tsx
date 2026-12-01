@@ -100,7 +100,7 @@ export function HeroExplore({ onExplore, Logo }: Props) {
       <span className="section-eyebrow"><ArrowRight size={15} aria-hidden="true" />Explore my work</span>
       <a href="#stack-compare" className={styles.compare} {...row(0)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<span className={styles.compareMark}><GitCompareArrows size={22} strokeWidth={2.2} /></span></span>
-        <span><strong>Specification-driven migration</strong><small>One framework-neutral baseline, 37 requirements and 29 acceptance cases produced an AI-assisted Ionic + Angular + Spring Boot implementation in about 20 hours.</small>
+        <span><strong>Spec-driven development</strong><small>How I guided AI agents through a stack migration with one product specification and shared acceptance criteria.</small>
           <span className={styles.stack} aria-label="React Native to Ionic, Angular and Spring Boot">
             <span className={styles.chip}><ReactLogo />React Native</span><span className={styles.to} aria-hidden="true">→</span>
             <span className={styles.chip}><IonicLogo />Ionic</span><span className={styles.chip}><AngularLogo />Angular</span><span className={styles.chip}><SpringLogo />Spring Boot</span>

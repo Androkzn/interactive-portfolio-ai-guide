@@ -58,13 +58,12 @@ function LoopBars({ row }: { row: LoopRow }) {
 export function StackCompareTeaser() {
   // The Ionic lane on the year axis: about a day of a year is a sliver; drawn at its true width with a 4px floor.
   const ionicWidth = `${((effort.ionic.hours / 24) / 365) * 100}%`;
-  const download = loop.find((r) => r.unit === "kB");
   return (
     <section className={styles.section} id="stack-compare" aria-labelledby="stack-compare-heading">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
         <div className="section-eyebrow"><GitCompareArrows size={14} aria-hidden="true" />My work</div>
         <h2 id="stack-compare-heading">One product, <em>two stacks.</em></h2>
-        <p className="workspace-heading-note">Symply Budget took months to define in React Native. I extracted one framework-neutral baseline, then used AI agents to rebuild the same requirements in Ionic + Angular and Spring Boot in about 20 hours.</p>
+        <p className="workspace-heading-note">I used the working React Native app to define what Symply Budget must do, then used that specification to guide a second implementation in Ionic, Angular and Spring Boot.</p>
       </div>
 
       <div className={styles.card}>
@@ -72,21 +71,21 @@ export function StackCompareTeaser() {
           <div className={styles.kicker}><GitCompareArrows size={15} />Stack migration lab <span>React Native · Ionic 8</span></div>
           <div className={styles.question}>
             <span className={styles.logos}><ReactMark /><IonicMark /></span>
-            <span><small>The question</small><strong>Can a specification make framework migration predictable?</strong></span>
+            <span><small>The approach</small><strong>Spec-driven development (SDD)</strong></span>
           </div>
-          <h3 id="stack-compare-title">{effort.rn.days}+ days to find the product. <span>{effort.ionic.hours} hours to move it.</span> <em>One baseline made the rewrite testable.</em></h3>
+          <h3 id="stack-compare-title">One specification guides <em>both implementations.</em></h3>
           <p>
-            I extracted 37 framework-neutral requirements and 29 shared acceptance cases from the working React Native
-            product. AI agents implemented that contract independently in Ionic, Angular and Spring Boot. The same approach
-            can target Flutter or native stacks because business acceptance—not source-code similarity—defines parity.
+            I gave AI agents scoped work against explicit requirements. Each implementation can use its own architecture,
+            while the same acceptance cases define what it must prove. A future Flutter version could use those same
+            criteria.
           </p>
           <div className={styles.proof}>
             <span className={styles.proofRn}><b>{effort.rn.days}+ days</b><small>React Native: {effort.rn.hoursRange[0]}+ hands-on hours, 8-hour days</small></span>
-            <span className={styles.proofIonic}><b>{effort.ionic.hours} hours</b><small>Ionic migration: wall clock, AI agents in parallel</small></span>
-            {download ? <span className={styles.proofLoop}><b>{format(download, download.ionic)} vs {format(download, download.rn)}</b><small>first web download (gzip)</small></span> : null}
+            <span className={styles.proofIonic}><b>~{effort.ionic.hours} hours</b><small>Elapsed time to the working Ionic build</small></span>
+            <span className={styles.proofLoop}><b>29 cases</b><small>Shared acceptance criteria</small></span>
           </div>
           <div className={styles.ctas}>
-            <Link className={styles.cta} href={LINKS.caseStudy}>Compare them side by side <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <Link className={styles.cta} href={LINKS.caseStudy}>Read the migration case study <ArrowUpRight size={17} aria-hidden="true" /></Link>
             <span className={styles.ghosts}>
               <a className={styles.ghost} href={LINKS.ionic} target="_blank" rel="noreferrer"><IonicMark decorative />Open the Ionic app <ArrowUpRight size={14} aria-hidden="true" /></a>
               <a className={styles.ghost} href={LINKS.rn} target="_blank" rel="noreferrer"><ReactMark decorative />Open the RN app <ArrowUpRight size={14} aria-hidden="true" /></a>
@@ -96,15 +95,15 @@ export function StackCompareTeaser() {
 
         <div className={styles.visual} aria-label="React Native and Ionic compared: development time and what each web build ships">
           <PauseOffscreen />
-          <div className={styles.visualHead}><span>Same machine · same commands · measured Dec 1, 2026</span><span className={styles.chip}>RN · Ionic</span></div>
+          <div className={styles.visualHead}><span>Repository and build snapshot · Dec 1, 2026</span><span className={styles.chip}>RN · Ionic</span></div>
 
           <div className={styles.scoreboard}>
-            <div className={styles.scoreRn}><span>React Native · built</span><strong>{effort.rn.days}+ days</strong><small>{effort.rn.sessions} work sessions · 8-hour days</small></div>
-            <div className={styles.scoreIonic}><span>Ionic · migrated</span><strong>{effort.ionic.hours} hours</strong><small>one baseline · AI agents in parallel</small></div>
+            <div className={styles.scoreRn}><span>Original product development</span><strong>{effort.rn.days}+ days</strong><small>Estimated effort from {effort.rn.sessions} work sessions</small></div>
+            <div className={styles.scoreIonic}><span>Ionic implementation</span><strong>~{effort.ionic.hours} hours</strong><small>Elapsed time with agents working in parallel</small></div>
           </div>
 
           <div className={styles.panel}>
-            <div className={styles.panelTitle}><span>Time to a working app, 2026</span><b>to scale</b></div>
+            <div className={styles.panelTitle}><span>Development timeline, 2026</span></div>
             <div className={styles.months} aria-hidden="true">{MONTHS.map((m, i) => <span key={i}>{m}</span>)}</div>
             <div className={styles.lane}><span>RN</span><div className={styles.track}><i className={styles.barRn} style={{ "--w": "91.5%" } as CSSProperties} /></div></div>
             <div className={styles.lane}><span>Ionic</span><div className={styles.track}><i className={styles.barIonic} style={{ "--w": ionicWidth, marginLeft: "91%" } as CSSProperties} /></div></div>

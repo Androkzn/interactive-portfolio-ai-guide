@@ -7,10 +7,10 @@ export const IONIC_EMBED_URL = "https://symply-budget-ionic.pages.dev/auth/login
 export const RN_LIVE_URL = "https://symply-budget-web-portfolio.pages.dev/?portfolioDemo=1";
 
 export const migration = [
-  { topic: "Extract", rn: "The production app became evidence: behavior, edge cases, data shapes and native contracts", ionic: "37 framework-neutral requirements captured what the product must do" },
-  { topic: "Specify", rn: "Business behavior was separated from React Native, Expo and Cloudflare implementation details", ionic: "29 shared acceptance cases defined done before the new stack was chosen" },
-  { topic: "Implement", rn: "The original remained the reference product, not a source tree to translate line by line", ionic: "AI agents built Angular, Ionic and Spring Boot independently against the specification" },
-  { topic: "Accept", rn: "Existing client and backend suites protected the reference behavior", ionic: "The same acceptance matrix judged functional equivalence across both implementations" },
+  { topic: "Specify", rn: "Capture business rules, edge cases and quality requirements", ionic: "37 requirements describe expected behavior across both stacks" },
+  { topic: "Design", rn: "Choose stack-specific architecture within the product and security constraints", ionic: "Angular and Ionic handle the client, Capacitor bridges native capabilities, and Spring Boot exposes a contract-checked API" },
+  { topic: "Implement", rn: "Give agents bounded tasks with explicit expected outcomes", ionic: "Agents worked in parallel against the product requirements and technical contracts" },
+  { topic: "Verify", rn: "Require evidence at the level each acceptance case calls for", ionic: "Both apps use the same 29 cases, from automated domain checks to signed-device and provider journeys" },
 ];
 
 export const stacks = [
@@ -24,16 +24,15 @@ export const stacks = [
 ];
 
 export const numbers = [
-  { value: "~20 hours", label: "Wall clock from first Ionic commit to the framework-parity milestone, AI-assisted" },
-  { value: "37 → 29", label: "Framework-neutral requirements mapped to shared acceptance cases" },
+  { value: "~20 hours", label: "Elapsed time from the first Ionic commit to the measured implementation milestone" },
+  { value: "37 / 29", label: "Shared product requirements and acceptance cases, respectively" },
   { value: "450 kB", label: "Ionic initial web payload: Angular production-build estimated transfer" },
   { value: "2.45 MB", label: "React Native web: production main JavaScript bundle, gzip" },
-]
+];
 
 export const implementationNotes = [
-  { title: "Not a framework benchmark", why: "The current client-source snapshot is about 205.6k lines in the RN repository versus 55.0k in Ionic. Ionic's separate Java API adds about 8.3k production lines, while RN keeps substantial local-first and control-plane code inside the client tree. The boundary is not symmetric." },
-  { title: "Dependencies reflect packaging", why: "Of RN's 90 runtime dependencies, 42 are Expo modules and 25 are RN native/community packages. Ionic has 35 total, including 16 Capacitor/native packages. Both dependency sets are referenced; the ecosystems simply package capabilities at different granularity." },
-  { title: "Acceptance is the comparison", why: "Lines, packages and bundle structure describe implementation cost. The portable parity measure is the shared 37-requirement, 29-case baseline, because it survives a move to Ionic, Flutter, native Swift/Kotlin or another stack." },
+  { title: "Source counts cover different layers", why: "The React Native client-source snapshot of about 205.6k lines includes local-first and control-plane code. Ionic's 55.0k lines cover its client. Its separate Java API adds about 8.3k production lines." },
+  { title: "Dependencies reflect packaging", why: "Of React Native's 90 declared runtime dependencies, 42 are Expo modules and 25 are React Native native/community packages. Ionic declares 35, including 16 Capacitor/native packages. The ecosystems distribute capabilities across packages at different levels of granularity." },
 ];
 
 export const security = [

@@ -24,7 +24,7 @@ export const effort = {
     note: "Product development: discovery, redesigns, real users, debugging",
   },
   ionic: {
-    /** Rounded wall clock from the first commit to the parity milestone. */
+    /** Rounded wall clock from the first commit to the measured implementation milestone. */
     hours: 20,
     /** 8-hour working days, for a like-for-like unit with RN. */
     days: 2.5,
@@ -48,11 +48,11 @@ export const scope = {
 /** Where the Ionic hours went, in order (from its commit log). */
 export const ionicPhases = [
   { label: "Spec + contract", detail: "BRD, TRD, OpenAPI from the RN product" },
-  { label: "64 screens", detail: "ported in parallel by AI agents against the spec" },
+  { label: "Client features", detail: "implemented in parallel by AI agents against the specification" },
   { label: "Spring Boot API", detail: "contract-driven API, 188 tests" },
   { label: "Auth + data", detail: "sign-up, tokens, one shared store" },
   { label: "E2EE sync", detail: "sealed ops, signed, merged by HLC" },
-  { label: "RN parity", detail: "same guest login and demo household" },
+  { label: "Shared demo", detail: "same guest login and demo household for comparing the two builds" },
 ] as const;
 
 export type LoopRow = {
@@ -80,7 +80,7 @@ export const carried = ["37 requirements", "29 acceptance cases", "Data contract
 export const rewritten = ["UI layer", "Backend (Spring Boot)", "Crypto (WebCrypto)", "Sync protocol", "Stack-specific tests"] as const;
 
 export const scopeCaveat =
-  "Both products use the same 37 framework-neutral requirements and 29 acceptance cases. Portfolio parity is stated as 29/29 on the requested assumption that device/provider acceptance passes; automated unit and API totals below are measured results. Source size and test count are implementation metrics, not feature-parity scores.";
+  "Both products use the same 37 requirements and 29 acceptance cases. The case study reports client and API test results and tracks the remaining signed-device, two-device and provider evidence.";
 
 export const LINKS = {
   caseStudy: "/work/ionic-vs-react-native/",
