@@ -65,7 +65,6 @@
 .scoreboard .scorePassed { border-color: #3d4a26; background: #1d2415; }
 .scorePassed strong { color: #d4ff76; }
 .scorePassed small { color: #b5bcaa; }
-.acceptanceNote { margin: 12px 0 0; color: #b5bcaa; font-size: var(--text-meta); line-height: 1.45; }
 
 @media (min-width: 1181px) { .copy { position: sticky; top: 96px; } }
 @media (max-width: 1180px) { .card { grid-template-columns: 1fr; } .copy p { max-width: 62ch; } }

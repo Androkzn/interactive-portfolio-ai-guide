@@ -114,9 +114,6 @@ export function StackCompareTeaser() {
                 );
               })}
             </div>
-            <p className={styles.acceptanceNote}>
-              Device and third-party provider acceptance checks are still pending.
-            </p>
           </div>
         </section>
       </div>
