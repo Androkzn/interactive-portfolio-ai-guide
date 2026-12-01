@@ -52,7 +52,7 @@ export function StackCompareTeaser() {
             <span className={styles.logos}><ReactMark /><IonicMark /></span>
             <span><small>The approach</small><strong>Specification-driven development (SDD)</strong></span>
           </div>
-          <h3 id="stack-compare-title">A rigorous specification and disciplined engineering made <em>100% parity verifiable.</em></h3>
+          <h3 id="stack-compare-title">A rigorous specification and disciplined AI-assisted engineering made <em>100% parity verifiable.</em></h3>
           <p>
             Symply Budget already had 37 product requirements backed by explicit acceptance criteria and API, data and
             security contracts. Together, they defined exactly what the new Ionic and Angular client with a Spring Boot

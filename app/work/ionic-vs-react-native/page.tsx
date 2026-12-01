@@ -77,7 +77,7 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="method-title">
           <p className={styles.eyebrow}>02 · The migration method</p>
-          <h2 id="method-title">How specification-driven delivery worked</h2>
+          <h2 id="method-title">How specification-driven, AI-assisted delivery worked</h2>
           <p className={styles.lede}>
             The original product had already absorbed months of discovery, refinement and real-world debugging. The
             migration carried that knowledge into the new stack. I remained responsible for the target architecture,
