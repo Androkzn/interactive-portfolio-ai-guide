@@ -75,9 +75,9 @@ export function StackCompareTeaser() {
           </div>
           <h3 id="stack-compare-title">I rebuilt Symply Budget <em>in about 20 hours.</em></h3>
           <p>
-            I give AI agents clearly scoped tasks from one product spec and check their work against shared acceptance
-            criteria. That lets me work on a stack I know less well while checking the behavior users rely on, from
-            offline budgeting to encrypted sync. I can use the same approach for a Flutter version.
+            I use the same approach even on a stack I know less well. I define what the app must do, choose the
+            architecture, and give AI agents focused tasks. I then check their work against shared acceptance criteria
+            for the behavior users depend on, from offline budgeting to encrypted sync.
           </p>
           <div className={styles.proof}>
             <span className={styles.proofRn}><b>{effort.rn.days}+ days</b><small>React Native: {effort.rn.hoursRange[0]}+ hands-on hours, 8-hour days</small></span>

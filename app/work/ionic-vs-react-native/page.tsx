@@ -97,9 +97,10 @@ export default function Page() {
             ))}
           </div>
           <p className={styles.fine}>
-            When I have less experience with a framework, I can learn its conventions for navigation, storage and
-            native integrations while keeping the expected product behavior fixed. A Flutter or native Swift/Kotlin
-            build could use the same business rules and acceptance cases, with runnable checks for its own platform.
+            I choose the architecture for each platform and learn its conventions where I have less experience.
+            The product specification still guides the work and defines how I verify it. A Flutter or native
+            Swift/Kotlin build could use the same business rules and acceptance cases, with runnable checks for
+            its own platform.
           </p>
         </section>
 
