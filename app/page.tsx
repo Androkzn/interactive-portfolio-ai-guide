@@ -9,6 +9,7 @@ import { PauseOffscreen } from "@/components/pause-offscreen";
 import { HeroExplore } from "@/components/hero/hero-explore";
 import { EngineeringWorkSection } from "@/components/engineering-work/engineering-work-section";
 import { PerformanceLabTeaser } from "@/components/site-race/performance-lab-teaser";
+import { StackCompareTeaser } from "@/components/stack-compare/stack-compare-teaser";
 import { ChallengeTeaser } from "@/components/technical-challenge/challenge-teaser";
 import { contactUrl, emailUrl, githubUrl, phoneUrl, recommendationsUrl } from "@/lib/site-links";
 
@@ -1794,6 +1795,7 @@ export default function Home() {
       </div>
       <HeroExplore onExplore={explore} Logo={ProjectLogo} />
     </section>
+    <NearSection id="stack-compare" section={StackCompareTeaser} />
     <NearSection id="performance-lab" section={PerformanceLabTeaser} />
     <NearSection id="technical-challenge" section={ChallengeTeaser} />
     <section className="workspace-section" id="workspace" aria-labelledby="lab-heading"><div className="workspace-section-heading"><div><div className="section-eyebrow"><Layers3 size={14} />Projects</div><h2 id="lab-heading">Explore my <em>projects.</em></h2><p className="workspace-heading-note">Products built for real users and teams—from the first workflow to a reliable production handoff.</p></div></div>
