@@ -66,14 +66,15 @@ export type LoopRow = {
 /**
  * Measured side by side. Build and type-check times scale with code size, so each of those rows says how they compare
  * per 10k lines: the raw gap is mostly the RN code base being 5.7x larger, not the stack. Native iOS is left out: the
- * RN app does not build from an empty DerivedData on this machine. Android appears once both sides have three runs.
+ * RN app does not build from an empty DerivedData on this machine.
  */
 export const loop: readonly LoopRow[] = [
-  { label: "App code, same product", rn: 230, ionic: 40.5, unit: "kloc", detail: "TypeScript lines outside tests · RN also has AI, import and scan features" },
+  { label: "App code, lines", rn: 230, ionic: 40.5, unit: "kloc", detail: "TypeScript lines outside tests" },
   { label: "Production dependencies", rn: 99, ionic: 17, unit: "n", detail: "declared in package.json" },
   { label: "First download (gzip)", rn: 2462, ionic: 420, unit: "kB", detail: "JavaScript before first paint · Angular splits by route, the RN web build ships one entry bundle" },
   { label: "Type-check the app", rn: 12.3, ionic: 2.0, unit: "s", detail: "tsc --noEmit · median of 3 · per 10k lines the same (0.53 vs 0.49 s): the gap is code size" },
   { label: "Production web build", rn: 20.9, ionic: 7.9, unit: "s", detail: "expo export vs ng build · median of 3 · per 10k lines RN is faster (0.91 vs 1.95 s)" },
+  { label: "Android debug build", rn: 358, ionic: 13.6, unit: "s", detail: "gradle assembleDebug from clean · median of 3 · RN compiles native C++ modules, Capacitor packages a WebView" },
 ];
 
 export const carried = ["Product spec", "Data shapes", "Demo household", "Design tokens", "Screen flows"] as const;

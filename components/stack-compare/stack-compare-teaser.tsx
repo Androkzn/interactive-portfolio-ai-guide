@@ -36,7 +36,7 @@ const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 function format(row: LoopRow, value: number): string {
   if (!value) return "measuring";
   if (row.unit === "kB") return value >= 1000 ? `${(value / 1024).toFixed(1)} MB` : `${value} kB`;
-  if (row.unit === "kloc") return `${Math.round(value)}k lines`;
+  if (row.unit === "kloc") return `${Math.round(value)}k`;
   if (row.unit === "n") return String(value);
   if (value >= 120) return `${(value / 60).toFixed(1)} min`;
   return `${value < 10 ? value.toFixed(1) : Math.round(value)} s`;
@@ -74,7 +74,7 @@ export function StackCompareTeaser() {
             <span className={styles.logos}><ReactMark /><IonicMark /></span>
             <span><small>The question</small><strong>What does a rewrite cost once the product exists?</strong></span>
           </div>
-          <h3 id="stack-compare-title">{effort.rn.days}+ days to find the product. <span>~{effort.ionic.days} days to move it.</span> <em>The decisions were the expensive part.</em></h3>
+          <h3 id="stack-compare-title">{effort.rn.days}+ days to find the product. <span>{effort.ionic.hours} hours to move it.</span> <em>The decisions were the expensive part.</em></h3>
           <p>
             The React Native build carried the expensive part: discovery, redesigns and debugging across {effort.rn.sessions} work
             sessions. The Ionic copy started from a working product, so its spec, data shapes, demo household and design were
@@ -82,7 +82,7 @@ export function StackCompareTeaser() {
           </p>
           <div className={styles.proof}>
             <span className={styles.proofRn}><b>{effort.rn.days}+ days</b><small>React Native: {effort.rn.hoursRange[0]}+ hands-on hours, 8-hour days</small></span>
-            <span className={styles.proofIonic}><b>~{effort.ionic.days} days</b><small>Ionic copy: ~{effort.ionic.hours} h wall clock, AI agents in parallel</small></span>
+            <span className={styles.proofIonic}><b>{effort.ionic.hours} hours</b><small>Ionic copy: wall clock, AI agents in parallel</small></span>
             {download ? <span className={styles.proofLoop}><b>{format(download, download.ionic)} vs {format(download, download.rn)}</b><small>first web download (gzip)</small></span> : null}
           </div>
           <div className={styles.ctas}>
@@ -99,8 +99,8 @@ export function StackCompareTeaser() {
           <div className={styles.visualHead}><span>Same machine · same commands · measured Dec 1, 2026</span><span className={styles.chip}>RN · Ionic</span></div>
 
           <div className={styles.scoreboard}>
-            <div className={styles.scoreRn}><span>React Native · built</span><strong>{effort.rn.days}+ days</strong><small>Jan → Dec · {effort.rn.sessions} work sessions · 8-hour days</small></div>
-            <div className={styles.scoreIonic}><span>Ionic · copied</span><strong>~{effort.ionic.days} days</strong><small>Nov 30 → Dec 1 · ~{effort.ionic.hours} h · AI agents</small></div>
+            <div className={styles.scoreRn}><span>React Native · built</span><strong>{effort.rn.days}+ days</strong><small>{effort.rn.sessions} work sessions · 8-hour days</small></div>
+            <div className={styles.scoreIonic}><span>Ionic · copied</span><strong>{effort.ionic.hours} hours</strong><small>wall clock · AI agents in parallel</small></div>
           </div>
 
           <div className={styles.panel}>
