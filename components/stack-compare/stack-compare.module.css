@@ -56,6 +56,12 @@
 .timingRn strong { color: #ff8a4c; }
 .timingIonic strong { color: #b9aeff; }
 
+.parity { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; border-color: #3d4a26; background: #1d2415; }
+.parity > strong { color: #d4ff76; font: 800 clamp(2.4rem, 4vw, 3.5rem)/1 var(--font-code); letter-spacing: -.05em; }
+.parity span { display: grid; gap: 3px; }
+.parity b { color: #f5f4ee; font-size: var(--text-body); }
+.parity small { color: #b5bcaa; font-size: var(--text-meta); line-height: 1.4; }
+
 .lane { display: grid; grid-template-columns: 6ch minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 9px; color: #b5b9b0; font: 600 var(--text-micro)/1 var(--font-code); }
 .track { position: relative; height: 12px; border-radius: 999px; background: #292c27; overflow: hidden; }
 .track i { position: absolute; inset-block: 0; width: var(--w); border-radius: inherit; transform-origin: left center; }
@@ -85,4 +91,7 @@
 
 @media (min-width: 1181px) { .copy { position: sticky; top: 96px; } }
 @media (max-width: 1180px) { .card { grid-template-columns: 1fr; } .copy p { max-width: 62ch; } }
-@media (max-width: 470px) { .scoreboard, .split { grid-template-columns: 1fr; } }
+@media (max-width: 470px) {
+  .scoreboard, .split, .parity { grid-template-columns: 1fr; }
+  .parity { gap: 8px; }
+}

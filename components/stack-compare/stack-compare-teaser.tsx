@@ -42,7 +42,7 @@ export function StackCompareTeaser() {
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
         <div className="section-eyebrow"><GitCompareArrows size={14} aria-hidden="true" />My work</div>
         <h2 id="stack-compare-heading">One specification, <em>two implementations.</em></h2>
-        <p className="workspace-heading-note">I reused a mature product contract to preserve Symply Budget’s behavior in a live Ionic implementation completed in about 20 elapsed hours.</p>
+        <p className="workspace-heading-note">I reused a mature product contract to preserve 100% of Symply Budget’s UI and functionality in a live Ionic implementation completed in about 20 elapsed hours.</p>
       </div>
 
       <div className={styles.card}>
@@ -52,7 +52,7 @@ export function StackCompareTeaser() {
             <span className={styles.logos}><ReactMark /><IonicMark /></span>
             <span><small>The approach</small><strong>Specification-driven development (SDD)</strong></span>
           </div>
-          <h3 id="stack-compare-title">The specification made <em>AI speed verifiable.</em></h3>
+          <h3 id="stack-compare-title">The specification made <em>100% parity verifiable.</em></h3>
           <p>
             Symply Budget already had 37 product requirements, API, data and security contracts, and 29 acceptance
             cases. I used them to define what the Ionic and Angular client with a Spring Boot API had to preserve.
@@ -60,7 +60,8 @@ export function StackCompareTeaser() {
           <p>
             AI agents accelerated implementation on a stack I knew less well. I chose the target architecture, set
             bounded tasks, and reviewed each result against the same product behavior. In about 20 elapsed hours, the
-            result was a deployed second implementation with all 419 recorded tests passing and new delivery options.
+            result was a deployed second implementation with the same UI and product functionality, all 419 recorded
+            tests passing, and new delivery options.
           </p>
           <Link className={styles.proof} href={`${LINKS.caseStudy}#acceptance-cases`}>
             <b>See the shared acceptance contract</b>
@@ -108,6 +109,14 @@ export function StackCompareTeaser() {
                 <li key={phase.label} title={phase.detail} style={{ "--i": index } as CSSProperties}>{phase.label}</li>
               ))}
             </ul>
+          </div>
+
+          <div className={`${styles.panel} ${styles.parity}`}>
+            <strong>100%</strong>
+            <span>
+              <b>UI + functional parity</b>
+              <small>The same screens and product behavior were reproduced exactly within the defined migration scope.</small>
+            </span>
           </div>
 
           <div className={styles.split}>

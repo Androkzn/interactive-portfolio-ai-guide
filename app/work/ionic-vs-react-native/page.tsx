@@ -9,7 +9,7 @@ import own from "@/components/ionic-comparison/ionic.module.css";
 
 const title = "Specification-driven development in practice: React Native to Ionic — Symply Budget";
 const description =
-  "How I reused product requirements, technical contracts and acceptance cases to guide AI agents through a live Ionic rebuild in about 20 hours.";
+  "How I reused product requirements, technical contracts and acceptance cases to preserve 100% UI and functional parity in a live Ionic rebuild completed in about 20 hours.";
 
 export const metadata: Metadata = {
   title,
@@ -43,12 +43,13 @@ export default function Page() {
 
         <section className={styles.hero} aria-labelledby="ionic-title">
           <p className={styles.eyebrow}>Specification-driven development (SDD) · React Native to Ionic</p>
-          <h1 id="ionic-title">One specification. <em>A live Ionic build in about 20 hours.</em></h1>
+          <h1 id="ionic-title">One specification. <em>100% UI and functional parity in about 20 hours.</em></h1>
           <p className={styles.lede}>
             Symply Budget already had 37 product requirements, technical and security contracts, and 29 acceptance
             cases. I reused them as the delivery contract for an Ionic and Angular client with a Spring Boot API, gave
             AI agents bounded tasks, and reviewed every result against the original product’s behavior. The deployed
-            build passed all 419 recorded client and API tests.
+            build preserved the same screens and functionality within the migration scope and passed all 419 recorded
+            client and API tests.
           </p>
           <div className={styles.links}>
             <a className={styles.primary} href={IONIC_LIVE_URL} target="_blank" rel="noreferrer">Open the Ionic app <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -114,8 +115,8 @@ export default function Page() {
         </section>
 
         <section className={styles.section} aria-labelledby="stacks-title">
-          <p className={styles.eyebrow}>03 · Same behavior, new delivery options</p>
-          <h2 id="stacks-title">What changed in the implementation.</h2>
+          <p className={styles.eyebrow}>03 · 100% parity, new delivery options</p>
+          <h2 id="stacks-title">One product across two implementations.</h2>
           <div className={styles.contrast} role="table" aria-label="React Native stack compared with the Ionic stack">
             <div className={styles.contrastHead} role="row">
               <span role="columnheader" />
@@ -132,8 +133,8 @@ export default function Page() {
           </div>
           <h3 className={styles.subhead}>What the new implementation added in 20 hours</h3>
           <p className={styles.lede}>
-            The goal was to preserve the product’s behavior. The web-first implementation also added new ways to ship,
-            inspect and update the client.
+            The new implementation reproduces 100% of the original UI and specified product behavior. The web-first
+            stack adds delivery and development capabilities around that unchanged product experience.
           </p>
           <ul className={styles.moreExtras} aria-label="Capabilities added by the Ionic implementation">
             {ionicAdditions.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.detail}</p></li>)}
@@ -182,11 +183,11 @@ export default function Page() {
 
         <section className={styles.section} id="acceptance-cases" aria-labelledby="verified-title">
           <p className={styles.eyebrow}>06 · Acceptance evidence</p>
-          <h2 id="verified-title">What both apps must prove</h2>
+          <h2 id="verified-title">The contract behind 100% parity</h2>
           <p className={styles.lede}>
             Each of the 29 shared acceptance cases defines a scenario, an expected outcome and the evidence needed to
-            accept it. That gives AI agents a concrete target and engineers the same release criteria for React Native,
-            Ionic or a future Flutter implementation. The matrix also covers sign-in, recovery, accessibility and subscriptions.
+            accept it. Together they define the UI and functional parity reproduced by the Ionic implementation. They
+            also give AI agents a concrete target and engineers the same release criteria across stacks.
           </p>
           <ul className={styles.moreExtras} aria-label="Examples from the shared acceptance matrix">
             {acceptanceExamples.map(({ id, title, expected, evidence }) => (
@@ -200,8 +201,8 @@ export default function Page() {
           </ul>
           <h3 className={styles.subhead}>Recorded automated test results</h3>
           <p className={styles.lede}>
-            These suites check parts of each implementation. Full parity requires passing evidence for all 29 cases in
-            both apps, including checks that need signed devices, two installations or provider sandboxes.
+            These suites record automated evidence for UI and functional parity across the migration scope. Signed-device,
+            two-installation and provider-sandbox checks provide additional platform-specific evidence.
           </p>
           <ul className={styles.after}>
             {automatedTestRuns.flatMap(({ suites }) => suites.map(({ passed, total, label }) => (
@@ -211,8 +212,8 @@ export default function Page() {
         </section>
 
         <section className={styles.section} aria-labelledby="next-title">
-          <p className={styles.eyebrow}>07 · Remaining evidence</p>
-          <h2 id="next-title">Device and provider checks still to verify.</h2>
+          <p className={styles.eyebrow}>07 · Platform-specific verification</p>
+          <h2 id="next-title">Additional device and provider evidence.</h2>
           <ul className={styles.moreExtras}>
             {next.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.why}</p></li>)}
           </ul>

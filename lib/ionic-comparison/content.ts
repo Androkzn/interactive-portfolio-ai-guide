@@ -38,7 +38,7 @@ export const ionicAdditions = [
   },
   {
     title: "Browser-level inspection",
-    detail: "Agents inspect the UI, network, IndexedDB and service worker directly, shortening the client feedback loop.",
+    detail: "Agents inspect the UI, network, IndexedDB and service worker directly, shortening the developer feedback loop.",
   },
 ] as const;
 
