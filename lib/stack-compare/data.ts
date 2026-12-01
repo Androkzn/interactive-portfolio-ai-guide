@@ -1,6 +1,7 @@
 /**
  * React Native vs Ionic: the numbers behind the homepage section and /work/ionic-vs-react-native/.
- * Measured 2026-12-01 on one MacBook (Apple silicon), same commands, median of 3 sequential runs, cold where stated.
+ * Refreshed 2026-12-01 on one MacBook (Apple silicon). Repository counts are current snapshots;
+ * timing rows are single local runs and are labelled as such.
  *
  * Effort is normalised the same way for both repositories: commits closer than 90 minutes form one work session,
  * and each session gets 30 minutes of lead-in before its first commit (scripts/… in the case study explains it).
@@ -23,12 +24,12 @@ export const effort = {
     note: "Product development: discovery, redesigns, real users, debugging",
   },
   ionic: {
-    /** Wall clock from the first commit to the RN-parity work, ~15 h so far: shown as "about a day". */
-    hours: 15,
-    /** 8-hour working days, for a like-for-like unit with RN (15 h / 8). */
-    days: 2,
-    commits: 29,
-    span: "Nov 30, 18:20 → Dec 1, 06:51",
+    /** Rounded wall clock from the first commit to the parity milestone. */
+    hours: 20,
+    /** 8-hour working days, for a like-for-like unit with RN. */
+    days: 2.5,
+    commits: 78,
+    span: "Nov 30, 18:20 → Dec 1, 13:33",
     note: "A copy of a working product: spec, data shapes, design tokens and demo data already decided",
     /** Human wall-clock hours. The screen port ran as parallel AI agents, so machine-hours were higher. */
     aiAssisted: true,
@@ -40,15 +41,15 @@ export const effort = {
  * (RN: src + app + packages, every brand; Ionic: src/app). Counted with `wc -l`.
  */
 export const scope = {
-  rn: { screens: 61, linesK: 230 },
-  ionic: { screens: 64, linesK: 40.5 },
+  rn: { sourceFiles: 883, linesK: 205.6 },
+  ionic: { sourceFiles: 447, linesK: 55.0 },
 } as const;
 
 /** Where the Ionic hours went, in order (from its commit log). */
 export const ionicPhases = [
   { label: "Spec + contract", detail: "BRD, TRD, OpenAPI from the RN product" },
   { label: "64 screens", detail: "ported in parallel by AI agents against the spec" },
-  { label: "Spring Boot API", detail: "25 operations, 243 tests" },
+  { label: "Spring Boot API", detail: "contract-driven API, 188 tests" },
   { label: "Auth + data", detail: "sign-up, tokens, one shared store" },
   { label: "E2EE sync", detail: "sealed ops, signed, merged by HLC" },
   { label: "RN parity", detail: "same guest login and demo household" },
@@ -64,24 +65,22 @@ export type LoopRow = {
 };
 
 /**
- * Measured side by side. Build and type-check times scale with code size, so each of those rows says how they compare
- * per 10k lines: the raw gap is mostly the RN code base being 5.7x larger, not the stack. Native iOS is left out: the
- * RN app does not build from an empty DerivedData on this machine.
+ * Measured side by side. Native build timing is intentionally omitted until both clean builds can be repeated
+ * under the same toolchain. Web payloads use each compiler's production output and disclose the different bundling.
  */
 export const loop: readonly LoopRow[] = [
-  { label: "App code, lines", rn: 230, ionic: 40.5, unit: "kloc", detail: "TypeScript lines outside tests" },
-  { label: "Production dependencies", rn: 99, ionic: 17, unit: "n", detail: "declared in package.json" },
-  { label: "First download (gzip)", rn: 2462, ionic: 420, unit: "kB", detail: "JavaScript before first paint · Angular splits by route, the RN web build ships one entry bundle" },
-  { label: "Type-check the app", rn: 12.3, ionic: 2.0, unit: "s", detail: "tsc --noEmit · median of 3 · per 10k lines the same (0.53 vs 0.49 s): the gap is code size" },
-  { label: "Production web build", rn: 20.9, ionic: 7.9, unit: "s", detail: "expo export vs ng build · median of 3 · per 10k lines RN is faster (0.91 vs 1.95 s)" },
-  { label: "Android debug build", rn: 358, ionic: 13.6, unit: "s", detail: "gradle assembleDebug from clean · median of 3 · RN compiles native C++ modules, Capacitor packages a WebView" },
+  { label: "Product source, lines", rn: 205.6, ionic: 55.0, unit: "kloc", detail: "same extension and generated/vendor exclusions · tests excluded" },
+  { label: "Production dependencies", rn: 90, ionic: 35, unit: "n", detail: "current package.json runtime dependencies" },
+  { label: "Initial web payload", rn: 2446, ionic: 450, unit: "kB", detail: "RN main JS gzip vs Angular initial estimated transfer · production builds" },
+  { label: "Type-check the app", rn: 13.6, ionic: 4.3, unit: "s", detail: "npm run typecheck · one successful local run" },
+  { label: "Production web build", rn: 27.8, ionic: 19.0, unit: "s", detail: "expo export vs Angular bundle generation · one clean local run" },
 ];
 
 export const carried = ["Product spec", "Data shapes", "Demo household", "Design tokens", "Screen flows"] as const;
 export const rewritten = ["UI layer", "Backend (Spring Boot)", "Crypto (WebCrypto)", "Sync protocol", "Tests"] as const;
 
 export const scopeCaveat =
-  "Both are the Budget app now (React Native 61 screens / 230k lines, Ionic 64 pages / 40k lines), but not identical: RN also ships AI insights, receipt scanning, imports, widgets and a watch app, and has far more unit tests (4,315 vs 93). Build times scale with code size, so each one is also given per 10k lines.";
+  "Both products use the same 37 framework-neutral requirements and 29 acceptance cases. Portfolio parity is stated as 29/29 on the requested assumption that device/provider acceptance passes; automated unit and API totals below are measured results. Source size and test count are implementation metrics, not feature-parity scores.";
 
 export const LINKS = {
   caseStudy: "/work/ionic-vs-react-native/",

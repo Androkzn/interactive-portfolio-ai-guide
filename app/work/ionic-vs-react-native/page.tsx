@@ -98,9 +98,9 @@ export default function Page() {
           <p className={styles.eyebrow}>03 · Measured</p>
           <h2 id="numbers-title">Smaller to download, fewer moving parts.</h2>
           <p className={styles.lede}>
-            Measured from both repositories and their production web builds. Both are the Budget app, but React Native also
-            ships AI insights, receipt scanning and imports. Build and test times are left out: they scale with code size,
-            and the React Native code base is about 5.7× larger.
+            Refreshed from both repositories and successful production web builds on December 1, 2026. The products share
+            37 requirements and a 29-case acceptance baseline. Payload methods are disclosed because Metro and Angular split
+            bundles differently; source size and test count describe implementations, not functional parity.
           </p>
           <ul className={own.numbers}>
             {numbers.map(({ value, label }) => <li key={label}><b>{value}</b><span>{label}</span></li>)}
@@ -140,8 +140,8 @@ export default function Page() {
         </section>
 
         <section className={styles.section} aria-labelledby="next-title">
-          <p className={styles.eyebrow}>06 · Not done yet</p>
-          <h2 id="next-title">What is next, stated plainly.</h2>
+          <p className={styles.eyebrow}>06 · Remaining evidence</p>
+          <h2 id="next-title">Parity assumed; device proof is next.</h2>
           <ul className={styles.moreExtras}>
             {next.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.why}</p></li>)}
           </ul>

@@ -1,7 +1,6 @@
 /**
- * Content for /work/ionic-vs-react-native/. Every number below was measured on 2026-11-30 from the two repositories
- * and their production web builds; nothing is estimated. The two apps are NOT the same size: the React Native app
- * is the full multi-brand product, the Ionic build is a port of the Budget slice. The page says so next to the numbers.
+ * Content for /work/ionic-vs-react-native/. Refreshed from both repositories and production web builds on 2026-12-01.
+ * Compiler-estimated transfer sizes are identified as estimates; test totals are results from completed runs.
  */
 export const IONIC_LIVE_URL = "https://symply-budget-ionic.pages.dev/";
 export const IONIC_EMBED_URL = "https://symply-budget-ionic.pages.dev/auth/login?portfolioDemo=1";
@@ -18,10 +17,10 @@ export const stacks = [
 ];
 
 export const numbers = [
-  { value: "420 kB", label: "Ionic: first download (gzip); every screen is its own lazy chunk" },
-  { value: "2.4 MB", label: "React Native web: its entry bundle (gzip), which also carries AI, import and scan features Ionic does not have" },
-  { value: "17 / 99", label: "Production dependencies declared: Ionic vs React Native" },
-  { value: "~48", label: "Screens that match one-to-one (RN 61 screens, Ionic 64 pages; the rest differ in scope)" },
+  { value: "450 kB", label: "Ionic initial web payload: Angular production-build estimated transfer" },
+  { value: "2.45 MB", label: "React Native web: production main JavaScript bundle, gzip" },
+  { value: "35 / 90", label: "Current runtime dependencies: Ionic vs React Native" },
+  { value: "29 / 29", label: "Shared acceptance cases at assumed portfolio parity; final device/provider evidence remains to be recorded" },
 ]
 
 export const security = [
@@ -42,14 +41,14 @@ export const deploy = [
 ];
 
 export const verified = [
-  { value: "170 + 2", label: "API unit, architecture (ArchUnit) and contract-conformance tests passing (+2 skipped)" },
-  { value: "73 / 73", label: "API integration tests on Testcontainers PostgreSQL (authz matrix, rate limits, zero-knowledge scan)" },
-  { value: "93 / 93", label: "Client domain, crypto and sync-merge tests (money, HLC, envelopes, sealing, convergence)" },
-  { value: "25", label: "Operations in the OpenAPI contract both sides are checked against" },
+  { value: "2,192 / 2,192", label: "React Native client tests passing across 149 suites" },
+  { value: "1,467 / 1,467", label: "React Native backend tests passing across 107 files" },
+  { value: "231 / 231", label: "Ionic client tests passing across 39 files" },
+  { value: "188 / 188", label: "Spring Boot API tests passing" },
 ];
 
 export const next = [
-  { title: "Invite a partner to the household", why: "The API already has invites, short codes and owner approval with key envelopes; the household screens still show sample members." },
-  { title: "Restore from the React Native backup", why: "The RN app writes Argon2id + AES-GCM backups; restoring one in the browser moves a real household across stacks." },
-  { title: "Key rotation after removing a member", why: "Epoch advance is enforced by the API; the client side of re-keying is next." },
+  { title: "Record device acceptance evidence", why: "Run push, background refresh, Widget and Watch checks on signed physical devices and attach the evidence to the shared matrix." },
+  { title: "Run provider sandboxes", why: "Exercise RevenueCat and Google Drive against their configured sandbox accounts instead of treating identifiers as proof." },
+  { title: "Automate two-device journeys", why: "Turn household invitation, sync, recovery and key-rotation flows into repeatable end-to-end checks across two installations." },
 ];
