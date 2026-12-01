@@ -42,7 +42,6 @@ export const ionicPhases = [
   { label: "Spring Boot API", detail: "contract-driven API, 188 tests" },
   { label: "Auth + data", detail: "sign-up, tokens, one shared store" },
   { label: "E2EE sync", detail: "sealed ops, signed, merged by HLC" },
-  { label: "Shared demo", detail: "same guest login and demo household for comparing the two builds" },
 ] as const;
 
 export const carried = ["37 product requirements", "Acceptance criteria", "API + data contracts", "Security requirements"] as const;

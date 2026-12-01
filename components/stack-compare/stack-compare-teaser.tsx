@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowUpRight, GitCompareArrows } from "lucide-react";
+import { GitCompareArrows } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import { automatedTestRuns, ionicAdditions } from "@/lib/ionic-comparison/content";
 import { carried, effort, ionicPhases, LINKS } from "@/lib/stack-compare/data";
@@ -64,16 +64,20 @@ export function StackCompareTeaser() {
             result was a deployed second implementation with the same UI and product functionality, all 419 recorded
             tests passing, and new delivery options.
           </p>
-          <Link className={styles.proof} href={`${LINKS.caseStudy}#acceptance-cases`}>
-            <b>See the shared acceptance contract</b>
-            <small>Every case defines the expected behavior and the evidence required to accept it.</small>
-          </Link>
           <div className={styles.ctas}>
-            <Link className={styles.cta} href={LINKS.caseStudy}>See how the migration worked <ArrowUpRight size={17} aria-hidden="true" /></Link>
-            <span className={styles.ghosts}>
-              <a className={styles.ghost} href={LINKS.ionic} target="_blank" rel="noreferrer"><IonicMark decorative />Open the Ionic app <ArrowUpRight size={14} aria-hidden="true" /></a>
-              <a className={styles.ghost} href={LINKS.rn} target="_blank" rel="noreferrer"><ReactMark decorative />Open the RN app <ArrowUpRight size={14} aria-hidden="true" /></a>
-            </span>
+            <Link className={styles.cta} href={LINKS.caseStudy}>See how the SDD rebuild worked</Link>
+            <div className={styles.appLinks}>
+              <a className={styles.appCta} href={LINKS.ionic} target="_blank" rel="noreferrer">
+                <IonicMark decorative />
+                <span>Try the Ionic build</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              <a className={styles.appCta} href={LINKS.rn} target="_blank" rel="noreferrer">
+                <ReactMark decorative />
+                <span>Open the original app</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
           </div>
         </div>
 
@@ -82,12 +86,12 @@ export function StackCompareTeaser() {
             <PauseOffscreen />
             <div className={`${styles.scoreboard} ${styles.timings}`}>
               <div className={styles.timingRn}>
-                <span>Original product</span>
+                <span className={styles.timingLabel}><ReactMark decorative />Original product</span>
                 <strong>{effort.rn.days}+ days</strong>
                 <small>Estimated eight-hour workdays</small>
               </div>
               <div className={styles.timingIonic}>
-                <span>Ionic rebuild</span>
+                <span className={styles.timingLabel}><IonicMark decorative />Ionic rebuild</span>
                 <strong>~{effort.ionic.hours} hours</strong>
                 <small>Elapsed time to a deployed build</small>
               </div>
@@ -138,8 +142,8 @@ export function StackCompareTeaser() {
           </div>
 
           <div className={styles.panel}>
-            <h4 className={styles.panelTitle}>Automated tests in both implementations</h4>
-            <div className={styles.scoreboard}>
+            <h4 className={styles.panelTitle}>Implementation-specific test suites</h4>
+            <div className={`${styles.scoreboard} ${styles.testScoreboard}`}>
               {automatedTestRuns.map(({ stack, suites }) => {
                 const passed = suites.reduce((sum, suite) => sum + suite.passed, 0);
                 const total = suites.reduce((sum, suite) => sum + suite.total, 0);
@@ -147,12 +151,13 @@ export function StackCompareTeaser() {
                 return (
                   <div key={stack} className={passed === total ? styles.scorePassed : undefined}>
                     <span>{stack}</span>
-                    <strong>{passed.toLocaleString("en-US")}</strong>
-                    <small>{total.toLocaleString("en-US")} recorded tests passed</small>
+                    <strong>{passed.toLocaleString("en-US")} / {total.toLocaleString("en-US")}</strong>
+                    <small>Recorded implementation tests passed</small>
                   </div>
                 );
               })}
             </div>
+            <p className={styles.testNote}>Suite sizes differ by stack. Product parity is validated against the same requirements and acceptance criteria.</p>
           </div>
         </section>
       </div>
