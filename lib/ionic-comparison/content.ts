@@ -23,6 +23,25 @@ export const stacks = [
   { topic: "Web delivery", rn: "Expo web export, Metro bundles", ionic: "Angular application builder (esbuild), lazy route chunks, service worker (PWA)" },
 ];
 
+export const ionicAdditions = [
+  {
+    title: "Installable PWA",
+    detail: "A standalone manifest and service worker cache the app shell for offline-capable web delivery.",
+  },
+  {
+    title: "Web and native delivery",
+    detail: "The web client is live. Capacitor packages the same codebase for iOS and Android.",
+  },
+  {
+    title: "~450 kB initial web entry",
+    detail: "Lazy-loaded feature routes keep the estimated initial transfer near 450 kB.",
+  },
+  {
+    title: "Browser-level inspection",
+    detail: "Agents inspect the UI, network, IndexedDB and service worker directly, shortening the client feedback loop.",
+  },
+] as const;
+
 export const numbers = [
   { value: "~20 hours", label: "Elapsed time from the first Ionic commit to the measured implementation milestone" },
   { value: "37 / 29", label: "Shared product requirements and acceptance cases, respectively" },

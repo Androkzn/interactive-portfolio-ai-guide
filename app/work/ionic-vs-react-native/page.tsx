@@ -3,13 +3,13 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Github, Mail, Phone } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import { contactUrl, emailUrl, githubUrl, phoneUrl } from "@/lib/site-links";
-import { acceptanceExamples, automatedTestRuns, deploy, implementationNotes, IONIC_EMBED_URL, IONIC_LIVE_URL, migration, next, numbers, RN_LIVE_URL, security, stacks } from "@/lib/ionic-comparison/content";
+import { acceptanceExamples, automatedTestRuns, deploy, implementationNotes, ionicAdditions, IONIC_EMBED_URL, IONIC_LIVE_URL, migration, next, numbers, RN_LIVE_URL, security, stacks } from "@/lib/ionic-comparison/content";
 import styles from "@/components/technical-challenge/challenge-page.module.css";
 import own from "@/components/ionic-comparison/ionic.module.css";
 
-const title = "Spec-driven development in practice: React Native to Ionic — Symply Budget";
+const title = "Specification-driven development in practice: React Native to Ionic — Symply Budget";
 const description =
-  "How I used a shared product specification and acceptance criteria to guide AI agents through a React Native to Ionic migration.";
+  "How I reused product requirements, technical contracts and acceptance cases to guide AI agents through a live Ionic rebuild in about 20 hours.";
 
 export const metadata: Metadata = {
   title,
@@ -42,12 +42,13 @@ export default function Page() {
         <Link className={styles.back} href="/#engineering-work"><ArrowLeft size={15} aria-hidden="true" /> Back to the portfolio</Link>
 
         <section className={styles.hero} aria-labelledby="ionic-title">
-          <p className={styles.eyebrow}>Spec-driven development (SDD) · React Native to Ionic</p>
-          <h1 id="ionic-title">How I rebuilt Symply Budget <em>in about 20 hours.</em></h1>
+          <p className={styles.eyebrow}>Specification-driven development (SDD) · React Native to Ionic</p>
+          <h1 id="ionic-title">One specification. <em>A live Ionic build in about 20 hours.</em></h1>
           <p className={styles.lede}>
-            I used 37 product requirements and 29 acceptance cases to split the migration into tasks for AI agents. They
-            worked in parallel on an Ionic and Angular client and a Spring Boot API. The working build gave me a second
-            implementation to check against the same requirements for budgeting, offline use and encrypted sync.
+            Symply Budget already had 37 product requirements, technical and security contracts, and 29 acceptance
+            cases. I reused them as the delivery contract for an Ionic and Angular client with a Spring Boot API, gave
+            AI agents bounded tasks, and reviewed every result against the original product’s behavior. The deployed
+            build passed all 419 recorded client and API tests.
           </p>
           <div className={styles.links}>
             <a className={styles.primary} href={IONIC_LIVE_URL} target="_blank" rel="noreferrer">Open the Ionic app <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -76,13 +77,14 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="method-title">
           <p className={styles.eyebrow}>02 · The migration method</p>
-          <h2 id="method-title">How I organized the migration</h2>
+          <h2 id="method-title">How specification-driven delivery worked</h2>
           <p className={styles.lede}>
-            The original app took months of product discovery and refinement. Its behavior gave me a starting point for
-            the migration. I turned it into a product specification, chose the architecture for the new stack and used
-            acceptance cases to define what each agent task had to deliver.
+            The original product had already absorbed months of discovery, refinement and real-world debugging. The
+            migration carried that knowledge into the new stack. I remained responsible for the target architecture,
+            task boundaries, review and acceptance decisions. AI agents implemented the client and API in parallel
+            against the shared product specification and technical contracts.
           </p>
-          <div className={styles.contrast} role="table" aria-label="Spec-driven development stages">
+          <div className={styles.contrast} role="table" aria-label="Specification-driven development stages">
             <div className={styles.contrastHead} role="row">
               <span role="columnheader" />
               <span role="columnheader" className={styles.pasteHead}>Engineering responsibility</span>
@@ -103,17 +105,17 @@ export default function Page() {
             after sync for readable amounts, payees, notes, categories or secret keys. That gives an agent a concrete
             boundary to implement and gives me a concrete outcome to review even when the storage and API code change.
           </p>
-          <h3 className={styles.subhead}>Applying the same approach to another stack</h3>
+          <h3 className={styles.subhead}>Why the approach transfers across stacks</h3>
           <p className={styles.lede}>
-            On a framework I know less well, I focus on learning its conventions for navigation, storage and native
-            integrations. For a Flutter version, I would keep the business rules and acceptance cases, choose an
-            architecture that fits Flutter, then verify the new app with checks that run on its target platforms.
+            The product contract stays stable while the implementation changes. On a less familiar framework, I learn
+            its conventions for navigation, storage and native integrations, choose an architecture that fits them,
+            and verify the result against the same business rules and acceptance cases.
           </p>
         </section>
 
         <section className={styles.section} aria-labelledby="stacks-title">
-          <p className={styles.eyebrow}>03 · Same behavior, different stacks</p>
-          <h2 id="stacks-title">What changed, layer by layer.</h2>
+          <p className={styles.eyebrow}>03 · Same behavior, new delivery options</p>
+          <h2 id="stacks-title">What changed in the implementation.</h2>
           <div className={styles.contrast} role="table" aria-label="React Native stack compared with the Ionic stack">
             <div className={styles.contrastHead} role="row">
               <span role="columnheader" />
@@ -128,14 +130,23 @@ export default function Page() {
               </div>
             ))}
           </div>
+          <h3 className={styles.subhead}>What the new implementation added in 20 hours</h3>
+          <p className={styles.lede}>
+            The goal was to preserve the product’s behavior. The web-first implementation also added new ways to ship,
+            inspect and update the client.
+          </p>
+          <ul className={styles.moreExtras} aria-label="Capabilities added by the Ionic implementation">
+            {ionicAdditions.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.detail}</p></li>)}
+          </ul>
         </section>
 
         <section className={styles.section} aria-labelledby="numbers-title">
           <p className={styles.eyebrow}>04 · Implementation metrics</p>
           <h2 id="numbers-title">About 20 hours to a working Ionic build.</h2>
           <p className={styles.lede}>
-            The 20 hours are elapsed time for this migration, with agents working in parallel and an existing product to
-            serve as the reference. Repository size, dependencies and web payload describe how these two builds are assembled.
+            The 20 hours are elapsed time for turning a mature product contract into a second, deployed implementation.
+            Agents worked in parallel while I reviewed the architecture and behavior. The other metrics describe the
+            resulting implementation and its web delivery.
           </p>
           <ul className={own.numbers}>
             {numbers.map(({ value, label }) => <li key={label}><b>{value}</b><span>{label}</span></li>)}

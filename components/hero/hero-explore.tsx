@@ -100,7 +100,7 @@ export function HeroExplore({ onExplore, Logo }: Props) {
       <span className="section-eyebrow"><ArrowRight size={15} aria-hidden="true" />Explore my work</span>
       <a href="#stack-compare" className={styles.compare} {...row(0)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<span className={styles.compareMark}><GitCompareArrows size={22} strokeWidth={2.2} /></span></span>
-        <span><strong>A full-stack migration in about 20 hours</strong><small>How I use one product spec to direct AI agents and verify behavior on a new stack.</small>
+        <span><strong>One product spec. A live new-stack build in about 20 hours</strong><small>How I reuse requirements, technical contracts and acceptance cases to direct AI agents and verify the result.</small>
           <span className={styles.stack} aria-label="React Native to Ionic, Angular and Spring Boot">
             <span className={styles.chip}><ReactLogo />React Native</span><span className={styles.to} aria-hidden="true">→</span>
             <span className={styles.chip}><IonicLogo />Ionic</span><span className={styles.chip}><AngularLogo />Angular</span><span className={styles.chip}><SpringLogo />Spring Boot</span>

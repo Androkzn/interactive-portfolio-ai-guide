@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowUpRight, GitCompareArrows } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
-import { automatedTestRuns } from "@/lib/ionic-comparison/content";
-import { carried, effort, ionicPhases, LINKS, rewritten } from "@/lib/stack-compare/data";
+import { automatedTestRuns, ionicAdditions } from "@/lib/ionic-comparison/content";
+import { carried, effort, ionicPhases, LINKS } from "@/lib/stack-compare/data";
 import styles from "./stack-compare.module.css";
 
 /** `decorative` hides a mark from assistive tech where the text beside it already names the stack. */
@@ -41,27 +41,30 @@ export function StackCompareTeaser() {
     <section className={styles.section} id="stack-compare" aria-labelledby="stack-compare-heading">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
         <div className="section-eyebrow"><GitCompareArrows size={14} aria-hidden="true" />My work</div>
-        <h2 id="stack-compare-heading">One product, <em>two stacks.</em></h2>
-        <p className="workspace-heading-note">I rebuilt my React Native budgeting app with Ionic and Angular for the client and Spring Boot for the API.</p>
+        <h2 id="stack-compare-heading">One specification, <em>two implementations.</em></h2>
+        <p className="workspace-heading-note">I reused a mature product contract to preserve Symply Budget’s behavior in a live Ionic implementation completed in about 20 elapsed hours.</p>
       </div>
 
       <div className={styles.card}>
         <div className={styles.copy}>
-          <div className={styles.kicker}><GitCompareArrows size={15} />Stack migration lab <span>React Native · Ionic 8</span></div>
+          <div className={styles.kicker}><GitCompareArrows size={15} />Specification-driven delivery <span>React Native · Ionic 8</span></div>
           <div className={styles.question}>
             <span className={styles.logos}><ReactMark /><IonicMark /></span>
-            <span><small>The approach</small><strong>Spec-driven development (SDD)</strong></span>
+            <span><small>The approach</small><strong>Specification-driven development (SDD)</strong></span>
           </div>
-          <h3 id="stack-compare-title">One product spec guided <em>the Symply Budget rebuild.</em></h3>
+          <h3 id="stack-compare-title">The specification made <em>AI speed verifiable.</em></h3>
           <p>
-            I wanted to see whether a shared product specification could guide AI agents through a rebuild on a stack
-            I knew less well. I documented the app’s expected behavior, chose the architecture, and gave the agents
-            focused tasks. They built the Ionic client and Spring Boot API in parallel. I reviewed the build against
-            shared acceptance cases for features like offline budgeting and encrypted sync.
+            Symply Budget already had 37 product requirements, API, data and security contracts, and 29 acceptance
+            cases. I used them to define what the Ionic and Angular client with a Spring Boot API had to preserve.
+          </p>
+          <p>
+            AI agents accelerated implementation on a stack I knew less well. I chose the target architecture, set
+            bounded tasks, and reviewed each result against the same product behavior. In about 20 elapsed hours, the
+            result was a deployed second implementation with all 419 recorded tests passing and new delivery options.
           </p>
           <Link className={styles.proof} href={`${LINKS.caseStudy}#acceptance-cases`}>
-            <b>29 acceptance cases</b>
-            <small>See what both apps must prove, from accurate balances to offline sync and Apple Watch updates.</small>
+            <b>See the shared acceptance contract</b>
+            <small>Every case defines the expected behavior and the evidence required to accept it.</small>
           </Link>
           <div className={styles.ctas}>
             <Link className={styles.cta} href={LINKS.caseStudy}>See how the migration worked <ArrowUpRight size={17} aria-hidden="true" /></Link>
@@ -72,20 +75,19 @@ export function StackCompareTeaser() {
           </div>
         </div>
 
-        <section className={styles.visual} aria-label="Development timeline, stack comparison, and test results">
+        <section className={styles.visual} aria-label="Implementation time, reused specification, added delivery options, and test results">
           <div className={`${styles.panel} ${styles.timeline}`}>
             <PauseOffscreen />
-            <h4 className={styles.panelTitle}>Development timeline, 2026</h4>
             <div className={`${styles.scoreboard} ${styles.timings}`}>
               <div className={styles.timingRn}>
-                <span>Original React Native app</span>
+                <span>Original product</span>
                 <strong>{effort.rn.days}+ days</strong>
                 <small>Estimated eight-hour workdays</small>
               </div>
               <div className={styles.timingIonic}>
                 <span>Ionic rebuild</span>
                 <strong>~{effort.ionic.hours} hours</strong>
-                <small>Elapsed time to a working build</small>
+                <small>Elapsed time to a deployed build</small>
               </div>
             </div>
             <div role="img" aria-label={`React Native: ${effort.rn.span}. Ionic: ${effort.ionic.span}.`}>
@@ -110,21 +112,23 @@ export function StackCompareTeaser() {
 
           <div className={styles.split}>
             <div className={styles.panel}>
-              <h4 className={styles.panelTitle}>Shared across both apps</h4>
+              <h4 className={styles.panelTitle}>Preserved from the product contract</h4>
               <ul className={`${styles.tags} ${styles.tagsKept}`} role="list">
                 {carried.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </div>
             <div className={styles.panel}>
-              <h4 className={styles.panelTitle}>Rebuilt for Ionic</h4>
-              <ul className={styles.tags} role="list">
-                {rewritten.map((item) => <li key={item}>{item}</li>)}
+              <h4 className={styles.panelTitle}>What the new implementation added</h4>
+              <ul className={styles.additions} role="list">
+                {ionicAdditions.map((item) => (
+                  <li key={item.title}><b>{item.title}</b><small>{item.detail}</small></li>
+                ))}
               </ul>
             </div>
           </div>
 
           <div className={styles.panel}>
-            <h4 className={styles.panelTitle}>Recorded automated tests</h4>
+            <h4 className={styles.panelTitle}>Automated tests in both implementations</h4>
             <div className={styles.scoreboard}>
               {automatedTestRuns.map(({ stack, suites }) => {
                 const passed = suites.reduce((sum, suite) => sum + suite.passed, 0);
@@ -133,8 +137,8 @@ export function StackCompareTeaser() {
                 return (
                   <div key={stack} className={passed === total ? styles.scorePassed : undefined}>
                     <span>{stack}</span>
-                    <strong>{Math.floor((passed / total) * 100)}%</strong>
-                    <small>{passed.toLocaleString("en-US")} / {total.toLocaleString("en-US")} tests passed</small>
+                    <strong>{passed.toLocaleString("en-US")}</strong>
+                    <small>{total.toLocaleString("en-US")} recorded tests passed</small>
                   </div>
                 );
               })}
