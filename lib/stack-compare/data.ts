@@ -35,6 +35,19 @@ export const effort = {
   },
 } as const;
 
+/** Where the Ionic hours went, in order (from its commit log). */
+export const ionicPhases = [
+  { label: "Spec + contract", detail: "BRD, TRD, OpenAPI from the RN product" },
+  { label: "Client features", detail: "implemented in parallel by AI agents against the specification" },
+  { label: "Spring Boot API", detail: "contract-driven API, 188 tests" },
+  { label: "Auth + data", detail: "sign-up, tokens, one shared store" },
+  { label: "E2EE sync", detail: "sealed ops, signed, merged by HLC" },
+  { label: "Shared demo", detail: "same guest login and demo household for comparing the two builds" },
+] as const;
+
+export const carried = ["37 product requirements", "Acceptance scenarios", "Data contracts", "Security requirements"] as const;
+export const rewritten = ["Ionic + Angular client", "Spring Boot API", "Encrypted sync", "Stack-specific tests"] as const;
+
 export const LINKS = {
   caseStudy: "/work/ionic-vs-react-native/",
   ionic: "https://symply-budget-ionic.pages.dev/auth/login?portfolioDemo=1",

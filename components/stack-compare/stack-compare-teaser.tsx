@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ClipboardCheck, FileText, GitCompareArrows, Layers } from "lucide-react";
+import { ArrowUpRight, GitCompareArrows } from "lucide-react";
+import { PauseOffscreen } from "@/components/pause-offscreen";
 import { automatedTestRuns } from "@/lib/ionic-comparison/content";
-import { effort, LINKS } from "@/lib/stack-compare/data";
+import { carried, effort, ionicPhases, LINKS, rewritten } from "@/lib/stack-compare/data";
 import styles from "./stack-compare.module.css";
 
 /** `decorative` hides a mark from assistive tech where the text beside it already names the stack. */
@@ -30,7 +32,11 @@ function IonicMark({ decorative = false }: { decorative?: boolean }) {
   );
 }
 
+const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+
 export function StackCompareTeaser() {
+  const ionicWidth = `${((effort.ionic.hours / 24) / 365) * 100}%`;
+
   return (
     <section className={styles.section} id="stack-compare" aria-labelledby="stack-compare-heading">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
@@ -53,10 +59,6 @@ export function StackCompareTeaser() {
             focused tasks. They built the Ionic client and Spring Boot API in parallel. I reviewed the build against
             shared acceptance cases for features like offline budgeting and encrypted sync.
           </p>
-          <p>
-            The original React Native app represents an estimated {effort.rn.days}+ eight-hour workdays. Using that app
-            as a reference, the agents reached a working Ionic build in about {effort.ionic.hours} hours of elapsed time.
-          </p>
           <Link className={styles.proof} href={`${LINKS.caseStudy}#acceptance-cases`}>
             <b>29 acceptance cases</b>
             <small>See what both apps must prove, from accurate balances to offline sync and Apple Watch updates.</small>
@@ -70,32 +72,55 @@ export function StackCompareTeaser() {
           </div>
         </div>
 
-        <section className={styles.visual} aria-label="Migration workflow and test results">
-          <div className={styles.panel}>
-            <h4 className={styles.panelTitle}>How the spec guided the rebuild</h4>
-            <ol className={styles.workflow} role="list">
-              <li>
-                <FileText aria-hidden="true" />
-                <div>
-                  <h5>Define the behavior</h5>
-                  <p>37 requirements covered budget rules, offline use, and what the server could store.</p>
-                </div>
-              </li>
-              <li>
-                <Layers aria-hidden="true" />
-                <div>
-                  <h5>Build in parallel</h5>
-                  <p>Agents built the Ionic client and implemented the Spring Boot API against an OpenAPI contract.</p>
-                </div>
-              </li>
-              <li>
-                <ClipboardCheck aria-hidden="true" />
-                <div>
-                  <h5>Check the same scenarios</h5>
-                  <p>One shared case checks that you can add an expense and see totals update after an offline restart.</p>
-                </div>
-              </li>
-            </ol>
+        <section className={styles.visual} aria-label="Development timeline, stack comparison, and test results">
+          <div className={`${styles.panel} ${styles.timeline}`}>
+            <PauseOffscreen />
+            <h4 className={styles.panelTitle}>Development timeline, 2026</h4>
+            <div className={`${styles.scoreboard} ${styles.timings}`}>
+              <div className={styles.timingRn}>
+                <span>Original React Native app</span>
+                <strong>{effort.rn.days}+ days</strong>
+                <small>Estimated eight-hour workdays</small>
+              </div>
+              <div className={styles.timingIonic}>
+                <span>Ionic rebuild</span>
+                <strong>~{effort.ionic.hours} hours</strong>
+                <small>Elapsed time to a working build</small>
+              </div>
+            </div>
+            <div role="img" aria-label={`React Native: ${effort.rn.span}. Ionic: ${effort.ionic.span}.`}>
+              <div className={styles.months} aria-hidden="true">
+                {MONTHS.map((month, index) => <span key={index}>{month}</span>)}
+              </div>
+              <div className={styles.lane} aria-hidden="true">
+                <span>RN</span>
+                <div className={styles.track}><i className={styles.barRn} /></div>
+              </div>
+              <div className={styles.lane} aria-hidden="true">
+                <span>Ionic</span>
+                <div className={styles.track}><i className={styles.barIonic} style={{ "--w": ionicWidth } as CSSProperties} /></div>
+              </div>
+            </div>
+            <ul className={styles.phases} role="list" aria-label="Ionic implementation phases">
+              {ionicPhases.map((phase, index) => (
+                <li key={phase.label} title={phase.detail} style={{ "--i": index } as CSSProperties}>{phase.label}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className={styles.split}>
+            <div className={styles.panel}>
+              <h4 className={styles.panelTitle}>Shared across both apps</h4>
+              <ul className={`${styles.tags} ${styles.tagsKept}`} role="list">
+                {carried.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </div>
+            <div className={styles.panel}>
+              <h4 className={styles.panelTitle}>Rebuilt for Ionic</h4>
+              <ul className={styles.tags} role="list">
+                {rewritten.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </div>
           </div>
 
           <div className={styles.panel}>
@@ -108,8 +133,8 @@ export function StackCompareTeaser() {
                 return (
                   <div key={stack} className={passed === total ? styles.scorePassed : undefined}>
                     <span>{stack}</span>
-                    <strong>{passed.toLocaleString("en-US")}</strong>
-                    <small>of {total.toLocaleString("en-US")} tests passed</small>
+                    <strong>{Math.floor((passed / total) * 100)}%</strong>
+                    <small>{passed.toLocaleString("en-US")} / {total.toLocaleString("en-US")} tests passed</small>
                   </div>
                 );
               })}
