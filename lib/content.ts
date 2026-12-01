@@ -136,6 +136,7 @@ export const projects: Project[] = [
     evidence: [
       { label: "What you can inspect", type: "runtime", detail: "The running app itself, embedded on this page — the real build against its production API, explored from here." },
       { label: "Native matrix", type: "runtime", detail: "iPhone · iPad · Android, with iPad support declared in the Expo configuration." },
+      { label: "Second stack", type: "runtime", detail: "Rebuilt as Ionic 8 + Angular 21 with a Java 21 Spring Boot API on Cloud Run: live demo, measured comparison and security design at /work/ionic-vs-react-native/." },
       { label: "Live boundary", type: "runtime", detail: "The demo login is a real production account and still a public one, because its credentials sit in the app's own public bundle; the portfolio no longer ships them, and the app pre-fills the form from a flag it reads off its own URL. The budget data is synthetic, editable, confined to the visitor's browser tab and never persisted or synced, so no personal financial identity or production record is exposed." },
     ],
     screenInsights: [

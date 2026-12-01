@@ -1,0 +1,21 @@
+/* /work/ionic-vs-react-native/: a live phone-sized embed of the Ionic build beside the story. */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(24px, 4vw, 56px); align-items: start; }
+.phone { width: 390px; max-width: 100%; height: 780px; max-height: 82vh; border: 10px solid #141513; border-radius: 44px; overflow: hidden; background: #0b1220; box-shadow: 0 30px 60px -30px rgba(20, 21, 19, .45); }
+.phone iframe { display: block; width: 100%; height: 100%; border: 0; }
+.steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { position: relative; padding: 14px 16px 14px 52px; border: 1px solid var(--line); border-radius: 14px; background: #fff; font-size: var(--text-small); }
+.steps li::before { counter-increment: step; content: counter(step, decimal-leading-zero); position: absolute; left: 16px; top: 14px; color: var(--violet); font: 800 var(--text-meta)/1.6 var(--font-code); }
+.steps b { display: block; margin-bottom: 2px; }
+.numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; border: 1px solid #2b2d28; border-radius: 20px; background: #141513; color: #f5f4ee; overflow: hidden; }
+.numbers li { display: grid; gap: 8px; padding: clamp(18px, 2.4vw, 28px); border-top: 1px solid #2b2d28; }
+.numbers li:nth-child(-n + 3) { border-top: 0; }
+.numbers li:not(:nth-child(3n + 1)) { border-left: 1px solid #2b2d28; }
+.numbers b { color: #b9f26b; font-size: clamp(1.9rem, 3.4vw, 2.8rem); line-height: 1; letter-spacing: -.04em; }
+.numbers span { color: #cfd1c8; font-size: var(--text-small); }
+@media (max-width: 900px) {
+  .demo { grid-template-columns: 1fr; }
+  .phone { margin: 0 auto; width: 100%; height: 720px; }
+  .numbers { grid-template-columns: 1fr; }
+  .numbers li { border-left: 0 !important; border-top: 1px solid #2b2d28 !important; }
+  .numbers li:first-child { border-top: 0 !important; }
+}
