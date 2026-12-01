@@ -12,7 +12,7 @@ export const stacks = [
   { topic: "Native shell", rn: "Expo / EAS builds, native modules (HealthKit, widgets, watch)", ionic: "Capacitor 8: the same web build wrapped for iOS and Android" },
   { topic: "Navigation", rn: "Expo Router + typed navigators", ionic: "Angular Router + IonicRouteStrategy (native-like page stack, swipe back)" },
   { topic: "State", rn: "Zustand stores + TanStack Query", ionic: "Angular signals; one persisted collection per entity shared by every screen" },
-  { topic: "Local data", rn: "Encrypted SQLite ledger (Expo SQLite + AEAD)", ionic: "IndexedDB, per account; the op-log + HLC merge + WebCrypto layer is built and tested, sync is next" },
+  { topic: "Local data", rn: "Encrypted SQLite ledger (Expo SQLite + AEAD)", ionic: "IndexedDB encrypted with AES-256-GCM under a PIN-wrapped key; end-to-end encrypted sync through the API mailbox" },
   { topic: "Backend", rn: "Cloudflare Worker + D1 control plane", ionic: "Java 21 + Spring Boot 3 on Cloud Run, PostgreSQL 16 on Cloud SQL" },
   { topic: "Web delivery", rn: "Expo web export, Metro bundles", ionic: "Angular application builder (esbuild), lazy route chunks, service worker (PWA)" },
 ];
@@ -45,14 +45,13 @@ export const deploy = [
 
 export const verified = [
   { value: "170 + 2", label: "API unit, architecture (ArchUnit) and contract-conformance tests passing (+2 skipped)" },
-  { value: "71 / 73", label: "API integration tests on Testcontainers PostgreSQL; the two open items are listed below" },
-  { value: "95 / 95", label: "Client domain + crypto tests (money, HLC, merge properties, envelopes, sealing)" },
+  { value: "73 / 73", label: "API integration tests on Testcontainers PostgreSQL (authz matrix, rate limits, zero-knowledge scan)" },
+  { value: "102 / 102", label: "Client domain, crypto and sync-merge tests (money, HLC, envelopes, sealing, convergence)" },
   { value: "25", label: "Operations in the OpenAPI contract both sides are checked against" },
 ];
 
 export const next = [
-  { title: "End-to-end encrypted household sync", why: "The client already has the op log, HLC merge and WebCrypto sealing with tests; wiring them to the mailbox API makes two devices converge without the server reading a number." },
-  { title: "PIN unlock and encrypted local vault", why: "The PBKDF2 vault key and escalating lockout are implemented in the crypto layer; the unlock screen is next." },
+  { title: "Invite a partner to the household", why: "The API already has invites, short codes and owner approval with key envelopes; the household screens still show sample members." },
   { title: "Restore from the React Native backup", why: "The RN app writes Argon2id + AES-GCM backups; restoring one in the browser moves a real household across stacks." },
-  { title: "Two integration-test fixes", why: "An audit test asserts the trigger message although the grant blocks the write first; concurrent mailbox pushes can return 500 under contention." },
+  { title: "Key rotation after removing a member", why: "Epoch advance is enforced by the API; the client side of re-keying is next." },
 ];

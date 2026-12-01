@@ -62,12 +62,12 @@ export default function Page() {
           <div className={own.demo}>
             <div>
               <ol className={own.steps}>
-                <li><b>Explore the demo</b>Signs in to a shared demo account through the Spring Boot API. The budget it opens is a sample household seeded in your browser only.</li>
+                <li><b>Sign in as the guest</b>The form arrives pre-filled with the same guest login as the React Native demo. It signs in through the Spring Boot API and opens the same Ocean Park household, month for month, so the two apps can be compared screen by screen.</li>
                 <li><b>Add an expense</b>Save it from the entry form and it appears in Spending, on Home and in Planning: every screen reads one persisted collection.</li>
                 <li><b>Or create your own account</b>Sign up with any email and a 12+ character password. Wrong passwords, rate limits and expired sessions all come back as plain sentences.</li>
                 <li><b>Sign out</b>More → Sign out revokes the session on the server; the next request with the old token is rejected.</li>
               </ol>
-              <p className={styles.fine}>Nothing you enter in the demo leaves your browser except sign-in. Account data lives on the API; budget data lives on the device.</p>
+              <p className={styles.fine}>The guest household is rebuilt in your browser on every visit and never synced. Real accounts sync end to end encrypted: the server stores only ciphertext.</p>
             </div>
             <div className={own.phone}>
               <iframe src={IONIC_EMBED_URL} title="Symply Budget (Ionic) live demo" loading="lazy" allow="clipboard-write" />
