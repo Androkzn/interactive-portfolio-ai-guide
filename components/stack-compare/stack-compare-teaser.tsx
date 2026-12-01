@@ -33,7 +33,9 @@ function IonicMark({ decorative = false }: { decorative?: boolean }) {
 }
 
 const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
-const RN_SLOT_STEPS = ["12 days", "24 days", "31 days", `${effort.rn.days}+ days`];
+const RN_SLOT_VALUES = Array.from({ length: effort.rn.days }, (_, index) =>
+  index + 1 === effort.rn.days ? `${effort.rn.days}+` : String(index + 1),
+);
 
 export function StackCompareTeaser() {
   const ionicWidth = `${((effort.ionic.hours / 24) / 365) * 100}%`;
@@ -91,10 +93,13 @@ export function StackCompareTeaser() {
                 <span className={styles.timingLabel}><ReactMark decorative />React Native app</span>
                 <strong className={styles.slotValue}>
                   <span className="sr-only">{effort.rn.days}+ days</span>
-                  <span className={styles.slotViewport} aria-hidden="true">
-                    <span className={styles.slotReel}>
-                      {RN_SLOT_STEPS.map((value) => <span key={value}>{value}</span>)}
+                  <span className={styles.slotDisplay} aria-hidden="true">
+                    <span className={styles.slotViewport}>
+                      <span className={styles.slotReel}>
+                        {RN_SLOT_VALUES.map((value) => <span key={value}>{value}</span>)}
+                      </span>
                     </span>
+                    <span className={styles.slotUnit}>days</span>
                   </span>
                 </strong>
                 <small>Estimated eight-hour workdays</small>
