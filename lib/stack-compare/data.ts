@@ -45,7 +45,7 @@ export const ionicPhases = [
   { label: "Shared demo", detail: "same guest login and demo household for comparing the two builds" },
 ] as const;
 
-export const carried = ["37 product requirements", "29 acceptance cases", "API + data contracts", "Security requirements"] as const;
+export const carried = ["37 product requirements", "Acceptance criteria", "API + data contracts", "Security requirements"] as const;
 
 export const LINKS = {
   caseStudy: "/work/ionic-vs-react-native/",

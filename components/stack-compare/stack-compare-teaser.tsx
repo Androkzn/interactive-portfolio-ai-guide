@@ -52,10 +52,11 @@ export function StackCompareTeaser() {
             <span className={styles.logos}><ReactMark /><IonicMark /></span>
             <span><small>The approach</small><strong>Specification-driven development (SDD)</strong></span>
           </div>
-          <h3 id="stack-compare-title">The specification made <em>100% parity verifiable.</em></h3>
+          <h3 id="stack-compare-title">A rigorous specification and disciplined engineering made <em>100% parity verifiable.</em></h3>
           <p>
-            Symply Budget already had 37 product requirements, API, data and security contracts, and 29 acceptance
-            cases. I used them to define what the Ionic and Angular client with a Spring Boot API had to preserve.
+            Symply Budget already had 37 product requirements backed by explicit acceptance criteria and API, data and
+            security contracts. Together, they defined exactly what the new Ionic and Angular client with a Spring Boot
+            API had to preserve.
           </p>
           <p>
             AI agents accelerated implementation on a stack I knew less well. I chose the target architecture, set

@@ -45,11 +45,10 @@ export default function Page() {
           <p className={styles.eyebrow}>Specification-driven development (SDD) · React Native to Ionic</p>
           <h1 id="ionic-title">One specification. <em>100% UI and functional parity in about 20 hours.</em></h1>
           <p className={styles.lede}>
-            Symply Budget already had 37 product requirements, technical and security contracts, and 29 acceptance
-            cases. I reused them as the delivery contract for an Ionic and Angular client with a Spring Boot API, gave
-            AI agents bounded tasks, and reviewed every result against the original product’s behavior. The deployed
-            build preserved the same screens and functionality within the migration scope and passed all 419 recorded
-            client and API tests.
+            I reused 37 established product requirements, shared acceptance criteria, and existing technical and
+            security contracts as the delivery contract for an Ionic and Angular client with a Spring Boot API. I gave
+            AI agents bounded tasks and reviewed every result against the original product’s behavior. The deployed build
+            preserved the same screens and functionality within the migration scope and passed all 419 recorded tests.
           </p>
           <div className={styles.links}>
             <a className={styles.primary} href={IONIC_LIVE_URL} target="_blank" rel="noreferrer">Open the Ionic app <ArrowUpRight size={16} aria-hidden="true" /></a>
