@@ -73,11 +73,11 @@ export function StackCompareTeaser() {
             <span className={styles.logos}><ReactMark /><IonicMark /></span>
             <span><small>The approach</small><strong>Spec-driven development (SDD)</strong></span>
           </div>
-          <h3 id="stack-compare-title">One specification guides <em>both implementations.</em></h3>
+          <h3 id="stack-compare-title">Could AI rebuild a budgeting app <em>and get the balances right?</em></h3>
           <p>
-            I gave AI agents scoped work against explicit requirements. Each implementation can use its own architecture,
-            while the same acceptance cases define what it must prove. A future Flutter version could use those same
-            criteria.
+            I used one product spec to guide AI agents from a working React Native app to a working Ionic build in about
+            20 hours. Start with a $100 transfer. Both balances should change, while spending and income totals should
+            stay the same. It’s one of the checks that React Native, Ionic and a future Flutter app can all share.
           </p>
           <div className={styles.proof}>
             <span className={styles.proofRn}><b>{effort.rn.days}+ days</b><small>React Native: {effort.rn.hoursRange[0]}+ hands-on hours, 8-hour days</small></span>
@@ -88,7 +88,7 @@ export function StackCompareTeaser() {
             </Link>
           </div>
           <div className={styles.ctas}>
-            <Link className={styles.cta} href={LINKS.caseStudy}>Read the migration case study <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <Link className={styles.cta} href={LINKS.caseStudy}>See how the migration worked <ArrowUpRight size={17} aria-hidden="true" /></Link>
             <span className={styles.ghosts}>
               <a className={styles.ghost} href={LINKS.ionic} target="_blank" rel="noreferrer"><IonicMark decorative />Open the Ionic app <ArrowUpRight size={14} aria-hidden="true" /></a>
               <a className={styles.ghost} href={LINKS.rn} target="_blank" rel="noreferrer"><ReactMark decorative />Open the RN app <ArrowUpRight size={14} aria-hidden="true" /></a>
