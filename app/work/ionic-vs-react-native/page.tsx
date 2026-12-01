@@ -48,7 +48,7 @@ export default function Page() {
             I reused 37 established product requirements, shared acceptance criteria, and existing technical and
             security contracts as the delivery contract for an Ionic and Angular client with a Spring Boot API. I gave
             AI agents bounded tasks and reviewed every result against the original product’s behavior. The deployed build
-            preserved the same screens and functionality within the migration scope and passed all 419 recorded tests.
+            preserved the same screens and functionality within the migration scope.
           </p>
           <div className={styles.links}>
             <a className={styles.primary} href={IONIC_LIVE_URL} target="_blank" rel="noreferrer">Open the Ionic app <ArrowUpRight size={16} aria-hidden="true" /></a>

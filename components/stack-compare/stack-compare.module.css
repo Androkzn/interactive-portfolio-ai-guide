@@ -43,17 +43,21 @@
 .scoreboard span { font-size: var(--text-meta); font-weight: 800; }
 .scoreboard strong { font: 800 clamp(25px, 2.3vw, 37px)/1 var(--font-code); }
 .scoreboard small { color: #858980; font: 600 var(--text-micro)/1.3 var(--font-code); text-transform: uppercase; }
-.scoreboard .scorePassed { border-color: #3d4a26; background: #1d2415; }
-.scorePassed strong { color: #d4ff76; }
-.scorePassed small { color: #b5bcaa; }
-.testScoreboard strong { font-size: clamp(20px, 1.55vw, 27px); white-space: nowrap; }
-.testNote { margin: 12px 0 0; color: #aeb1a8; font-size: var(--text-meta); line-height: 1.45; }
 
 .timings { margin-bottom: 16px; }
 .timings strong { font-size: clamp(24px, 2vw, 32px); }
 .timingLabel { display: flex; align-items: center; gap: 7px; }
 .timingLabel svg { width: 24px; height: 24px; flex: none; }
+.slotValue { display: block; height: 1em; min-width: 8ch; overflow: hidden; }
+.slotViewport { display: block; height: 1em; overflow: hidden; }
+.slotReel { display: flex; flex-direction: column; transform: translateY(-3em); }
+.timings .slotViewport, .timings .slotReel, .timings .slotReel > span { font: inherit; font-size: inherit; font-weight: inherit; line-height: 1; }
+.timings .slotReel > span { display: block; height: 1em; flex: 0 0 1em; white-space: nowrap; }
 .timingRn strong { color: #ff8a4c; }
+.timingIonic { position: relative; isolation: isolate; overflow: hidden; }
+.timingIonic > * { position: relative; z-index: 1; }
+.timingIonic::after { content: ""; position: absolute; z-index: 0; inset: -50%; pointer-events: none; opacity: 0; transform: scale(.55); border-radius: 50%; background: radial-gradient(circle, #b9aeff66 0, #8172ff24 32%, transparent 68%); }
+.ionicValue { transform-origin: left center; }
 .timingIonic strong { color: #b9aeff; }
 
 .parity { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; border-color: #3d4a26; background: #1d2415; }
@@ -66,7 +70,7 @@
 .track { position: relative; height: 12px; border-radius: 999px; background: #292c27; overflow: hidden; }
 .track i { position: absolute; inset-block: 0; width: var(--w); border-radius: inherit; transform-origin: left center; }
 /* Jan 19 to Dec 1 occupies 316 days of the 2026 calendar. */
-.barRn { left: 4.93%; --w: 86.58%; background: repeating-linear-gradient(90deg, #a34f2b 0 7px, #ff8a4c 7px 9px); }
+.barRn { left: 4.93%; --w: 86.58%; background: linear-gradient(90deg, #b9572f, #ff8a4c); }
 .barIonic { left: 91.44%; min-width: 4px; background: #b9aeff; }
 .months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin: 0 0 10px 6ch; padding-left: 8px; color: #97998e; font: 600 9px/1 var(--font-code); }
 
@@ -82,10 +86,18 @@
 .additions b { color: #ddd8ff; font-size: var(--text-meta); }
 .additions small { color: #aeb1a8; font-size: var(--text-micro); line-height: 1.4; }
 
-@keyframes grow { 0% { transform: scaleX(0); } 18%, 100% { transform: scaleX(1); } }
+@keyframes slotRoll { 0%, 2% { transform: translateY(0); } 5%, 7% { transform: translateY(-1em); } 10%, 12% { transform: translateY(-2em); } 16% { transform: translateY(-3.08em); } 18%, 100% { transform: translateY(-3em); } }
+@keyframes growRn { 0% { transform: scaleX(0); } 26%, 100% { transform: scaleX(1); } }
+@keyframes growIonic { 0%, 46% { transform: scaleX(0); } 51%, 100% { transform: scaleX(1); } }
+@keyframes ionicFlash { 0%, 46% { opacity: 0; transform: scale(.55); } 49% { opacity: .72; transform: scale(.78); } 54%, 100% { opacity: 0; transform: scale(1.35); } }
+@keyframes ionicValueIn { 0%, 46% { opacity: .08; transform: translateY(.16em) scale(.96); } 49% { opacity: .45; } 52% { opacity: 1; transform: translateY(0) scale(1.08); } 55%, 100% { opacity: 1; transform: none; } }
 @keyframes phaseIn { 0%, 20% { opacity: .65; transform: translateY(3px); } 30%, 100% { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .timeline[data-live] .track i { animation: grow 9s ease-out infinite; }
+  .timeline[data-live] .slotReel { animation: slotRoll 9s cubic-bezier(.22, 1, .36, 1) infinite; }
+  .timeline[data-live] .barRn { animation: growRn 9s ease-out infinite; }
+  .timeline[data-live] .barIonic { animation: growIonic 9s cubic-bezier(.22, 1, .36, 1) infinite; }
+  .timeline[data-live] .timingIonic::after { animation: ionicFlash 9s ease-out infinite; }
+  .timeline[data-live] .ionicValue { animation: ionicValueIn 9s cubic-bezier(.22, 1, .36, 1) infinite; }
   .timeline[data-live] .phases li { animation: phaseIn 9s ease-out infinite; animation-delay: calc(var(--i) * .35s); }
 }
 

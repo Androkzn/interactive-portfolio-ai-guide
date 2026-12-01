@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { GitCompareArrows } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
-import { automatedTestRuns, ionicAdditions } from "@/lib/ionic-comparison/content";
+import { ionicAdditions } from "@/lib/ionic-comparison/content";
 import { carried, effort, ionicPhases, LINKS } from "@/lib/stack-compare/data";
 import styles from "./stack-compare.module.css";
 
@@ -33,6 +33,7 @@ function IonicMark({ decorative = false }: { decorative?: boolean }) {
 }
 
 const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+const RN_SLOT_STEPS = ["12 days", "24 days", "31 days", `${effort.rn.days}+ days`];
 
 export function StackCompareTeaser() {
   const ionicWidth = `${((effort.ionic.hours / 24) / 365) * 100}%`;
@@ -61,8 +62,9 @@ export function StackCompareTeaser() {
           <p>
             AI agents accelerated implementation on a stack I knew less well. I chose the target architecture, set
             bounded tasks, and reviewed each result against the same product behavior. In about 20 elapsed hours, the
-            result was a deployed second implementation with the same UI and product functionality, all 419 recorded
-            tests passing, and new delivery options.
+            result was a deployed second implementation with the same UI and product functionality. The Ionic build
+            also added an installable PWA, enabled web and native delivery from one codebase, and made agent-assisted
+            debugging faster through direct browser inspection.
           </p>
           <div className={styles.ctas}>
             <Link className={styles.cta} href={LINKS.caseStudy}>See how the SDD rebuild worked</Link>
@@ -86,13 +88,20 @@ export function StackCompareTeaser() {
             <PauseOffscreen />
             <div className={`${styles.scoreboard} ${styles.timings}`}>
               <div className={styles.timingRn}>
-                <span className={styles.timingLabel}><ReactMark decorative />Original product</span>
-                <strong>{effort.rn.days}+ days</strong>
+                <span className={styles.timingLabel}><ReactMark decorative />React Native app</span>
+                <strong className={styles.slotValue}>
+                  <span className="sr-only">{effort.rn.days}+ days</span>
+                  <span className={styles.slotViewport} aria-hidden="true">
+                    <span className={styles.slotReel}>
+                      {RN_SLOT_STEPS.map((value) => <span key={value}>{value}</span>)}
+                    </span>
+                  </span>
+                </strong>
                 <small>Estimated eight-hour workdays</small>
               </div>
               <div className={styles.timingIonic}>
                 <span className={styles.timingLabel}><IonicMark decorative />Ionic rebuild</span>
-                <strong>~{effort.ionic.hours} hours</strong>
+                <strong className={styles.ionicValue}>~{effort.ionic.hours} hours</strong>
                 <small>Elapsed time to a deployed build</small>
               </div>
             </div>
@@ -139,25 +148,6 @@ export function StackCompareTeaser() {
                 ))}
               </ul>
             </div>
-          </div>
-
-          <div className={styles.panel}>
-            <h4 className={styles.panelTitle}>Implementation-specific test suites</h4>
-            <div className={`${styles.scoreboard} ${styles.testScoreboard}`}>
-              {automatedTestRuns.map(({ stack, suites }) => {
-                const passed = suites.reduce((sum, suite) => sum + suite.passed, 0);
-                const total = suites.reduce((sum, suite) => sum + suite.total, 0);
-
-                return (
-                  <div key={stack} className={passed === total ? styles.scorePassed : undefined}>
-                    <span>{stack}</span>
-                    <strong>{passed.toLocaleString("en-US")} / {total.toLocaleString("en-US")}</strong>
-                    <small>Recorded implementation tests passed</small>
-                  </div>
-                );
-              })}
-            </div>
-            <p className={styles.testNote}>Suite sizes differ by stack. Product parity is validated against the same requirements and acceptance criteria.</p>
           </div>
         </section>
       </div>

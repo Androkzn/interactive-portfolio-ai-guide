@@ -33,6 +33,10 @@ export const ionicAdditions = [
     detail: "The web client is live. Capacitor packages the same codebase for iOS and Android.",
   },
   {
+    title: "Backend portability",
+    detail: "The Ionic client can use Spring Boot, Cloudflare Workers or another contract-compatible API without changing product behavior.",
+  },
+  {
     title: "~450 kB initial web entry",
     detail: "Lazy-loaded feature routes keep the estimated initial transfer near 450 kB.",
   },
