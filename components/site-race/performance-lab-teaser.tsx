@@ -93,7 +93,7 @@ export function PerformanceLabTeaser() {
   return (
     <section className={styles.section} id="performance-lab" aria-labelledby="my-work-heading">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
-        <div className="section-eyebrow"><Gauge size={14} aria-hidden="true" />My work</div>
+        {/* One "My work" section: its eyebrow sits on the stack-compare card above; this card follows it. */}
         <h2 id="my-work-heading">Make a fast site <em>actually fast.</em></h2>
         {/* Figures in the copy: HR repo content/reports/pagespeed/2026-11-27-baseline.md and -after-optimization.md (round 2); lib/site-race/case-study.ts keeps the sources. */}
         <p className="workspace-heading-note">A concrete-pump manufacturer&apos;s product site, built with Astro and still slow on phones. I found why, fixed it, and then set a Next.js rebuild the same bar.</p>

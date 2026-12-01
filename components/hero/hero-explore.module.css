@@ -8,6 +8,7 @@
    frame and make Chrome re-sample every SVG transform in the column with it.) Reduced motion: the
    component never starts a scene. ── */
 
+.compare { --skit: 4.2s; }
 .race { --skit: 4.2s; }
 .challenge { --skit: 4.2s; }
 .projects, .logos { --skit: 6s; }
@@ -173,3 +174,16 @@
 @media (prefers-reduced-motion: reduce) {
   .root .symbol, .phone, .lift { transition: none; }
 }
+
+/* ── 0 · "One app, two stacks": the two arrows trade places, as a rewrite moves a product across stacks. ── */
+.compareMark { display: grid; place-items: center; color: var(--violet, #5142b7); }
+.compareMark svg { transform-box: fill-box; transform-origin: center; }
+.compare[data-playing] .compareMark svg { animation: compareSwap var(--skit) ease-in-out infinite; }
+@keyframes compareSwap { 0%, 18%, 100% { transform: none; } 38%, 62% { transform: rotate(180deg) scale(1.08); } 80% { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .compare[data-playing] .compareMark svg { animation: none; } }
+
+/* Framework chips under a row's description: the stacks a visitor recognises before reading the copy. */
+.stack { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 9px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px 3px 4px; color: var(--ink, #1c1d1a); border: 1px solid var(--line, #e3e1da); border-radius: 999px; background: #fff; font-size: 11.5px; font-weight: 700; line-height: 1; box-shadow: 0 1px 2px rgba(20, 21, 19, .05); white-space: nowrap; }
+.chip svg { width: 15px; height: 15px; flex: none; }
+.to { color: var(--violet, #5142b7); font-weight: 800; font-size: 12px; margin: 0 1px; }

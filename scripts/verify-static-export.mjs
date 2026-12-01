@@ -35,8 +35,6 @@ const requiredMarkers = [
   "My contribution",
   "Key decision",
   "Read case study",
-  "Explore engineering work",
-  "Product, AI, and engineering-tooling case studies.",
   "People I’ve",
   "worked with.",
   "Let’s build something",

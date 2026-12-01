@@ -98,8 +98,9 @@ export default function Page() {
           <p className={styles.eyebrow}>03 · Measured</p>
           <h2 id="numbers-title">Smaller to download, fewer moving parts.</h2>
           <p className={styles.lede}>
-            Measured from both repositories and their production web builds. Not a like-for-like race: the React Native app is
-            the full multi-brand product, the Ionic build is the Budget slice ported so far.
+            Measured from both repositories and their production web builds. Both are the Budget app, but React Native also
+            ships AI insights, receipt scanning and imports. Build and test times are left out: they scale with code size,
+            and the React Native code base is about 5.7× larger.
           </p>
           <ul className={own.numbers}>
             {numbers.map(({ value, label }) => <li key={label}><b>{value}</b><span>{label}</span></li>)}

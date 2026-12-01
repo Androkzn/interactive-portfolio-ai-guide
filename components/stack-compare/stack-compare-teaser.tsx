@@ -5,9 +5,10 @@ import { PauseOffscreen } from "@/components/pause-offscreen";
 import { carried, effort, ionicPhases, LINKS, loop, rewritten, scopeCaveat, type LoopRow } from "@/lib/stack-compare/data";
 import styles from "./stack-compare.module.css";
 
-function ReactMark() {
+/** `decorative` hides a mark from assistive tech where the text beside it already names the stack. */
+function ReactMark({ decorative = false }: { decorative?: boolean }) {
   return (
-    <svg viewBox="0 0 48 48" role="img" aria-label="React Native">
+    <svg viewBox="0 0 48 48" {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": "React Native" })}>
       <circle cx="24" cy="24" r="23" fill="#2a1d16" />
       <g fill="none" stroke="#ff8a4c" strokeWidth="1.8">
         <ellipse cx="24" cy="24" rx="15" ry="5.8" />
@@ -19,9 +20,9 @@ function ReactMark() {
   );
 }
 
-function IonicMark() {
+function IonicMark({ decorative = false }: { decorative?: boolean }) {
   return (
-    <svg viewBox="0 0 48 48" role="img" aria-label="Ionic">
+    <svg viewBox="0 0 48 48" {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": "Ionic" })}>
       <circle cx="24" cy="24" r="23" fill="#231f3a" />
       <circle cx="24" cy="24" r="12.5" fill="none" stroke="#b9aeff" strokeWidth="3.4" />
       <circle cx="24" cy="24" r="5.6" fill="#b9aeff" />
@@ -35,6 +36,8 @@ const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 function format(row: LoopRow, value: number): string {
   if (!value) return "measuring";
   if (row.unit === "kB") return value >= 1000 ? `${(value / 1024).toFixed(1)} MB` : `${value} kB`;
+  if (row.unit === "kloc") return `${Math.round(value)}k lines`;
+  if (row.unit === "n") return String(value);
   if (value >= 120) return `${(value / 60).toFixed(1)} min`;
   return `${value < 10 ? value.toFixed(1) : Math.round(value)} s`;
 }
@@ -53,10 +56,9 @@ function LoopBars({ row }: { row: LoopRow }) {
 }
 
 export function StackCompareTeaser() {
-  const ratio = Math.round(effort.rn.hours / effort.ionic.hours);
-  // The Ionic lane on the year axis: 12.5 hours of a year is a sliver; it is drawn at its true width with a 4px floor.
+  // The Ionic lane on the year axis: about a day of a year is a sliver; drawn at its true width with a 4px floor.
   const ionicWidth = `${((effort.ionic.hours / 24) / 365) * 100}%`;
-  const web = loop.find((r) => r.label.startsWith("Production web"));
+  const download = loop.find((r) => r.unit === "kB");
   return (
     <section className={styles.section} id="stack-compare" aria-labelledby="stack-compare-heading">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
@@ -72,33 +74,33 @@ export function StackCompareTeaser() {
             <span className={styles.logos}><ReactMark /><IonicMark /></span>
             <span><small>The question</small><strong>What does a rewrite cost once the product exists?</strong></span>
           </div>
-          <h3 id="stack-compare-title">~{effort.rn.hours} hours to find the product. <span>{effort.ionic.hours} hours to move it.</span> <em>~{ratio}× less.</em></h3>
+          <h3 id="stack-compare-title">{effort.rn.days}+ days to find the product. <span>~{effort.ionic.days} days to move it.</span> <em>The decisions were the expensive part.</em></h3>
           <p>
             The React Native build carried the expensive part: discovery, redesigns and debugging across {effort.rn.sessions} work
             sessions. The Ionic copy started from a working product, so its spec, data shapes, demo household and design were
             already decided. The rewrite was a translation, not an invention, and I measured where its time went.
           </p>
           <div className={styles.proof}>
-            <span className={styles.proofRn}><b>~{effort.rn.hours} h</b><small>React Native, hands-on (est.)</small></span>
-            <span className={styles.proofIonic}><b>{effort.ionic.hours} h</b><small>Ionic copy, wall clock</small></span>
-            {web ? <span className={styles.proofLoop}><b>{format(web, web.ionic)} vs {format(web, web.rn)}</b><small>production web build</small></span> : null}
+            <span className={styles.proofRn}><b>{effort.rn.days}+ days</b><small>React Native: {effort.rn.hoursRange[0]}+ hands-on hours, 8-hour days</small></span>
+            <span className={styles.proofIonic}><b>~{effort.ionic.days} days</b><small>Ionic copy: ~{effort.ionic.hours} h wall clock, AI agents in parallel</small></span>
+            {download ? <span className={styles.proofLoop}><b>{format(download, download.ionic)} vs {format(download, download.rn)}</b><small>first web download (gzip)</small></span> : null}
           </div>
           <div className={styles.ctas}>
             <Link className={styles.cta} href={LINKS.caseStudy}>Compare them side by side <ArrowUpRight size={17} aria-hidden="true" /></Link>
             <span className={styles.ghosts}>
-              <a className={styles.ghost} href={LINKS.ionic} target="_blank" rel="noreferrer">Open the Ionic app <ArrowUpRight size={14} aria-hidden="true" /></a>
-              <a className={styles.ghost} href={LINKS.rn} target="_blank" rel="noreferrer">Open the RN app <ArrowUpRight size={14} aria-hidden="true" /></a>
+              <a className={styles.ghost} href={LINKS.ionic} target="_blank" rel="noreferrer"><IonicMark decorative />Open the Ionic app <ArrowUpRight size={14} aria-hidden="true" /></a>
+              <a className={styles.ghost} href={LINKS.rn} target="_blank" rel="noreferrer"><ReactMark decorative />Open the RN app <ArrowUpRight size={14} aria-hidden="true" /></a>
             </span>
           </div>
         </div>
 
-        <div className={styles.visual} aria-label="React Native and Ionic compared: development time and the debugging feedback loop">
+        <div className={styles.visual} aria-label="React Native and Ionic compared: development time and what each web build ships">
           <PauseOffscreen />
           <div className={styles.visualHead}><span>Same machine · same commands · measured Dec 1, 2026</span><span className={styles.chip}>RN · Ionic</span></div>
 
           <div className={styles.scoreboard}>
-            <div className={styles.scoreRn}><span>React Native · built</span><strong>~{effort.rn.hours} h</strong><small>{effort.rn.sessions} sessions · {effort.rn.commits.toLocaleString("en-US")} commits</small></div>
-            <div className={styles.scoreIonic}><span>Ionic · copied</span><strong>{effort.ionic.hours} h</strong><small>{effort.ionic.commits} commits · one night</small></div>
+            <div className={styles.scoreRn}><span>React Native · built</span><strong>{effort.rn.days}+ days</strong><small>Jan → Dec · {effort.rn.sessions} work sessions · 8-hour days</small></div>
+            <div className={styles.scoreIonic}><span>Ionic · copied</span><strong>~{effort.ionic.days} days</strong><small>Nov 30 → Dec 1 · ~{effort.ionic.hours} h · AI agents</small></div>
           </div>
 
           <div className={styles.panel}>
@@ -112,7 +114,7 @@ export function StackCompareTeaser() {
           </div>
 
           <div className={styles.panel}>
-            <div className={styles.panelTitle}><span>The debugging loop: how long until you know a change works</span></div>
+            <div className={styles.panelTitle}><span>Measured on the same machine</span></div>
             {loop.map((row) => (
               <div key={row.label} className={styles.loopRow}>
                 <div className={styles.loopLabel}>{row.label}<small>{row.detail}</small></div>

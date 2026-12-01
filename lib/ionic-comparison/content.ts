@@ -18,13 +18,11 @@ export const stacks = [
 ];
 
 export const numbers = [
-  { value: "380 kB", label: "Ionic: initial download (gzip), 1.75 MB raw; every screen is a lazy chunk" },
-  { value: "3.8 MB", label: "React Native web: its largest JS bundle alone (gzip)" },
-  { value: "15 / 99", label: "Production dependencies: Ionic build vs the RN app" },
-  { value: "353 / 827", label: "Packages installed in node_modules" },
-  { value: "64", label: "Screens ported to Ionic so far (the RN product has 189 across brands)" },
-  { value: "8 s", label: "Production web build of the Ionic app on an M-series Mac" },
-];
+  { value: "420 kB", label: "Ionic: first download (gzip); every screen is its own lazy chunk" },
+  { value: "2.4 MB", label: "React Native web: its entry bundle (gzip), which also carries AI, import and scan features Ionic does not have" },
+  { value: "17 / 99", label: "Production dependencies declared: Ionic vs React Native" },
+  { value: "~48", label: "Screens that match one-to-one (RN 61 screens, Ionic 64 pages; the rest differ in scope)" },
+]
 
 export const security = [
   { area: "Passwords", choice: "Argon2id (m=19 MiB, t=2)", over: "bcrypt", why: "Memory-hard; 12–128 characters, breached-password list, never equal to the email." },

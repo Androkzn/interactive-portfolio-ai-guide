@@ -2,15 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { AnimationEvent, ComponentType, CSSProperties } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, GitCompareArrows } from "lucide-react";
 import { projects } from "@/lib/content";
 import type { Project } from "@/lib/content";
-import { CaseFileIcon, GaugeIcon, PhoneIcon, StopwatchIcon } from "./hero-explore-art";
+import { AngularLogo, AstroLogo, ClaudeLogo, CodexLogo, CursorLogo, GaugeIcon, IonicLogo, NextLogo, PhoneIcon, ReactLogo, SpringLogo, StopwatchIcon } from "./hero-explore-art";
 import styles from "./hero-explore.module.css";
 
-/** Rows in the order the spotlight visits them: race, challenge, projects, engineering work. */
+/** Rows in the order the spotlight visits them: stack compare, race, challenge, projects. */
 const ROWS = 4;
-const PROJECTS_ROW = 2;
+const PROJECTS_ROW = 3;
 
 const vars = (values: Record<string, number>) => values as CSSProperties;
 
@@ -98,15 +98,33 @@ export function HeroExplore({ onExplore, Logo }: Props) {
   return (
     <div ref={rootRef} className={`hero-stats ${styles.root}`} data-paused={paused ? "" : undefined} onAnimationIteration={onLap}>
       <span className="section-eyebrow"><ArrowRight size={15} aria-hidden="true" />Explore my work</span>
-      <a href="#performance-lab" className={styles.race} {...row(0)}>
-        <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<GaugeIcon /></span>
-        <span><strong>Watch a slow site get fast</strong><small>An Astro product site, diagnosed and fixed, then a Next.js rebuild that has to keep up. Three builds racing live in your browser.</small></span>
+      <a href="#stack-compare" className={styles.compare} {...row(0)}>
+        <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<span className={styles.compareMark}><GitCompareArrows size={22} strokeWidth={2.2} /></span></span>
+        <span><strong>One app, two stacks</strong><small>Symply Budget rebuilt from React Native in Ionic + Angular and Spring Boot: development time and the debugging loop, measured.</small>
+          <span className={styles.stack} aria-label="React Native to Ionic, Angular and Spring Boot">
+            <span className={styles.chip}><ReactLogo />React Native</span><span className={styles.to} aria-hidden="true">→</span>
+            <span className={styles.chip}><IonicLogo />Ionic</span><span className={styles.chip}><AngularLogo />Angular</span><span className={styles.chip}><SpringLogo />Spring Boot</span>
+          </span>
+        </span>
         {clock(0)}
       </a>
-      <a href="/work/technical-challenge/" className={styles.challenge} {...row(1)}>
-        <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<StopwatchIcon /><span className={styles.done}><Check size={10} strokeWidth={3.6} /></span></span>
-        <span><strong>Ship an AI product in one hour</strong><small>A timed technical challenge, step by step: requirements, tests, code, proof — and every decision.</small></span>
+      <a href="#performance-lab" className={styles.race} {...row(1)}>
+        <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<GaugeIcon /></span>
+        <span><strong>Watch a slow site get fast</strong><small>An Astro product site, diagnosed and fixed, then a Next.js rebuild that has to keep up. Three builds racing live in your browser.</small>
+          <span className={styles.stack} aria-label="Astro to Next.js">
+            <span className={styles.chip}><AstroLogo />Astro</span><span className={styles.to} aria-hidden="true">→</span><span className={styles.chip}><NextLogo />Next.js</span>
+          </span>
+        </span>
         {clock(1)}
+      </a>
+      <a href="/work/technical-challenge/" className={styles.challenge} {...row(2)}>
+        <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<StopwatchIcon /><span className={styles.done}><Check size={10} strokeWidth={3.6} /></span></span>
+        <span><strong>Ship an AI product in one hour</strong><small>A timed technical challenge, step by step: requirements, tests, code, proof — and every decision.</small>
+          <span className={styles.stack} aria-label="Built with Claude Code, Codex and Cursor">
+            <span className={styles.chip}><ClaudeLogo />Claude Code</span><span className={styles.chip}><CodexLogo />Codex</span><span className={styles.chip}><CursorLogo />Cursor</span>
+          </span>
+        </span>
+        {clock(2)}
       </a>
       <button className={styles.projects} onClick={() => onExplore()} data-app={app ?? undefined} {...row(PROJECTS_ROW)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">
@@ -127,11 +145,6 @@ export function HeroExplore({ onExplore, Logo }: Props) {
           </button>
         ))}
       </nav>
-      <a href="#engineering-work" className={styles.engineering} {...row(3)}>
-        <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<CaseFileIcon /></span>
-        <span><strong>Explore engineering work</strong><small>Product, AI, and engineering-tooling case studies.</small></span>
-        {clock(3)}
-      </a>
     </div>
   );
 }

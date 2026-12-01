@@ -76,3 +76,102 @@ export function CaseFileIcon() {
     </>
   );
 }
+
+/* ── Framework marks for the "Explore my work" rows (simplified, 16 px, brand colours). ── */
+
+export function ReactLogo() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="none" stroke="#149eca" strokeWidth="1.3">
+        <ellipse cx="12" cy="12" rx="10" ry="3.9" />
+        <ellipse cx="12" cy="12" rx="10" ry="3.9" transform="rotate(60 12 12)" />
+        <ellipse cx="12" cy="12" rx="10" ry="3.9" transform="rotate(120 12 12)" />
+      </g>
+      <circle cx="12" cy="12" r="2" fill="#149eca" />
+    </svg>
+  );
+}
+
+export function IonicLogo() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M19.6 6.3A9.3 9.3 0 1 1 17.7 4.4" fill="none" stroke="#3880ff" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="4.4" fill="#3880ff" />
+      <circle cx="19" cy="5" r="2.3" fill="#3880ff" />
+    </svg>
+  );
+}
+
+export function AngularLogo() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 1.5 2.4 5l1.5 12.6L12 22.5l8.1-4.9L21.6 5z" fill="#dd0031" />
+      <path d="M12 1.5v21l8.1-4.9L21.6 5z" fill="#c3002f" />
+      <path d="M12 4.3 6.2 17.4h2.2l1.2-2.9h4.8l1.2 2.9h2.2zm-1.6 8.3L12 8.7l1.6 3.9z" fill="#fff" />
+    </svg>
+  );
+}
+
+export function SpringLogo() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10.5" fill="#6db33f" />
+      <path d="M17.6 6.2c-1.3 2-3.6 3-6 3.1-2.7.1-4.6 2.1-4.6 4.8 0 1 .3 1.9.8 2.6.6-1.9 2.6-3.6 5.2-4.4-2.1 1.2-3.6 2.9-4.1 4.9 3.6 1.6 8-.7 8.8-4.7.4-2.2.2-4.4-.1-6.3z" fill="#fff" />
+    </svg>
+  );
+}
+
+export function AstroLogo() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9.4 3.2c.3-.6 1-.9 1.6-.9h2c.6 0 1.3.3 1.6.9l4.5 12.7c-1.8-1-4.1-1.6-7.1-1.6s-5.3.6-7.1 1.6z" fill="#17191e" />
+      <path d="M8.3 17.1c.6 1.6 1.8 2.6 3.3 3.6 0-1.3.6-1.9 1.4-1.9.9 0 1.3.7 1.2 1.9 1.6-.8 2.5-2.1 2.4-3.6-1.4.6-3 .9-4.3.9-1.4 0-2.8-.3-4-.9z" fill="#ff5d01" />
+    </svg>
+  );
+}
+
+export function NextLogo() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#111" />
+      <path d="M8.2 7.5v9M8.7 7.5l8 11.2M15.4 7.5v6.3" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/* ── Agent marks for the one-hour challenge row (simplified, 16 px). ── */
+
+export function ClaudeLogo() {
+  const rays = Array.from({ length: 12 }, (_, i) => i * 30);
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="#d97757">
+        {rays.map((deg) => <rect key={deg} x="11" y="1.6" width="2" height="9.4" rx="1" transform={`rotate(${deg} 12 12)`} />)}
+      </g>
+    </svg>
+  );
+}
+
+export function CodexLogo() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#111" />
+      <g fill="none" stroke="#fff" strokeWidth="1.4">
+        <ellipse cx="12" cy="12" rx="6.2" ry="2.9" />
+        <ellipse cx="12" cy="12" rx="6.2" ry="2.9" transform="rotate(60 12 12)" />
+        <ellipse cx="12" cy="12" rx="6.2" ry="2.9" transform="rotate(120 12 12)" />
+      </g>
+    </svg>
+  );
+}
+
+export function CursorLogo() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 1.8 21 7v10l-9 5.2L3 17V7z" fill="#111" />
+      <path d="M12 12 3 7l9-5.2L21 7z" fill="#4a4a4a" />
+      <path d="M12 12v10.2L3 17V7z" fill="#262626" />
+      <path d="M12 4.6 18.6 8.4 12 18.8z" fill="#fff" />
+    </svg>
+  );
+}
