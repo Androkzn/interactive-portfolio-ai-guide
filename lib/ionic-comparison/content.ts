@@ -52,6 +52,45 @@ export const deploy = [
   { path: "Secret Manager", role: "DB passwords, ES256 signing key, audit HMAC key — nothing in git" },
 ];
 
+export const acceptanceExamples = [
+  {
+    id: "AC-BUD-02",
+    title: "Transfers preserve budget totals",
+    expected: "Transfer $100 between accounts. Both balances change by $100 in opposite directions. Spending and income totals stay the same.",
+    evidence: "Budget rule test and user journey",
+  },
+  {
+    id: "AC-OFFLINE-01",
+    title: "Budgeting survives an offline restart",
+    expected: "Sign in, go offline and restart the app. Unlock it, add an expense and see the totals update while still offline.",
+    evidence: "Native app journey",
+  },
+  {
+    id: "AC-SYNC-01",
+    title: "Concurrent edits converge",
+    expected: "Make concurrent changes on two offline devices. After reconnecting, the resulting budget state must match exactly on both.",
+    evidence: "Two-client integration test",
+  },
+  {
+    id: "AC-AI-02",
+    title: "AI imports require confirmation",
+    expected: "Scan a receipt or import a document. The extracted data stays in a draft until confirmed. Canceling saves no changes.",
+    evidence: "Integration test and user journey",
+  },
+  {
+    id: "AC-ZK-01",
+    title: "Sync protects private data",
+    expected: "After sync, scan the server database and logs for readable amounts, payees, notes, categories, keys and recovery phrases. The scan must find none.",
+    evidence: "Security integration test",
+  },
+  {
+    id: "AC-WIDGET-01",
+    title: "Widget and Watch stay current",
+    expected: "Update the budget and verify that the widget and Apple Watch reflect the change. Switching household or currency must replace the old snapshot.",
+    evidence: "Native integration test",
+  },
+];
+
 export const verified = [
   { value: "2,192 / 2,192", label: "React Native client tests passing across 149 suites" },
   { value: "1,467 / 1,467", label: "React Native backend tests passing across 107 files" },

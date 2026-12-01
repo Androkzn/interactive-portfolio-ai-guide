@@ -82,7 +82,10 @@ export function StackCompareTeaser() {
           <div className={styles.proof}>
             <span className={styles.proofRn}><b>{effort.rn.days}+ days</b><small>React Native: {effort.rn.hoursRange[0]}+ hands-on hours, 8-hour days</small></span>
             <span className={styles.proofIonic}><b>~{effort.ionic.hours} hours</b><small>Elapsed time to the working Ionic build</small></span>
-            <span className={styles.proofLoop}><b>29 cases</b><small>Shared acceptance criteria</small></span>
+            <Link className={styles.proofLoop} href={`${LINKS.caseStudy}#acceptance-cases`}>
+              <b>29 acceptance cases</b>
+              <small>See what both apps must prove, from accurate balances to offline sync and Apple Watch updates.</small>
+            </Link>
           </div>
           <div className={styles.ctas}>
             <Link className={styles.cta} href={LINKS.caseStudy}>Read the migration case study <ArrowUpRight size={17} aria-hidden="true" /></Link>

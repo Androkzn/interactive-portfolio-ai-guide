@@ -12,6 +12,7 @@
 .numbers li:not(:nth-child(3n + 1)) { border-left: 1px solid #2b2d28; }
 .numbers b { color: #b9f26b; font-size: clamp(1.9rem, 3.4vw, 2.8rem); line-height: 1; letter-spacing: -.04em; }
 .numbers span { color: #cfd1c8; font-size: var(--text-small); }
+.caseId { display: block; margin-bottom: 8px; color: var(--violet); font: 700 var(--text-meta)/1.4 var(--font-code); }
 @media (max-width: 900px) {
   .demo { grid-template-columns: 1fr; }
   .phone { margin: 0 auto; width: 100%; height: 720px; }

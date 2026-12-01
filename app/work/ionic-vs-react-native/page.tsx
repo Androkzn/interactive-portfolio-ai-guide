@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Github, Mail, Phone } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import { contactUrl, emailUrl, githubUrl, phoneUrl } from "@/lib/site-links";
-import { deploy, implementationNotes, IONIC_EMBED_URL, IONIC_LIVE_URL, migration, next, numbers, RN_LIVE_URL, security, stacks, verified } from "@/lib/ionic-comparison/content";
+import { acceptanceExamples, deploy, implementationNotes, IONIC_EMBED_URL, IONIC_LIVE_URL, migration, next, numbers, RN_LIVE_URL, security, stacks, verified } from "@/lib/ionic-comparison/content";
 import styles from "@/components/technical-challenge/challenge-page.module.css";
 import own from "@/components/ionic-comparison/ionic.module.css";
 
@@ -79,9 +79,8 @@ export default function Page() {
           <h2 id="method-title">One baseline. Two implementations. One definition of done.</h2>
           <p className={styles.lede}>
             The original build took months of product discovery, design and refinement. For the migration, I could give
-            agents scoped implementation tasks with explicit expected outcomes. For example, a 100.00 transfer must update
-            both account balances and leave spending and income totals unchanged. That rule can be checked in either app,
-            even when each uses a different ledger implementation.
+            agents scoped implementation tasks with explicit expected outcomes and use those same outcomes to review the
+            work on both stacks.
           </p>
           <div className={styles.contrast} role="table" aria-label="Spec-driven development stages">
             <div className={styles.contrastHead} role="row">
@@ -162,13 +161,28 @@ export default function Page() {
           </div>
         </section>
 
-        <section className={styles.section} aria-labelledby="verified-title">
+        <section className={styles.section} id="acceptance-cases" aria-labelledby="verified-title">
           <p className={styles.eyebrow}>06 · Acceptance evidence</p>
-          <h2 id="verified-title">How we verify the same behavior on both stacks.</h2>
+          <h2 id="verified-title">What both apps must prove</h2>
           <p className={styles.lede}>
-            The automated suites below check each implementation. The shared matrix sets the release standard for both
-            products. Functional parity requires passing evidence for all 29 cases in both apps, including cases that
-            need signed devices, two installations or provider sandboxes.
+            Each of the 29 shared acceptance cases defines a scenario, an expected outcome and the evidence needed to
+            accept it. That gives AI agents a concrete target and engineers the same release criteria for React Native,
+            Ionic or a future Flutter implementation. The matrix also covers sign-in, recovery, accessibility and subscriptions.
+          </p>
+          <ul className={styles.moreExtras} aria-label="Examples from the shared acceptance matrix">
+            {acceptanceExamples.map(({ id, title, expected, evidence }) => (
+              <li key={id}>
+                <code className={own.caseId}>{id}</code>
+                <h3>{title}</h3>
+                <p>{expected}</p>
+                <div className={styles.fine}><b>Required evidence</b> · {evidence}</div>
+              </li>
+            ))}
+          </ul>
+          <h3 className={styles.subhead}>Recorded automated test results</h3>
+          <p className={styles.lede}>
+            These suites check parts of each implementation. Full parity requires passing evidence for all 29 cases in
+            both apps, including checks that need signed devices, two installations or provider sandboxes.
           </p>
           <ul className={styles.after}>
             {verified.map(({ value, label }) => <li key={label}><b>{value}</b><span>{label}</span></li>)}
