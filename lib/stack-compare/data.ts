@@ -69,8 +69,8 @@ export type LoopRow = {
  * under the same toolchain. Web payloads use each compiler's production output and disclose the different bundling.
  */
 export const loop: readonly LoopRow[] = [
-  { label: "Product source, lines", rn: 205.6, ionic: 55.0, unit: "kloc", detail: "same extension and generated/vendor exclusions · tests excluded" },
-  { label: "Production dependencies", rn: 90, ionic: 35, unit: "n", detail: "current package.json runtime dependencies" },
+  { label: "Client-repository source", rn: 205.6, ionic: 55.0, unit: "kloc", detail: "not a framework benchmark · RN includes local-first packages; Ionic API is separate" },
+  { label: "Production dependencies", rn: 90, ionic: 35, unit: "n", detail: "67 Expo/RN native packages vs 16 Capacitor/native · different packaging granularity" },
   { label: "Initial web payload", rn: 2446, ionic: 450, unit: "kB", detail: "RN main JS gzip vs Angular initial estimated transfer · production builds" },
   { label: "Type-check the app", rn: 13.6, ionic: 4.3, unit: "s", detail: "npm run typecheck · one successful local run" },
   { label: "Production web build", rn: 27.8, ionic: 19.0, unit: "s", detail: "expo export vs Angular bundle generation · one clean local run" },

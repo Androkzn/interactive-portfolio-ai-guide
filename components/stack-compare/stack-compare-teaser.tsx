@@ -64,7 +64,7 @@ export function StackCompareTeaser() {
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
         <div className="section-eyebrow"><GitCompareArrows size={14} aria-hidden="true" />My work</div>
         <h2 id="stack-compare-heading">One product, <em>two stacks.</em></h2>
-        <p className="workspace-heading-note">Symply Budget shipped in React Native after months of product work. I rebuilt it in Ionic + Angular with a Spring Boot backend to measure what a rewrite really costs once the product is known.</p>
+        <p className="workspace-heading-note">Symply Budget took months to define in React Native. I extracted one framework-neutral baseline, then used AI agents to rebuild the same requirements in Ionic + Angular and Spring Boot in about 20 hours.</p>
       </div>
 
       <div className={styles.card}>
@@ -72,13 +72,13 @@ export function StackCompareTeaser() {
           <div className={styles.kicker}><GitCompareArrows size={15} />Stack migration lab <span>React Native · Ionic 8</span></div>
           <div className={styles.question}>
             <span className={styles.logos}><ReactMark /><IonicMark /></span>
-            <span><small>The question</small><strong>What does a rewrite cost once the product exists?</strong></span>
+            <span><small>The question</small><strong>Can a specification make framework migration predictable?</strong></span>
           </div>
-          <h3 id="stack-compare-title">{effort.rn.days}+ days to find the product. <span>{effort.ionic.hours} hours to move it.</span> <em>The decisions were the expensive part.</em></h3>
+          <h3 id="stack-compare-title">{effort.rn.days}+ days to find the product. <span>{effort.ionic.hours} hours to move it.</span> <em>One baseline made the rewrite testable.</em></h3>
           <p>
-            The React Native build carried the expensive part: discovery, redesigns and debugging across {effort.rn.sessions} work
-            sessions. The Ionic copy started from a working product, so its spec, data shapes, demo household and design were
-            already decided. The rewrite was a translation, not an invention, and I measured where its time went.
+            I extracted 37 framework-neutral requirements and 29 shared acceptance cases from the working React Native
+            product. AI agents implemented that contract independently in Ionic, Angular and Spring Boot. The same approach
+            can target Flutter or native stacks because business acceptance—not source-code similarity—defines parity.
           </p>
           <div className={styles.proof}>
             <span className={styles.proofRn}><b>{effort.rn.days}+ days</b><small>React Native: {effort.rn.hoursRange[0]}+ hands-on hours, 8-hour days</small></span>

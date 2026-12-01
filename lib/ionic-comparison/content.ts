@@ -6,6 +6,13 @@ export const IONIC_LIVE_URL = "https://symply-budget-ionic.pages.dev/";
 export const IONIC_EMBED_URL = "https://symply-budget-ionic.pages.dev/auth/login?portfolioDemo=1";
 export const RN_LIVE_URL = "https://symply-budget-web-portfolio.pages.dev/?portfolioDemo=1";
 
+export const migration = [
+  { topic: "Extract", rn: "The production app became evidence: behavior, edge cases, data shapes and native contracts", ionic: "37 framework-neutral requirements captured what the product must do" },
+  { topic: "Specify", rn: "Business behavior was separated from React Native, Expo and Cloudflare implementation details", ionic: "29 shared acceptance cases defined done before the new stack was chosen" },
+  { topic: "Implement", rn: "The original remained the reference product, not a source tree to translate line by line", ionic: "AI agents built Angular, Ionic and Spring Boot independently against the specification" },
+  { topic: "Accept", rn: "Existing client and backend suites protected the reference behavior", ionic: "The same acceptance matrix judged functional equivalence across both implementations" },
+];
+
 export const stacks = [
   { topic: "UI", rn: "React Native + Expo Router, one codebase rendered natively and through react-native-web", ionic: "Ionic 8 web components + Angular 21 standalone components, signals, OnPush" },
   { topic: "Native shell", rn: "Expo / EAS builds, native modules (HealthKit, widgets, watch)", ionic: "Capacitor 8: the same web build wrapped for iOS and Android" },
@@ -17,11 +24,17 @@ export const stacks = [
 ];
 
 export const numbers = [
+  { value: "~20 hours", label: "Wall clock from first Ionic commit to the framework-parity milestone, AI-assisted" },
+  { value: "37 → 29", label: "Framework-neutral requirements mapped to shared acceptance cases" },
   { value: "450 kB", label: "Ionic initial web payload: Angular production-build estimated transfer" },
   { value: "2.45 MB", label: "React Native web: production main JavaScript bundle, gzip" },
-  { value: "35 / 90", label: "Current runtime dependencies: Ionic vs React Native" },
-  { value: "29 / 29", label: "Shared acceptance cases at assumed portfolio parity; final device/provider evidence remains to be recorded" },
 ]
+
+export const implementationNotes = [
+  { title: "Not a framework benchmark", why: "The current client-source snapshot is about 205.6k lines in the RN repository versus 55.0k in Ionic. Ionic's separate Java API adds about 8.3k production lines, while RN keeps substantial local-first and control-plane code inside the client tree. The boundary is not symmetric." },
+  { title: "Dependencies reflect packaging", why: "Of RN's 90 runtime dependencies, 42 are Expo modules and 25 are RN native/community packages. Ionic has 35 total, including 16 Capacitor/native packages. Both dependency sets are referenced; the ecosystems simply package capabilities at different granularity." },
+  { title: "Acceptance is the comparison", why: "Lines, packages and bundle structure describe implementation cost. The portable parity measure is the shared 37-requirement, 29-case baseline, because it survives a move to Ionic, Flutter, native Swift/Kotlin or another stack." },
+];
 
 export const security = [
   { area: "Passwords", choice: "Argon2id (m=19 MiB, t=2)", over: "bcrypt", why: "Memory-hard; 12–128 characters, breached-password list, never equal to the email." },

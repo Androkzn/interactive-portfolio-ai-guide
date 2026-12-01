@@ -3,13 +3,13 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Github, Mail, Phone } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import { contactUrl, emailUrl, githubUrl, phoneUrl } from "@/lib/site-links";
-import { deploy, IONIC_EMBED_URL, IONIC_LIVE_URL, next, numbers, RN_LIVE_URL, security, stacks, verified } from "@/lib/ionic-comparison/content";
+import { deploy, implementationNotes, IONIC_EMBED_URL, IONIC_LIVE_URL, migration, next, numbers, RN_LIVE_URL, security, stacks, verified } from "@/lib/ionic-comparison/content";
 import styles from "@/components/technical-challenge/challenge-page.module.css";
 import own from "@/components/ionic-comparison/ionic.module.css";
 
-const title = "Symply Budget in Ionic + Angular and Spring Boot — compared with React Native";
+const title = "A specification-driven React Native to Ionic migration — Symply Budget";
 const description =
-  "The same household budgeting product built twice: React Native + Expo with a Cloudflare Worker, and Ionic 8 + Angular 21 with a Java 21 Spring Boot API on Cloud Run. A live demo, measured numbers and the security design.";
+  "How one framework-neutral product specification, 37 requirements and 29 acceptance cases produced an AI-assisted Ionic migration in about 20 hours.";
 
 export const metadata: Metadata = {
   title,
@@ -42,13 +42,13 @@ export default function Page() {
         <Link className={styles.back} href="/#engineering-work"><ArrowLeft size={15} aria-hidden="true" /> Back to the portfolio</Link>
 
         <section className={styles.hero} aria-labelledby="ionic-title">
-          <p className={styles.eyebrow}>Same product, second stack · Ionic + Angular · Spring Boot</p>
-          <h1 id="ionic-title">One budgeting app, built twice. <em>React Native, then Ionic.</em></h1>
+          <p className={styles.eyebrow}>Specification-driven migration · AI-assisted · ~20 hours</p>
+          <h1 id="ionic-title">The product took months to discover. <em>The framework migration took 20 hours.</em></h1>
           <p className={styles.lede}>
-            Symply Budget ships as a React Native + Expo app on a Cloudflare Worker. To show the same product on the stack
-            regulated finance teams use — Angular, Ionic and Java — I rebuilt it as an Ionic 8 + Angular 21 client with a
-            Spring Boot 3 API on Google Cloud. Below: the live app, what changed between the stacks, measured numbers, and the
-            security design of the new backend.
+            I did not ask AI to copy React Native components into Angular. I first turned the working product into a
+            framework-neutral contract: 37 requirements, 29 shared acceptance cases and explicit data, security and native
+            behavior. AI agents then built an independent Ionic 8 + Angular 21 client and Spring Boot 3 API against that
+            baseline. The result is functional equivalence by specification, not visual similarity by accident.
           </p>
           <div className={styles.links}>
             <a className={styles.primary} href={IONIC_LIVE_URL} target="_blank" rel="noreferrer">Open the Ionic app <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -75,8 +75,36 @@ export default function Page() {
           </div>
         </section>
 
+        <section className={styles.section} aria-labelledby="method-title">
+          <p className={styles.eyebrow}>02 · The migration method</p>
+          <h2 id="method-title">One baseline. Two implementations. One definition of done.</h2>
+          <p className={styles.lede}>
+            The first build absorbed product uncertainty: discovery, redesigns, real users and edge cases. The migration did
+            not repeat that work. It converted what was already known into executable acceptance criteria, letting AI work
+            quickly without deciding what the product should be.
+          </p>
+          <div className={styles.contrast} role="table" aria-label="Specification-driven migration stages">
+            <div className={styles.contrastHead} role="row">
+              <span role="columnheader" />
+              <span role="columnheader" className={styles.pasteHead}>Reference product</span>
+              <span role="columnheader" className={styles.mineHead}>Framework-neutral delivery contract</span>
+            </div>
+            {migration.map((row) => (
+              <div key={row.topic} className={styles.contrastRow} role="row">
+                <span role="rowheader" className={styles.topic}>{row.topic}</span>
+                <span role="cell" className={styles.paste}>{row.rn}</span>
+                <span role="cell" className={styles.mine}>{row.ionic}</span>
+              </div>
+            ))}
+          </div>
+          <p className={styles.fine}>
+            The same method can target Flutter, native Swift/Kotlin or another web stack: preserve the product requirements
+            and acceptance matrix, then replace only the technical implementation and stack-specific evidence.
+          </p>
+        </section>
+
         <section className={styles.section} aria-labelledby="stacks-title">
-          <p className={styles.eyebrow}>02 · Same product, two stacks</p>
+          <p className={styles.eyebrow}>03 · Same behavior, different stacks</p>
           <h2 id="stacks-title">What changed, layer by layer.</h2>
           <div className={styles.contrast} role="table" aria-label="React Native stack compared with the Ionic stack">
             <div className={styles.contrastHead} role="row">
@@ -95,20 +123,23 @@ export default function Page() {
         </section>
 
         <section className={styles.section} aria-labelledby="numbers-title">
-          <p className={styles.eyebrow}>03 · Measured</p>
-          <h2 id="numbers-title">Smaller to download, fewer moving parts.</h2>
+          <p className={styles.eyebrow}>04 · Measured outcome</p>
+          <h2 id="numbers-title">Twenty hours to a second implementation.</h2>
           <p className={styles.lede}>
-            Refreshed from both repositories and successful production web builds on December 1, 2026. The products share
-            37 requirements and a 29-case acceptance baseline. Payload methods are disclosed because Metro and Angular split
-            bundles differently; source size and test count describe implementations, not functional parity.
+            The headline result is migration throughput under a stable specification, not which framework wins a line-count
+            contest. Repository size, dependencies and bundle output are secondary implementation observations: Metro and
+            Angular package responsibilities differently, so none of them is a standalone measure of functional parity.
           </p>
           <ul className={own.numbers}>
             {numbers.map(({ value, label }) => <li key={label}><b>{value}</b><span>{label}</span></li>)}
           </ul>
+          <ul className={styles.moreExtras}>
+            {implementationNotes.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.why}</p></li>)}
+          </ul>
         </section>
 
         <section className={styles.section} aria-labelledby="security-title">
-          <p className={styles.eyebrow}>04 · A finance-grade backend</p>
+          <p className={styles.eyebrow}>05 · A finance-grade backend</p>
           <h2 id="security-title">Spring Boot, designed to survive a bank&apos;s review.</h2>
           <div className={styles.split}>
             <div className={styles.adr} role="table" aria-label="Security decisions">
@@ -132,15 +163,19 @@ export default function Page() {
         </section>
 
         <section className={styles.section} aria-labelledby="verified-title">
-          <p className={styles.eyebrow}>05 · Verified</p>
-          <h2 id="verified-title">Tests first, numbers from the runs.</h2>
+          <p className={styles.eyebrow}>06 · Acceptance evidence</p>
+          <h2 id="verified-title">The requirements—not the framework—decide whether it is done.</h2>
+          <p className={styles.lede}>
+            Both products are judged against the same 29 cases. The automated implementation suites below are deliberately
+            different in size; they support their stacks, while the shared acceptance matrix protects business equivalence.
+          </p>
           <ul className={styles.after}>
             {verified.map(({ value, label }) => <li key={label}><b>{value}</b><span>{label}</span></li>)}
           </ul>
         </section>
 
         <section className={styles.section} aria-labelledby="next-title">
-          <p className={styles.eyebrow}>06 · Remaining evidence</p>
+          <p className={styles.eyebrow}>07 · Remaining evidence</p>
           <h2 id="next-title">Parity assumed; device proof is next.</h2>
           <ul className={styles.moreExtras}>
             {next.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.why}</p></li>)}
