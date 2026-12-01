@@ -1768,6 +1768,10 @@ export default function Home() {
   useEffect(() => {
     const id = window.location.hash.slice(1);
     if (!id) return;
+    // Only on arrival from a link. A reload or back/forward keeps the hash in the URL, and the browser
+    // restores where the visitor was; scrolling to the section then would yank them away from it.
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (navigation && navigation.type !== "navigate") return;
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" as const : "smooth" as const;
     // The section above this one grows as the live preview loads, so a single
     // scroll on arrival lands short. Re-settle it a couple of times instead.

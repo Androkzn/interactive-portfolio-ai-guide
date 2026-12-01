@@ -12,7 +12,7 @@ export const stacks = [
   { topic: "Native shell", rn: "Expo / EAS builds, native modules (HealthKit, widgets, watch)", ionic: "Capacitor 8: the same web build wrapped for iOS and Android" },
   { topic: "Navigation", rn: "Expo Router + typed navigators", ionic: "Angular Router + IonicRouteStrategy (native-like page stack, swipe back)" },
   { topic: "State", rn: "Zustand stores + TanStack Query", ionic: "Angular signals; one persisted collection per entity shared by every screen" },
-  { topic: "Local data", rn: "Encrypted SQLite ledger (Expo SQLite + AEAD)", ionic: "IndexedDB encrypted with AES-256-GCM under a PIN-wrapped key; end-to-end encrypted sync through the API mailbox" },
+  { topic: "Local data", rn: "Encrypted SQLite ledger (Expo SQLite + AEAD)", ionic: "IndexedDB per account; end-to-end encrypted sync through the API mailbox" },
   { topic: "Backend", rn: "Cloudflare Worker + D1 control plane", ionic: "Java 21 + Spring Boot 3 on Cloud Run, PostgreSQL 16 on Cloud SQL" },
   { topic: "Web delivery", rn: "Expo web export, Metro bundles", ionic: "Angular application builder (esbuild), lazy route chunks, service worker (PWA)" },
 ];
@@ -46,7 +46,7 @@ export const deploy = [
 export const verified = [
   { value: "170 + 2", label: "API unit, architecture (ArchUnit) and contract-conformance tests passing (+2 skipped)" },
   { value: "73 / 73", label: "API integration tests on Testcontainers PostgreSQL (authz matrix, rate limits, zero-knowledge scan)" },
-  { value: "102 / 102", label: "Client domain, crypto and sync-merge tests (money, HLC, envelopes, sealing, convergence)" },
+  { value: "93 / 93", label: "Client domain, crypto and sync-merge tests (money, HLC, envelopes, sealing, convergence)" },
   { value: "25", label: "Operations in the OpenAPI contract both sides are checked against" },
 ];
 

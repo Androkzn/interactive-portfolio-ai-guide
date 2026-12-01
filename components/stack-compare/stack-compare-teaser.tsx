@@ -8,13 +8,13 @@ import styles from "./stack-compare.module.css";
 function ReactMark() {
   return (
     <svg viewBox="0 0 48 48" role="img" aria-label="React Native">
-      <circle cx="24" cy="24" r="23" fill="#20232a" />
-      <g fill="none" stroke="#61dafb" strokeWidth="1.8">
+      <circle cx="24" cy="24" r="23" fill="#2a1d16" />
+      <g fill="none" stroke="#ff8a4c" strokeWidth="1.8">
         <ellipse cx="24" cy="24" rx="15" ry="5.8" />
         <ellipse cx="24" cy="24" rx="15" ry="5.8" transform="rotate(60 24 24)" />
         <ellipse cx="24" cy="24" rx="15" ry="5.8" transform="rotate(120 24 24)" />
       </g>
-      <circle cx="24" cy="24" r="2.6" fill="#61dafb" />
+      <circle cx="24" cy="24" r="2.6" fill="#ff8a4c" />
     </svg>
   );
 }
@@ -22,10 +22,10 @@ function ReactMark() {
 function IonicMark() {
   return (
     <svg viewBox="0 0 48 48" role="img" aria-label="Ionic">
-      <circle cx="24" cy="24" r="23" fill="#1b2434" />
-      <circle cx="24" cy="24" r="12.5" fill="none" stroke="#8fb8ff" strokeWidth="3.4" />
-      <circle cx="24" cy="24" r="5.6" fill="#8fb8ff" />
-      <circle cx="33.5" cy="14.5" r="3" fill="#8fb8ff" />
+      <circle cx="24" cy="24" r="23" fill="#231f3a" />
+      <circle cx="24" cy="24" r="12.5" fill="none" stroke="#b9aeff" strokeWidth="3.4" />
+      <circle cx="24" cy="24" r="5.6" fill="#b9aeff" />
+      <circle cx="33.5" cy="14.5" r="3" fill="#b9aeff" />
     </svg>
   );
 }
@@ -72,7 +72,7 @@ export function StackCompareTeaser() {
             <span className={styles.logos}><ReactMark /><IonicMark /></span>
             <span><small>The question</small><strong>What does a rewrite cost once the product exists?</strong></span>
           </div>
-          <h3 id="stack-compare-title">~{effort.rn.hours} hours to find the product.<br /><span>{effort.ionic.hours} hours to move it.</span><br /><em>~{ratio}× less.</em></h3>
+          <h3 id="stack-compare-title">~{effort.rn.hours} hours to find the product. <span>{effort.ionic.hours} hours to move it.</span> <em>~{ratio}× less.</em></h3>
           <p>
             The React Native build carried the expensive part: discovery, redesigns and debugging across {effort.rn.sessions} work
             sessions. The Ionic copy started from a working product, so its spec, data shapes, demo household and design were
@@ -85,8 +85,10 @@ export function StackCompareTeaser() {
           </div>
           <div className={styles.ctas}>
             <Link className={styles.cta} href={LINKS.caseStudy}>Compare them side by side <ArrowUpRight size={17} aria-hidden="true" /></Link>
-            <a className={styles.ghost} href={LINKS.ionic} target="_blank" rel="noreferrer">Open the Ionic app <ArrowUpRight size={14} aria-hidden="true" /></a>
-            <a className={styles.ghost} href={LINKS.rn} target="_blank" rel="noreferrer">Open the RN app <ArrowUpRight size={14} aria-hidden="true" /></a>
+            <span className={styles.ghosts}>
+              <a className={styles.ghost} href={LINKS.ionic} target="_blank" rel="noreferrer">Open the Ionic app <ArrowUpRight size={14} aria-hidden="true" /></a>
+              <a className={styles.ghost} href={LINKS.rn} target="_blank" rel="noreferrer">Open the RN app <ArrowUpRight size={14} aria-hidden="true" /></a>
+            </span>
           </div>
         </div>
 
@@ -117,7 +119,7 @@ export function StackCompareTeaser() {
                 <LoopBars row={row} />
               </div>
             ))}
-            <div className={styles.legend}><span><i style={{ background: "#61dafb" }} />React Native</span><span><i style={{ background: "#8fb8ff" }} />Ionic</span></div>
+            <div className={styles.legend}><span><i style={{ background: "#ff8a4c" }} />React Native</span><span><i style={{ background: "#b9aeff" }} />Ionic</span></div>
           </div>
 
           <div className={styles.split}>

@@ -1,6 +1,6 @@
 /**
  * React Native vs Ionic: the numbers behind the homepage section and /work/ionic-vs-react-native/.
- * Measured 2026-12-01 on one MacBook (Apple silicon), same commands, one run each, cold caches where stated.
+ * Measured 2026-12-01 on one MacBook (Apple silicon), same commands, median of 3 sequential runs, cold where stated.
  *
  * Effort is normalised the same way for both repositories: commits closer than 90 minutes form one work session,
  * and each session gets 30 minutes of lead-in before its first commit (scripts/… in the case study explains it).
@@ -12,6 +12,8 @@
 export const effort = {
   rn: {
     hours: 430,
+    /** The same estimator with a 60–180 min session gap and 15–45 min lead-in: 305–592 h. */
+    hoursRange: [300, 600],
     sessions: 234,
     commits: 1167,
     span: "Jan 19 → Dec 1, 2026",
@@ -23,7 +25,18 @@ export const effort = {
     commits: 29,
     span: "Nov 30, 18:20 → Dec 1, 06:51",
     note: "A copy of a working product: spec, data shapes, design tokens and demo data already decided",
+    /** Human wall-clock hours. The screen port ran as parallel AI agents, so machine-hours were higher. */
+    aiAssisted: true,
   },
+} as const;
+
+/**
+ * What each check had to process, so raw times can be read per unit of code. TypeScript/TSX lines outside tests
+ * (RN: src + app + packages, every brand; Ionic: src/app). Counted with `wc -l`.
+ */
+export const scope = {
+  rn: { screens: 189, linesK: 548 },
+  ionic: { screens: 64, linesK: 40.5 },
 } as const;
 
 /** Where the Ionic hours went, in order (from its commit log). */
@@ -33,7 +46,6 @@ export const ionicPhases = [
   { label: "Spring Boot API", detail: "25 operations, 243 tests" },
   { label: "Auth + data", detail: "sign-up, tokens, one shared store" },
   { label: "E2EE sync", detail: "sealed ops, signed, merged by HLC" },
-  { label: "PIN vault", detail: "encryption at rest" },
   { label: "RN parity", detail: "same guest, same data, same login" },
 ] as const;
 
@@ -48,11 +60,11 @@ export type LoopRow = {
 
 /** The debugging loop: how long each check takes before you know whether a change worked. */
 export const loop: readonly LoopRow[] = [
-  { label: "Type-check the app", rn: 44.5, ionic: 2.1, unit: "s", detail: "tsc --noEmit, whole project" },
-  { label: "Run every unit test", rn: 493, ionic: 1.2, unit: "s", detail: "17,139 Jest tests vs 102 Vitest tests" },
-  { label: "Production web build", rn: 99.9, ionic: 9.3, unit: "s", detail: "expo export vs ng build" },
-  { label: "iOS debug build, cold", rn: 0, ionic: 0, unit: "s", detail: "xcodebuild, simulator, empty DerivedData" },
-  { label: "Android debug build", rn: 0, ionic: 0, unit: "s", detail: "gradle clean assembleDebug, no build cache" },
+  { label: "Type-check the app", rn: 43.4, ionic: 2.5, unit: "s", detail: "tsc --noEmit, whole project · median of 3" },
+  { label: "Unit tests, Budget scope", rn: 0, ionic: 1.2, unit: "s", detail: "same features only · RN re-measuring after its Budget-only cleanup" },
+  { label: "Production web build", rn: 99.9, ionic: 10.0, unit: "s", detail: "expo export vs ng build · Ionic median of 3" },
+  { label: "iOS debug build, cold", rn: 0, ionic: 15.4, unit: "s", detail: "xcodebuild, simulator, empty DerivedData · Ionic median of 3" },
+  { label: "Android debug build", rn: 766.4, ionic: 17.3, unit: "s", detail: "gradle clean assembleDebug, no build cache · Ionic median of 3, RN 1 run" },
   { label: "First download (gzip)", rn: 3755, ionic: 420, unit: "kB", detail: "JavaScript the web app loads before it can paint" },
 ];
 
