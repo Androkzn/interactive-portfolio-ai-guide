@@ -1,6 +1,4 @@
-/* React Native vs Ionic: the first section on the homepage. Same card language as the performance lab below it.
-   React Native is orange and Ionic violet everywhere (distinct at a glance; brand cyan/blue blended together).
-   (dark card, copy left, live visual right); its own accents: React cyan, Ionic blue, lime for the verdict. */
+/* The migration teaser shares its dark card styling with the performance lab below it. */
 .section { padding: clamp(56px, 7vw, 100px) var(--gutter) 0; }
 .sectionHeading { max-width: 1540px; margin: 0 auto 24px; }
 .card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(32px, 4.5vw, 72px); align-items: start; max-width: 1540px; margin: 0 auto; padding: clamp(26px, 4vw, 58px); color: #f5f4ee; border: 1px solid #272925; border-radius: 30px; overflow: hidden; background: radial-gradient(700px 360px at 0% 0%, #ff8a4c1c, transparent 64%), radial-gradient(760px 360px at 100% 100%, #8172ff2e, transparent 62%), #151614; box-shadow: 0 28px 80px #1c1d1814; }
@@ -19,14 +17,10 @@
 .copy h3 span { color: #b9aeff; }
 .copy h3 em { color: #d4ff76; font-style: normal; }
 .copy p { max-width: 52ch; margin: 20px 0 0; color: #cfd1c8; font-size: var(--text-lead); line-height: 1.5; }
-/* Proof chips share each row: a chip that wraps alone fills its row instead of leaving a ragged gap. */
-.proof { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; max-width: 640px; margin-top: 22px; }
-.proof > :is(span, a) { display: grid; flex: 1 1 auto; gap: 5px; min-width: 140px; padding: 10px 12px; border: 1px solid #393c36; border-radius: 12px; background: #20221f; }
-.proof b { font: 800 var(--text-lead)/1 var(--font-code); white-space: nowrap; }
+.proof { display: grid; gap: 5px; width: 100%; max-width: 640px; margin-top: 22px; padding: 10px 12px; border: 1px solid #393c36; border-radius: 12px; background: #20221f; }
+.proof b { color: #d4ff76; font: 800 var(--text-lead)/1 var(--font-code); text-decoration: underline; text-underline-offset: .18em; }
 .proof small { color: #9ca096; font-size: var(--text-meta); }
-.proofRn b { color: #ff8a4c; } .proofIonic b { color: #b9aeff; } .proofLoop b { color: #d4ff76; }
-.proofLoop b { white-space: normal; text-decoration: underline; text-underline-offset: .18em; }
-.proofLoop:hover, .proofLoop:focus-visible { outline: 2px solid #d4ff76; outline-offset: 2px; }
+.proof:hover, .proof:focus-visible { outline: 2px solid #d4ff76; outline-offset: 2px; }
 .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 26px; }
 .ghosts { display: flex; flex-wrap: wrap; gap: 10px 18px; }
 .cta { display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 12px 22px; color: #111; border-radius: 14px; background: linear-gradient(135deg, #d4ff76, #a8f07a); font-weight: 800; box-shadow: 0 10px 30px #d4ff7630; transition: transform .2s ease, box-shadow .2s ease; }
@@ -35,45 +29,44 @@
 .ghost > svg:first-child { width: 22px; height: 22px; flex: none; margin-right: 2px; }
 .ghost:hover { color: #fff; border-color: #fff; }
 
-.visual { position: relative; display: grid; gap: 14px; container-type: inline-size; padding: clamp(17px, 2.2vw, 26px); border: 1px solid #3a3d37; border-radius: 23px; background: linear-gradient(145deg, #111310, #171917); box-shadow: inset 0 1px #ffffff08, 0 30px 60px #0004; overflow: hidden; }
-.visual:not([data-live]) *, .visual:not([data-live]) *::before, .visual:not([data-live]) *::after { animation-play-state: paused !important; }
-.visual::before { content: ""; position: absolute; width: 280px; height: 280px; right: -120px; top: -150px; border-radius: 50%; background: #8172ff22; filter: blur(18px); }
-.visualHead { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #989c92; font: 700 var(--text-micro)/1.2 var(--font-code); letter-spacing: .04em; text-transform: uppercase; }
-.chip { display: flex; flex: none; align-items: center; gap: 6px; padding: 5px 9px; white-space: nowrap; color: #eee; border: 1px solid #45483f; border-radius: 999px; background: #222420; text-transform: none; }
+.visual {
+  display: grid;
+  gap: 14px;
+  padding: clamp(17px, 2.2vw, 26px);
+  border: 1px solid #3a3d37;
+  border-radius: 23px;
+  background: radial-gradient(260px 180px at 100% 0%, #8172ff19, transparent), #141614;
+  box-shadow: inset 0 1px #ffffff08, 0 30px 60px #0004;
+}
 
-.scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.panel { min-width: 0; padding: clamp(14px, 1.75vw, 22px); border: 1px solid #34372f; border-radius: 15px; background: #191b18; }
+.panelTitle { margin: 0 0 14px; color: #f5f4ee; font-size: var(--text-body); font-weight: 800; }
+
+.workflow { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.workflow li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start; }
+.workflow li + li { padding-top: 14px; border-top: 1px solid #34372f; }
+.workflow svg {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border: 1px solid #4a416d;
+  border-radius: 10px;
+  color: #c8bdff;
+  background: #29233a;
+}
+.workflow h5 { margin: 0; color: #f5f4ee; font-size: var(--text-meta); font-weight: 800; }
+.workflow p { margin: 4px 0 0; color: #b5b9b0; font-size: var(--text-meta); line-height: 1.45; }
+
+.scoreboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .scoreboard > div { display: grid; gap: 4px; padding: 13px 14px; border: 1px solid #34372f; border-radius: 15px; background: #1c1e1b; }
 .scoreboard span { font-size: var(--text-meta); font-weight: 800; }
 .scoreboard strong { font: 800 clamp(25px, 2.3vw, 37px)/1 var(--font-code); }
 .scoreboard small { color: #858980; font: 600 var(--text-micro)/1.3 var(--font-code); text-transform: uppercase; }
-.scoreRn { color: #ff8a4c; } .scoreIonic { color: #b9aeff; box-shadow: inset 0 0 34px #8172ff12; }
 .scoreboard .scorePassed { border-color: #3d4a26; background: #1d2415; }
 .scorePassed strong { color: #d4ff76; }
 .scorePassed small { color: #b5bcaa; }
 .acceptanceNote { margin: 12px 0 0; color: #b5bcaa; font-size: var(--text-meta); line-height: 1.45; }
 
-.panel { min-width: 0; padding: 14px; border: 1px solid #34372f; border-radius: 15px; background: #191b18; }
-.panelTitle { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; color: #c8cbc2; font-size: var(--text-meta); font-weight: 800; }
-.panelTitle b { color: #d4ff76; font: 800 var(--text-micro)/1 var(--font-code); }
-
-/* Timeline: the RN lane spans the year; the Ionic lane is a sliver, zoomed underneath into its phases. */
-.lane { display: grid; grid-template-columns: 7ch 1fr; align-items: center; gap: 8px; margin-bottom: 9px; color: #858980; font: 600 var(--text-micro)/1 var(--font-code); }
-.track { position: relative; height: 12px; border-radius: 999px; background: #292c27; overflow: hidden; }
-.track i { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; transform-origin: left center; animation: grow 9s ease-out infinite; }
-.barRn { background: repeating-linear-gradient(90deg, #a34f2b 0 7px, #ff8a4c 7px 9px); }
-.barIonic { background: #b9aeff; min-width: 4px; }
-.months { display: grid; grid-template-columns: repeat(12, 1fr); margin: 0 0 12px 7ch; padding-left: 8px; color: #61646a; font: 600 9px/1 var(--font-code); }
-.zoom { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
-.zoom span { position: relative; padding: 5px 7px; color: #ddd8ff; border: 1px solid #3d3766; border-radius: 7px; background: #1d1a30; font: 600 var(--text-micro)/1 var(--font-code); opacity: 0; animation: phaseIn 9s ease-out infinite; animation-delay: calc(var(--i) * .35s); }
-
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.tags { display: flex; flex-wrap: wrap; gap: 5px; }
-.tags span { padding: 4px 6px; color: #aeb1a8; border: 1px solid #363933; border-radius: 6px; background: #21231f; font: 600 var(--text-micro)/1 var(--font-code); }
-.tagsKept span { color: #d4ff76; border-color: #3d4a26; background: #1d2415; }
-
-@keyframes grow { 0% { transform: scaleX(0); } 18%, 100% { transform: scaleX(1); } }
-@keyframes phaseIn { 0%, 20% { opacity: 0; transform: translateY(4px); } 30%, 100% { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .track i, .zoom span { animation: none; opacity: 1; } }
 @media (min-width: 1181px) { .copy { position: sticky; top: 96px; } }
 @media (max-width: 1180px) { .card { grid-template-columns: 1fr; } .copy p { max-width: 62ch; } }
-@media (max-width: 560px) { .split, .scoreboard { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .scoreboard { grid-template-columns: 1fr; } }

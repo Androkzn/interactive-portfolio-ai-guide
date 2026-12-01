@@ -1,9 +1,7 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowUpRight, GitCompareArrows } from "lucide-react";
-import { PauseOffscreen } from "@/components/pause-offscreen";
+import { ArrowUpRight, ClipboardCheck, FileText, GitCompareArrows, Layers } from "lucide-react";
 import { automatedTestRuns } from "@/lib/ionic-comparison/content";
-import { carried, effort, ionicPhases, LINKS, rewritten } from "@/lib/stack-compare/data";
+import { effort, LINKS } from "@/lib/stack-compare/data";
 import styles from "./stack-compare.module.css";
 
 /** `decorative` hides a mark from assistive tech where the text beside it already names the stack. */
@@ -32,11 +30,7 @@ function IonicMark({ decorative = false }: { decorative?: boolean }) {
   );
 }
 
-const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
-
 export function StackCompareTeaser() {
-  // The Ionic lane on the year axis: about a day of a year is a sliver; drawn at its true width with a 4px floor.
-  const ionicWidth = `${((effort.ionic.hours / 24) / 365) * 100}%`;
   return (
     <section className={styles.section} id="stack-compare" aria-labelledby="stack-compare-heading">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
@@ -52,20 +46,21 @@ export function StackCompareTeaser() {
             <span className={styles.logos}><ReactMark /><IonicMark /></span>
             <span><small>The approach</small><strong>Spec-driven development (SDD)</strong></span>
           </div>
-          <h3 id="stack-compare-title">I rebuilt Symply Budget <em>in about 20 hours.</em></h3>
+          <h3 id="stack-compare-title">One product spec guided <em>the Symply Budget rebuild.</em></h3>
           <p>
-            I use the same approach even on a stack I know less well. I define what the app must do, choose the
-            architecture, and give AI agents focused tasks. I then check their work against shared acceptance criteria
-            for the behavior users depend on, from offline budgeting to encrypted sync.
+            I wanted to see whether a shared product specification could guide AI agents through a rebuild on a stack
+            I knew less well. I documented the app’s expected behavior, chose the architecture, and gave the agents
+            focused tasks. They built the Ionic client and Spring Boot API in parallel. I reviewed the build against
+            shared acceptance cases for features like offline budgeting and encrypted sync.
           </p>
-          <div className={styles.proof}>
-            <span className={styles.proofRn}><b>{effort.rn.days}+ days</b><small>React Native: {effort.rn.hoursRange[0]}+ hands-on hours, 8-hour days</small></span>
-            <span className={styles.proofIonic}><b>~{effort.ionic.hours} hours</b><small>Elapsed time to the working Ionic build</small></span>
-            <Link className={styles.proofLoop} href={`${LINKS.caseStudy}#acceptance-cases`}>
-              <b>29 acceptance cases</b>
-              <small>See what both apps must prove, from accurate balances to offline sync and Apple Watch updates.</small>
-            </Link>
-          </div>
+          <p>
+            The original React Native app represents an estimated {effort.rn.days}+ eight-hour workdays. Using that app
+            as a reference, the agents reached a working Ionic build in about {effort.ionic.hours} hours of elapsed time.
+          </p>
+          <Link className={styles.proof} href={`${LINKS.caseStudy}#acceptance-cases`}>
+            <b>29 acceptance cases</b>
+            <small>See what both apps must prove, from accurate balances to offline sync and Apple Watch updates.</small>
+          </Link>
           <div className={styles.ctas}>
             <Link className={styles.cta} href={LINKS.caseStudy}>See how the migration worked <ArrowUpRight size={17} aria-hidden="true" /></Link>
             <span className={styles.ghosts}>
@@ -75,27 +70,36 @@ export function StackCompareTeaser() {
           </div>
         </div>
 
-        <div className={styles.visual} aria-label="Development timeline and automated test results">
-          <PauseOffscreen />
-          <div className={styles.visualHead}><span>Migration snapshot · Dec 1, 2026</span><span className={styles.chip}>RN · Ionic</span></div>
-
-          <div className={styles.scoreboard}>
-            <div className={styles.scoreRn}><span>Original product development</span><strong>{effort.rn.days}+ days</strong><small>Estimated effort from {effort.rn.sessions} work sessions</small></div>
-            <div className={styles.scoreIonic}><span>Ionic implementation</span><strong>~{effort.ionic.hours} hours</strong><small>Elapsed time with agents working in parallel</small></div>
+        <section className={styles.visual} aria-label="Migration workflow and test results">
+          <div className={styles.panel}>
+            <h4 className={styles.panelTitle}>How the spec guided the rebuild</h4>
+            <ol className={styles.workflow} role="list">
+              <li>
+                <FileText aria-hidden="true" />
+                <div>
+                  <h5>Define the behavior</h5>
+                  <p>37 requirements covered budget rules, offline use, and what the server could store.</p>
+                </div>
+              </li>
+              <li>
+                <Layers aria-hidden="true" />
+                <div>
+                  <h5>Build in parallel</h5>
+                  <p>Agents built the Ionic client and implemented the Spring Boot API against an OpenAPI contract.</p>
+                </div>
+              </li>
+              <li>
+                <ClipboardCheck aria-hidden="true" />
+                <div>
+                  <h5>Check the same scenarios</h5>
+                  <p>One shared case checks that you can add an expense and see totals update after an offline restart.</p>
+                </div>
+              </li>
+            </ol>
           </div>
 
           <div className={styles.panel}>
-            <div className={styles.panelTitle}><span>Development timeline, 2026</span></div>
-            <div className={styles.months} aria-hidden="true">{MONTHS.map((m, i) => <span key={i}>{m}</span>)}</div>
-            <div className={styles.lane}><span>RN</span><div className={styles.track}><i className={styles.barRn} style={{ "--w": "91.5%" } as CSSProperties} /></div></div>
-            <div className={styles.lane}><span>Ionic</span><div className={styles.track}><i className={styles.barIonic} style={{ "--w": ionicWidth, marginLeft: "91%" } as CSSProperties} /></div></div>
-            <div className={styles.zoom} aria-label="Where the Ionic hours went">
-              {ionicPhases.map((p, i) => <span key={p.label} title={p.detail} style={{ "--i": i } as CSSProperties}>{p.label}</span>)}
-            </div>
-          </div>
-
-          <div className={styles.panel}>
-            <div className={styles.panelTitle}>Recorded client and backend test pass rate</div>
+            <h4 className={styles.panelTitle}>Recorded automated tests</h4>
             <div className={styles.scoreboard}>
               {automatedTestRuns.map(({ stack, suites }) => {
                 const passed = suites.reduce((sum, suite) => sum + suite.passed, 0);
@@ -104,29 +108,17 @@ export function StackCompareTeaser() {
                 return (
                   <div key={stack} className={passed === total ? styles.scorePassed : undefined}>
                     <span>{stack}</span>
-                    <strong>{Math.floor((passed / total) * 100)}%</strong>
-                    <small>{passed.toLocaleString("en-US")} / {total.toLocaleString("en-US")} passed</small>
+                    <strong>{passed.toLocaleString("en-US")}</strong>
+                    <small>of {total.toLocaleString("en-US")} tests passed</small>
                   </div>
                 );
               })}
             </div>
             <p className={styles.acceptanceNote}>
-              A 100% functional match requires passing all 29 shared acceptance cases on both stacks. The case study tracks
-              the remaining device and provider checks.
+              Device and third-party provider acceptance checks are still pending.
             </p>
           </div>
-
-          <div className={styles.split}>
-            <div className={styles.panel}>
-              <div className={styles.panelTitle}><span>Shared delivery contract</span></div>
-              <div className={`${styles.tags} ${styles.tagsKept}`}>{carried.map((t) => <span key={t}>{t}</span>)}</div>
-            </div>
-            <div className={styles.panel}>
-              <div className={styles.panelTitle}><span>Independently implemented</span></div>
-              <div className={styles.tags}>{rewritten.map((t) => <span key={t}>{t}</span>)}</div>
-            </div>
-          </div>
-        </div>
+        </section>
       </div>
     </section>
   );
