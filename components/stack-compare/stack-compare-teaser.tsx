@@ -63,7 +63,7 @@ export function StackCompareTeaser() {
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
         <div className="section-eyebrow"><GitCompareArrows size={14} aria-hidden="true" />My work</div>
         <h2 id="stack-compare-heading">One product, <em>two stacks.</em></h2>
-        <p className="workspace-heading-note">I used the working React Native app to define what Symply Budget must do, then used that specification to guide a second implementation in Ionic, Angular and Spring Boot.</p>
+        <p className="workspace-heading-note">I rebuilt my React Native budgeting app with Ionic and Angular for the client and Spring Boot for the API.</p>
       </div>
 
       <div className={styles.card}>
@@ -73,11 +73,11 @@ export function StackCompareTeaser() {
             <span className={styles.logos}><ReactMark /><IonicMark /></span>
             <span><small>The approach</small><strong>Spec-driven development (SDD)</strong></span>
           </div>
-          <h3 id="stack-compare-title">Could AI rebuild a budgeting app <em>and get the balances right?</em></h3>
+          <h3 id="stack-compare-title">I rebuilt Symply Budget <em>in about 20 hours.</em></h3>
           <p>
-            I used one product spec to guide AI agents from a working React Native app to a working Ionic build in about
-            20 hours. Start with a $100 transfer. Both balances should change, while spending and income totals should
-            stay the same. It’s one of the checks that React Native, Ionic and a future Flutter app can all share.
+            I give AI agents clearly scoped tasks from one product spec and check their work against shared acceptance
+            criteria. That lets me work on a stack I know less well while checking the behavior users rely on, from
+            offline budgeting to encrypted sync. I can use the same approach for a Flutter version.
           </p>
           <div className={styles.proof}>
             <span className={styles.proofRn}><b>{effort.rn.days}+ days</b><small>React Native: {effort.rn.hoursRange[0]}+ hands-on hours, 8-hour days</small></span>

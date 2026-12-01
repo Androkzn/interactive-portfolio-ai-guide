@@ -43,11 +43,11 @@ export default function Page() {
 
         <section className={styles.hero} aria-labelledby="ionic-title">
           <p className={styles.eyebrow}>Spec-driven development (SDD) · React Native to Ionic</p>
-          <h1 id="ionic-title">How I used AI to migrate Symply Budget <em>with one definition of done.</em></h1>
+          <h1 id="ionic-title">How I rebuilt Symply Budget <em>in about 20 hours.</em></h1>
           <p className={styles.lede}>
-            I captured the behavior of the working React Native app in 37 framework-neutral requirements and 29 acceptance
-            cases. I used that baseline to guide AI agents building an Ionic and Angular client with a Spring Boot API.
-            Each implementation can make its own architectural choices, and both have to satisfy the same product contract.
+            I used 37 product requirements and 29 acceptance cases to split the migration into tasks for AI agents. They
+            worked in parallel on an Ionic and Angular client and a Spring Boot API. The working build gave me a second
+            implementation to check against the same requirements for budgeting, offline use and encrypted sync.
           </p>
           <div className={styles.links}>
             <a className={styles.primary} href={IONIC_LIVE_URL} target="_blank" rel="noreferrer">Open the Ionic app <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -97,9 +97,9 @@ export default function Page() {
             ))}
           </div>
           <p className={styles.fine}>
-            A Flutter or native Swift/Kotlin implementation could reuse the same business rules, security requirements and
-            acceptance cases. Each stack needs its own runnable checks. Comparable quality comes from meeting the same
-            criteria and recording passing evidence on the target platform.
+            When I have less experience with a framework, I can learn its conventions for navigation, storage and
+            native integrations while keeping the expected product behavior fixed. A Flutter or native Swift/Kotlin
+            build could use the same business rules and acceptance cases, with runnable checks for its own platform.
           </p>
         </section>
 
