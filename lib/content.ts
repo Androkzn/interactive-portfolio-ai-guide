@@ -49,7 +49,9 @@ export const projects: Project[] = [
     accent: "teal",
     originalPlatforms: ["Web"],
     runtimeLabel: "Production build · Kubernetes + Helm · Cloudflare Tunnel · admin behind Cloudflare Access",
-    webPreviewUrl: "https://pht-demo.andreitekhtelev.dev/",
+    // Bypass an older installed Angular service worker so the portfolio frame
+    // always opens the UI release currently deployed for this case study.
+    webPreviewUrl: "https://pht-demo.andreitekhtelev.dev/?ngsw-bypass=true&portfolioRelease=210d544",
     status: "pilot",
     scenario: { title: "Book a first consultation", description: "Walk the live site from the practice's services to a free time slot, in English, Russian or Ukrainian.", action: "Start booking flow" },
     checkpoints: [
