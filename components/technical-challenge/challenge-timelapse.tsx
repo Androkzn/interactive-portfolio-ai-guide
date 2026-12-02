@@ -46,6 +46,8 @@ const PARTICLES = Array.from({ length: 24 }, (_, i) => i);
 const DEADLINE = chapterStarts[chapters.findIndex(({ hour }) => hour === 2)] - 0.001;
 const BONUS_RESULT = chapterStarts[chapters.findIndex(({ hour }) => hour === 3)] - 0.001;
 const CHECKPOINTS = [DEADLINE, BONUS_RESULT];
+const BONUS_CUE_MS = 4500;
+const BONUS_AUTOPLAY_MS = 15000;
 
 function tileText(tile: TileState): string | null {
   if (tile.score) return `${tile.score[0]}/${tile.score[1]}`;
@@ -554,7 +556,9 @@ export function ChallengeTimelapse() {
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [introTyped, setIntroTyped] = useState(false);
   const [introReminder, setIntroReminder] = useState(false);
+  const [bonusCue, setBonusCue] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
+  const playControl = useRef<HTMLButtonElement>(null);
   const focusPlayback = useRef(false);
   const position = useRef(0);
   const preloaded = useRef(false);
@@ -620,6 +624,55 @@ export function ChallengeTimelapse() {
   const snap = snapshot(seconds);
   const { chapter, index } = snap;
   const atDeadline = seconds === DEADLINE;
+  useEffect(() => {
+    const stage = rootRef.current;
+    const button = playControl.current;
+    if (!atDeadline || playing || !stage || !button) return;
+
+    let armed = false;
+    let cancelled = false;
+    let cueTimer = 0;
+    let playTimer = 0;
+    const clearTimers = () => {
+      window.clearTimeout(cueTimer);
+      window.clearTimeout(playTimer);
+    };
+    const cancel = () => {
+      if (!armed || cancelled) return;
+      cancelled = true;
+      clearTimers();
+      setBonusCue(false);
+    };
+    const arm = () => {
+      if (armed || document.hidden) return;
+      const active = document.activeElement;
+      if (active && active !== button && stage.contains(active) && active.matches(":focus-visible")) return;
+      armed = true;
+      cueTimer = window.setTimeout(() => setBonusCue(true), BONUS_CUE_MS);
+      playTimer = window.setTimeout(() => setPlaying(true), BONUS_AUTOPLAY_MS);
+    };
+    const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((entries) => {
+      const entry = entries.at(-1);
+      if (entry && entry.intersectionRatio >= 0.5) arm();
+      else cancel();
+    }, { threshold: 0.5 }) : null;
+    const cancelIfHidden = () => { if (document.hidden) cancel(); };
+    const readingEvents = ["pointerdown", "click", "focusin", "wheel"] as const;
+    readingEvents.forEach((event) => stage.addEventListener(event, cancel, { passive: true }));
+    document.addEventListener("keydown", cancel, true);
+    document.addEventListener("visibilitychange", cancelIfHidden);
+    if (observer) observer.observe(button);
+    else arm();
+
+    return () => {
+      clearTimers();
+      observer?.disconnect();
+      readingEvents.forEach((event) => stage.removeEventListener(event, cancel));
+      document.removeEventListener("keydown", cancel, true);
+      document.removeEventListener("visibilitychange", cancelIfHidden);
+      setBonusCue(false);
+    };
+  }, [atDeadline, playing]);
   const atBonusResult = seconds === BONUS_RESULT;
   const atCheckpoint = atDeadline || atBonusResult;
   const ended = seconds >= TOTAL_SECONDS;
@@ -644,6 +697,7 @@ export function ChallengeTimelapse() {
   }, [preload]);
   const guideOpening = useCallback(() => setIntroTyped(true), []);
   const playbackButton = useCallback((node: HTMLButtonElement | null) => {
+    playControl.current = node;
     if (!node || !focusPlayback.current) return;
     focusPlayback.current = false;
     node.focus({ preventScroll: true });
@@ -687,7 +741,7 @@ export function ChallengeTimelapse() {
         <div className={styles.replayActions}>
           <OpeningIntroduction hidden={!opening} reminder={introReminder} onTyped={guideOpening} />
           <div className={`${styles.controls} ${styles.replayControls}`}>
-            {!opening && <button ref={playbackButton} type="button" className={styles.play} onClick={toggle}>
+            {!opening && <button ref={playbackButton} type="button" className={styles.play} data-bonus-cue={(atDeadline && !playing && bonusCue) || undefined} onClick={toggle}>
               {playing ? <Pause size={17} aria-hidden="true" /> : atCheckpoint ? <ArrowRight size={17} aria-hidden="true" /> : ended ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
               {playLabel}
             </button>}

@@ -259,6 +259,10 @@
 .controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .play { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 10px 20px; color: #111; border-radius: 14px; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #8ed381)); font-weight: 800; box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 1px #ffffff90; }
 .play:hover { transform: translateY(-2px); }
+.play[data-bonus-cue] { box-shadow: 0 0 0 3px #ffd16665, 0 8px 24px #ffd16645, inset 0 1px #ffffff90; animation: bonus-cue 1.45s ease-in-out infinite; }
+@keyframes bonus-cue {
+  50% { box-shadow: 0 0 0 6px #ffd16658, 0 10px 30px #ffd16670, inset 0 1px #ffffff90; }
+}
 .ghost { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 10px 16px; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; background: transparent; font-size: var(--text-caption); font-weight: 700; }
 .ghost:hover:not(:disabled) { border-color: #5a5d55; background: #ffffff0a; }
 .ghost[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 52%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, transparent); }
@@ -293,6 +297,7 @@
   .segmentLabel { padding: 4px 3px; text-align: center; white-space: normal; text-overflow: clip; place-content: center; height: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .play[data-bonus-cue] { animation: none; }
   .card, .tileBadge, .rec[data-on], .openingIntro[data-arriving], .introReminder[data-visible] { animation: none; }
   .clockFace::before { transition: none; }
   .introUntyped { visibility: visible; }

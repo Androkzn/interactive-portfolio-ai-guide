@@ -11,6 +11,10 @@ export function ChallengeTeaser() {
           <div>
             <div className="section-eyebrow"><Timer size={14} aria-hidden="true" />Technical challenge</div>
             <h2 id="challenge-heading">AI coding <em>on the clock.</em></h2>
+            <p className="workspace-heading-note">
+              The NimbusStack brief gave me 60 minutes to ship an assistant that answers from the client&apos;s documents and switches
+              providers if one fails. Replay the decisions I made under pressure and see which checks passed at the deadline and during the bonus hour.
+            </p>
           </div>
           <Link className={styles.caseLink} href="/work/technical-challenge/">
             Read the full case study <ArrowRight size={16} aria-hidden="true" />
