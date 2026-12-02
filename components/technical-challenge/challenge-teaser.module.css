@@ -131,9 +131,9 @@
   13%, 30% { opacity: 1; transform: none; }
   33%, 100% { opacity: 0; transform: none; }
 }
-.spot b { position: absolute; bottom: calc(100% + 7px); left: 0; width: max-content; max-width: min(calc((100 - var(--l, 0)) * 1cqw - 8px), 380px); padding: 5px 9px; color: #111; border-radius: 8px; background: #ffd166; box-shadow: 0 6px 18px #0007; font: 800 var(--text-meta)/1.25 var(--font-ui); }
+.spot b { position: absolute; bottom: calc(100% + 7px); left: 0; width: max-content; max-width: min(calc((100 - var(--l, 0)) * 1cqw - 8px), 380px); padding: 6px 10px; color: #111; border-radius: 8px; background: #ffd166; box-shadow: 0 6px 18px #0007; font: 800 var(--text-small)/1.35 var(--font-ui); }
 .spot[data-below] b { top: calc(100% + 7px); bottom: auto; }
-.status { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 12px; color: #a7aa9f; border-top: 1px solid #2b2d28; background: #141513; font-size: var(--text-meta); }
+.status { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; color: #b8bcb2; border-top: 1px solid #2b2d28; background: #141513; font-size: var(--text-small); }
 .open { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 7px 11px; color: #111; border-radius: 999px; background: #d4ff76; font: 800 var(--text-meta)/1 var(--font-ui); transition: transform .2s ease, box-shadow .2s ease; }
 .browser:hover .open, .browser:focus-visible .open { transform: translateX(2px); box-shadow: 0 0 0 4px #d4ff7633; }
 

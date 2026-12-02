@@ -113,6 +113,14 @@ const MATCHUP_TEXT: Record<Duel["id"], { kicker: string; title: string }> = {
   outer: { kicker: "For reference", title: "Original vs challenger" },
 };
 
+/** Visitor races replace the original baseline with the optimized Next.js build. */
+function matchupKicker(duel: Duel, identity: (id: LaneId) => LaneIdentity): string {
+  const kinds = [identity(duel.left).kind, identity(duel.right).kind];
+  if (kinds.includes("visitor")) return "Your comparison";
+  if (kinds.includes("next") && kinds.includes("optimized")) return "Optimized builds";
+  return MATCHUP_TEXT[duel.id].kicker;
+}
+
 export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   const { state, runLive, runReplay, openReport, show, stop } = useRace();
   const reduced = usePrefersReducedMotion();
@@ -122,6 +130,8 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   const [replaying, setReplaying] = useState(false);
   const [revealed, setRevealed] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const focusRaceOnStart = useRef(false);
   const stateRef = useRef(state);
   /** The scoreboard reveals round by round only for a race that is being watched as it happens. */
   const animateReveal = useRef(false);
@@ -139,6 +149,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   // with rounds still to come read as broken while the lanes were still racing.
   const resultsOpen = state.status === "finished" || state.status === "failed" || final;
   const lanes = lanesOf(state);
+  const visitorRace = lanes.some((id) => state.lanes[id].info?.own === false);
   const result: RaceResult | null = useMemo(
     () => resultOf(state),
     // resultOf reads only the lanes (their metrics and what they raced) and which are still on their visit.
@@ -152,7 +163,12 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   firstRoundsRef.current = firstRounds;
   // The lane that glows: alone in first place across every head-to-head of the race.
   const winnerLane = leaderOf(result);
-  const identity = (id: LaneId) => laneIdentity(state.lanes[id], id);
+  const identity = (id: LaneId): LaneIdentity => {
+    const who = laneIdentity(state.lanes[id], id);
+    return visitorRace && who.kind === "next"
+      ? { ...who, role: "Optimized", label: "Next.js optimized", stack: "Next.js 16 · optimized build" }
+      : who;
+  };
   /** "Next.js 4–2" for a decided head-to-head, "a draw" otherwise. */
   const duelLine = (d: Duel) => {
     const v = d.verdict;
@@ -166,7 +182,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
     if (state.source === "replay" && state.recordedAt) return `Recorded race from ${when(state.recordedAt)}`;
     if (state.status === "finished" && result) {
       if (result.duels.length === 1) return `Race complete · ${duelLine(result.duels[0]).replace(/^a draw/, "A draw")}`;
-      return `Race complete · ${result.duels.map((d) => `${MATCHUP_TEXT[d.id].kicker}: ${duelLine(d)}`).join(" · ")}`;
+      return `Race complete · ${result.duels.map((d) => `${matchupKicker(d, identity)}: ${duelLine(d)}`).join(" · ")}`;
     }
     if (racing) {
       const done = lanes.filter((id) => state.lanes[id].complete);
@@ -184,6 +200,14 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   const progress = useVisualProgress(state);
 
   useEffect(() => { stateRef.current = state; }, [state]);
+
+  // The comparison form sits below the arena. Once its run creates the progress UI, place that
+  // UI at the top of the viewport so the progress and all three browser emulators are visible.
+  useEffect(() => {
+    if (!focusRaceOnStart.current || (state.status !== "connecting" && state.status !== "racing")) return;
+    focusRaceOnStart.current = false;
+    progressRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }, [state.status, reduced]);
 
   // Elapsed time on the progress bar: from the press of the button (Chrome takes a few seconds to start).
   const raceStart = useRef<number | null>(null);
@@ -312,12 +336,13 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   };
   const startRace = () => void start(DEFAULT_LANES);
 
-  // The challenger round: the visitor's site takes the challenger's seat (lane c) against the
-  // champion, the optimized Astro site, with the original still racing as the baseline.
+  // The exploratory round compares both optimized builds with the visitor's site. The controlled
+  // original → optimized experiment remains available from the main race above.
   const startChallenge = (event: React.FormEvent) => {
     event.preventDefault();
     if (!challenge.trim()) return;
-    void start({ ...DEFAULT_LANES, [CHALLENGER_LANE]: challenge.trim() });
+    focusRaceOnStart.current = true;
+    void start({ a: LANE_PRESETS.c, b: LANE_PRESETS.b, [CHALLENGER_LANE]: challenge.trim() });
   };
 
   const tLabel = scrub === null ? null : `${(scrub / 1000).toFixed(2)} s`;
@@ -372,7 +397,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
       </details>
 
       {state.status !== "idle" && (
-        <div className={styles.progress} data-state={finished ? "done" : stopped ? "stopped" : "running"}>
+        <div ref={progressRef} className={styles.progress} data-state={finished ? "done" : stopped ? "stopped" : "running"}>
           <ol aria-label="Race progress">
             {steps.map((step, index) => {
               const status = index < current ? "done" : index === current ? (stopped ? "stopped" : "active") : "next";
@@ -441,7 +466,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
         <div>
           <p className={styles.kicker}><Swords size={14} aria-hidden="true" /> Exploratory round</p>
           <h3>Bonus: test another public site</h3>
-          <p>This comparison is separate from the controlled experiment above: the content is no longer identical, so it is not part of the A → B or B → C verdict. It uses the same browser profile and scoring. B loads our {RACE_PAGES[page].label.toLowerCase()}, your lane loads the address you enter, and the original Astro build runs alongside as A.</p>
+          <p>This comparison is separate from the controlled experiment above because the content is no longer identical. It uses the same browser profile and scoring to race the optimized Next.js build, the optimized Astro build and the public site you enter.</p>
         </div>
         <div className={styles.challengeRow}>
           <input value={challenge} onChange={(event) => setChallenge(event.target.value)} placeholder="your-site.com" inputMode="url" autoComplete="url" aria-label="Website to race" maxLength={300} disabled={racing} />
@@ -461,7 +486,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
             <div className={styles.winnerCard} role="dialog" aria-modal="false" aria-labelledby="race-winner-title">
               <button type="button" className={styles.winnerClose} onClick={() => setBoardSeen(true)} aria-label="Close"><X size={18} aria-hidden="true" /></button>
               <span className={styles.winnerCrown} aria-hidden="true"><Crown size={34} strokeWidth={2.2} /></span>
-              <p className={styles.winnerEyebrow}>Race complete{others.length ? ` · ${MATCHUP_TEXT[head.id].kicker}` : ""}</p>
+              <p className={styles.winnerEyebrow}>Race complete{others.length ? ` · ${matchupKicker(head, identity)}` : ""}</p>
               <h3 id="race-winner-title" className={styles.winnerTitle}>
                 {w ? <><span className={toneClass(name(w).kind)}>{name(w).label}</span> wins</> : "A draw"}
               </h3>
@@ -470,7 +495,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
                   ? <><b>{v.roundsWon[w]}–{v.roundsWon[l]}</b> on rounds against {name(l).label}</>
                   : <><b>{v.roundsWon.a}–{v.roundsWon.b}</b> on rounds between {name("a").label} and {name("b").label}</>}
               </p>
-              {others.map((d) => <p key={d.id} className={styles.winnerScore}>{MATCHUP_TEXT[d.id].kicker}: <b>{duelLine(d)}</b></p>)}
+              {others.map((d) => <p key={d.id} className={styles.winnerScore}>{matchupKicker(d, identity)}: <b>{duelLine(d)}</b></p>)}
               <button type="button" className={styles.winnerGo} onClick={showScores} autoFocus>
                 See the results <ArrowDown size={18} aria-hidden="true" />
               </button>
@@ -815,7 +840,7 @@ function MatchupPicker({ result, selected, onSelect, identity, line }: { result:
     <div className={styles.matchups} role="tablist" aria-label="Head-to-head to show">
       {result.duels.map((d) => (
         <button key={d.id} type="button" role="tab" aria-selected={d.id === selected} onClick={() => onSelect(d.id)}>
-          <small>{MATCHUP_TEXT[d.id].kicker}</small>
+          <small>{matchupKicker(d, identity)}</small>
           <b>{identity(d.left).label} vs {identity(d.right).label}</b>
           <span>{d.verdict.pending ? "Still running" : line(d)}</span>
         </button>

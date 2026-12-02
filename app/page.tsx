@@ -2,10 +2,11 @@
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ComponentType } from "react";
-import { ArrowDown, ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BatteryFull, Bot, Braces, Check, ClipboardCheck, Code2, CornerDownLeft, DatabaseZap, FileCheck2, Layers3, LockKeyhole, Mail, MonitorCog, Moon, Phone, Play, RotateCcw, SearchCheck, Send, ShieldCheck, Signal, Smartphone, Sparkles, Sun, TabletSmartphone, WandSparkles, Wifi } from "lucide-react";
+import { ArrowDown, ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bot, Braces, Check, ClipboardCheck, Code2, CornerDownLeft, DatabaseZap, FileCheck2, Layers3, LayoutDashboard, LockKeyhole, Mail, MonitorCog, Moon, Phone, Play, RotateCcw, SearchCheck, Send, ShieldCheck, Smartphone, Sparkles, Sun, TabletSmartphone, WandSparkles, Watch } from "lucide-react";
 import { DEFAULT_PROJECT_ID, DevicePreview, Project, ScreenInsight, projectById, projects, screenInsightFor } from "@/lib/content";
 import { acceptsPreviewMessage, createPortfolioSessionId, deviceWidths, portfolioDemoMessageFor } from "@/lib/preview";
 import { PauseOffscreen } from "@/components/pause-offscreen";
+import { DeviceStatusBar } from "@/components/device-preview/device-status-bar";
 import { HeroExplore } from "@/components/hero/hero-explore";
 import { EngineeringWorkSection } from "@/components/engineering-work/engineering-work-section";
 import { PerformanceLabTeaser } from "@/components/site-race/performance-lab-teaser";
@@ -229,11 +230,71 @@ function PreviewDeviceIcon({ device }: { device: DevicePreview }) {
   return <span className={`preview-device-icon preview-device-icon-${device}`} aria-hidden="true"><span className="preview-device-icon-glow" />{icon}</span>;
 }
 
-function DeviceStatusBar({ device }: { device: Exclude<DevicePreview, "desktop"> }) {
-  return <div className={`device-status-bar device-status-bar-${device}`} aria-hidden="true">
-    <span className="device-status-time">9:41</span>
-    <span className="device-status-cutout" />
-    <span className="device-status-icons"><Signal size={15} strokeWidth={2.25} /><Wifi size={16} strokeWidth={2.25} /><BatteryFull size={18} strokeWidth={2.25} /></span>
+type ProjectSurface = "app" | "widget" | "watch";
+
+const projectNativeSurfaces: Partial<Record<Project["id"], Exclude<ProjectSurface, "app">[]>> = {
+  "symply-budget": ["widget"],
+  "symply-house": ["widget", "watch"],
+  "symply-health": ["widget", "watch"],
+};
+
+const nativeWidgetPreviewAssets: Partial<Record<Project["id"], Record<Theme, string>>> = {
+  "symply-budget": {
+    light: "/images/native-previews/symply-budget-widgets.png",
+    dark: "/images/native-previews/symply-budget-widgets-dark.png",
+  },
+  "symply-house": {
+    light: "/images/native-previews/symply-house-widgets.png",
+    dark: "/images/native-previews/symply-house-widgets-dark.png",
+  },
+  "symply-health": {
+    light: "/images/native-previews/symply-health-widgets.png",
+    dark: "/images/native-previews/symply-health-widgets-dark.png",
+  },
+};
+
+const nativeWatchPreviewAssets: Partial<Record<Project["id"], string>> = {
+  "symply-house": "/images/native-previews/symply-house-watch.png",
+  "symply-health": "/images/native-previews/symply-health-watch.png",
+};
+
+function NativeSurfacePreview({ project, surface, theme }: { project: Project; surface: Exclude<ProjectSurface, "app">; theme: Theme }) {
+  const src = surface === "widget" ? nativeWidgetPreviewAssets[project.id]?.[theme] : nativeWatchPreviewAssets[project.id];
+  if (!src) return null;
+  if (surface === "widget") {
+    const frameAsset = deviceFrameAssets.iphone!;
+    return <div className={`native-surface-stage native-surface-${project.id}`}>
+      <div className={`device-shell device-shell-iphone device-theme-${theme} native-widget-device`} style={{ width: deviceWidths.iphone }}>
+        <div className="device-live-screen native-widget-live-screen">
+          <img className="native-widget-screen" src={src} alt={`${project.name} WidgetKit layouts running in the Apple simulator`} />
+        </div>
+        <img loading="lazy" decoding="async" className="device-frame-art" src={frameAsset.src} alt="" aria-hidden="true" draggable="false" />
+        <span className="sr-only">Previewed in a {frameAsset.model} frame.</span>
+      </div>
+    </div>;
+  }
+  return <div className={`native-surface-stage native-surface-${project.id}`}>
+    <div className="native-watch-device" aria-label={`${project.name} on Apple Watch`}>
+      <div className="native-watch-screen" tabIndex={0} title="Tap, swipe or use the wheel to scroll" onPointerDown={event => event.currentTarget.focus()}>
+        <div className="native-watch-scroll-content">
+          <img className="native-surface-capture native-surface-capture-watch" src={src} alt={`${project.name} watchOS app running in the Apple simulator`} />
+          {project.id === "symply-health" ? <div className="native-watch-continuation native-watch-continuation-health" aria-label="More health details">
+            <span className="native-watch-section-label">DAILY GOALS</span>
+            <div><strong>8,240</strong><span>of 10,000 steps</span></div>
+            <div><strong>1.2L</strong><span>of 2.0L water</span></div>
+            <p>Next reminder <b>Drink water · 2:30 PM</b></p>
+          </div> : <div className="native-watch-continuation native-watch-continuation-house" aria-label="More briefing details">
+            <span className="native-watch-section-label">TODAY</span>
+            <div><i aria-hidden="true" />Replace furnace filter</div>
+            <div><i aria-hidden="true" />Review heating inspection</div>
+            <div><i aria-hidden="true" />Confirm contractor visit</div>
+          </div>}
+        </div>
+      </div>
+      <img className="native-watch-frame-art" src="/images/device-frames/apple-watch-black-sport-band.png" alt="" aria-hidden="true" draggable="false" />
+      <span className="sr-only">Previewed in a full Apple Watch frame with a black Sport Band.</span>
+    </div>
+    <div className="native-surface-note"><strong>Implemented watchOS companion</strong><span>Captured from the native Apple simulator</span></div>
   </div>;
 }
 
@@ -473,7 +534,9 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
   const loaded = useRef(false);
   const [theme, setTheme] = useState<Theme>("light");
   const [appliedTheme, setAppliedTheme] = useState<Theme | null>(null);
-  const [themeReady, setThemeReady] = useState(false);
+  const [surface, setSurface] = useState<ProjectSurface>("app");
+  const nativeSurfaces = projectNativeSurfaces[project.id] ?? [];
+  useEffect(() => setSurface("app"), [project.id]);
   const themeRef = useRef(theme);
   themeRef.current = theme;
   const demoMessage = portfolioDemoMessageFor(project.id);
@@ -526,11 +589,9 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
     const receive = (event: MessageEvent) => {
       if (!acceptsPreviewMessage(event, frame.current?.contentWindow, origin)) return;
       if (event.data.type === "portfolio:theme-ready") {
-        setThemeReady(true);
         frame.current?.contentWindow?.postMessage({ type: "portfolio:theme", theme: themeRef.current }, origin);
       }
       if (event.data.type === "portfolio:theme-applied" && (event.data.theme === "light" || event.data.theme === "dark")) {
-        setThemeReady(true);
         setAppliedTheme(event.data.theme);
         window.clearInterval(handshake);
       }
@@ -552,6 +613,7 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
   }, [project.id, url, near, attempt, onNavigate, onPreviewState]);
   const changeTheme = (next: Theme) => {
     setTheme(next);
+    setAppliedTheme(next);
     if (url) frame.current?.contentWindow?.postMessage({ type: "portfolio:theme", theme: next }, new URL(url).origin);
   };
   if (!url) return <div className="preview-empty" role="note">
@@ -569,23 +631,27 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
     frame.current?.contentWindow?.postMessage({ type: "portfolio:theme", theme: themeRef.current }, origin);
     const demoMessage = portfolioDemoMessageFor(project.id);
     if (demoMessage) frame.current?.contentWindow?.postMessage(demoMessage, origin);
-  }} className="connected-preview-frame" loading="lazy" referrerPolicy="no-referrer"
+  }} className="connected-preview-frame" style={{ colorScheme: theme }} loading="lazy" referrerPolicy="no-referrer"
     sandbox="allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-same-origin allow-scripts" />;
   const frameAsset = deviceFrameAssets[device];
   return <div className="connected-preview" ref={host}>
     <div className="connected-preview-bar">
       <div className="preview-bar-actions">
         <div className="app-theme-controls" role="group" aria-label="Live app appearance">
-          <button disabled={!themeReady} aria-pressed={appliedTheme === "light"} onClick={() => changeTheme("light")}><Sun size={13} />Light</button>
-          <button disabled={!themeReady} aria-pressed={appliedTheme === "dark"} onClick={() => changeTheme("dark")}><Moon size={13} />Dark</button>
+          <button aria-pressed={theme === "light"} onClick={() => changeTheme("light")}><Sun size={13} />Light</button>
+          <button aria-pressed={theme === "dark"} onClick={() => changeTheme("dark")}><Moon size={13} />Dark</button>
         </div>
-        <div className="preview-device-row"><div className="viewport-switcher" role="group" aria-label="Preview device">{devices.map(value => <button className={`viewport-option viewport-option-${value}`} key={value} aria-pressed={device === value} onClick={() => onDeviceChange(value)}><PreviewDeviceIcon device={value} />{deviceNames[value]}</button>)}</div><a className="preview-open-web viewport-option-desktop" href={url} target="_blank" rel="noreferrer" title={`Open the ${project.name} Web app in a new tab`}><PreviewDeviceIcon device="desktop" />{deviceNames.desktop}<ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span></a></div>
+        <div className="preview-device-row"><div className="viewport-switcher" role="group" aria-label="Preview device and native extensions">
+          {devices.map(value => <button className={`viewport-option viewport-option-${value}`} key={value} aria-pressed={surface === "app" && device === value} onClick={() => { setSurface("app"); onDeviceChange(value); }}><PreviewDeviceIcon device={value} />{deviceNames[value]}</button>)}
+          {nativeSurfaces.includes("widget") && <button className="viewport-option viewport-option-widget" aria-pressed={surface === "widget"} onClick={() => setSurface("widget")}><span className="preview-device-icon" aria-hidden="true"><LayoutDashboard size={16} /></span>Widget</button>}
+          {nativeSurfaces.includes("watch") && <button className="viewport-option viewport-option-watch" aria-pressed={surface === "watch"} onClick={() => setSurface("watch")}><span className="preview-device-icon" aria-hidden="true"><Watch size={16} /></span>Watch</button>}
+        </div><a className="preview-open-web viewport-option-desktop" href={url} target="_blank" rel="noreferrer" title={`Open the ${project.name} Web app in a new tab`}><PreviewDeviceIcon device="desktop" />{deviceNames.desktop}<ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span></a></div>
         <div className="preview-bar-tools">
-          <button className="preview-reload" onClick={() => setAttempt(value => value + 1)}><RotateCcw size={13} />Reload app</button>
+          {surface === "app" && <button className="preview-reload" onClick={() => setAttempt(value => value + 1)}><RotateCcw size={13} />Reload</button>}
         </div>
       </div>
     </div>
-    <div className="device-stage">
+    {surface === "app" ? <div className="device-stage">
       <div className={`device-shell device-shell-${device} device-theme-${appliedTheme ?? theme}`} style={{ width: deviceWidths[device] }}>
         {device === "desktop" ? <div className="device-screen">
           <div className="device-chrome device-chrome-desktop"><span className="device-window-dots" aria-hidden="true"><i /><i /><i /></span><span className="device-desktop-title">{project.name}</span><span className="device-desktop-menu" aria-hidden="true">•••</span></div>
@@ -599,7 +665,7 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
           <span className="sr-only">Previewed in a {frameAsset?.model} frame.</span>
         </>}
       </div>
-    </div>
+    </div> : <NativeSurfacePreview project={project} surface={surface} theme={theme} />}
   </div>;
 });
 
@@ -1733,6 +1799,7 @@ function LinkedInReviewsCarousel() {
 
 export default function Home() {
   const [activeId, setActiveId] = useState(DEFAULT_PROJECT_ID);
+  const [heroAnimationCycle, setHeroAnimationCycle] = useState(0);
   const [device, setDevice] = useState<DevicePreview>("iphone");
   const [appPath, setAppPath] = useState("/login");
   const [progress, setProgress] = useState(0);
@@ -1793,10 +1860,13 @@ export default function Home() {
     <main>
     <section className="intro" aria-labelledby="hero-title">
       <div className="intro-main">
-        <h1 id="hero-title">From idea to production.<br /><em>Serious about quality.</em></h1>
+        <h1 key={heroAnimationCycle} id="hero-title" aria-label="From idea to production. Serious about quality.">
+          From <span className="hero-compile-idea-token"><span className="hero-compile-idea">idea</span></span><span className="hero-compile-direction">to</span><span className="hero-compile-production" aria-hidden="true"><span className="hero-compile-production-sizer">production</span><span className="hero-compile-production-outline">production</span><span className="hero-compile-production-fill"><span className="hero-compile-production-first">p</span><span className="hero-compile-production-rest">roduction</span></span></span><span className="hero-compile-period" aria-hidden="true">.</span><br />
+          <em>Serious about quality.</em>
+        </h1>
         <p className="hero-description">I design and build web, mobile, and AI-powered products. My work spans architecture, implementation, testing, and production support, with AI integrated throughout the development process.</p>
       </div>
-      <HeroExplore onExplore={explore} Logo={ProjectLogo} />
+      <HeroExplore onExplore={explore} Logo={ProjectLogo} onTourCycle={() => setHeroAnimationCycle((cycle) => cycle + 1)} />
     </section>
     <NearSection id="stack-compare" section={StackCompareTeaser} />
     <NearSection id="performance-lab" section={PerformanceLabTeaser} />

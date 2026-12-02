@@ -3,7 +3,8 @@
 Derives the web-ready images the site actually ships (public/images) from the original artwork
 in assets/media-originals/images, which is kept out of public/ so it is never deployed.
 
-Every entry is (source, output, max width, quality). Outputs are WebP sized to about twice the
+Every entry is (source, output, max width, quality). Quality may be "lossless" for small marks with
+fine transparent edges. Outputs are WebP sized to about twice the
 largest size the image is ever shown at (so it stays sharp on 2x screens and no bigger), with
 alpha kept for frames and cut-outs. Originals stay untouched; the code references the outputs.
 
@@ -26,11 +27,11 @@ JOBS = [
     ("andrei-tekhtelev-avatar.png", "andrei-tekhtelev-avatar-240.webp", 240, 82),
     ("andrei-tekhtelev-avatar.png", "andrei-tekhtelev-avatar-og.jpg", 630, 86),
     # App marks: 30 px in the hero, 72 px in the projects workspace → 160.
-    ("apps/symply-house.png", "apps/symply-house.webp", 160, 85),
-    ("apps/symply-health.png", "apps/symply-health.webp", 160, 85),
-    ("apps/symply-budget.png", "apps/symply-budget.webp", 160, 85),
-    ("apps/house-of-commons-main.png", "apps/house-of-commons-main.webp", 160, 85),
-    ("apps/pacific-horizon-therapy.png", "apps/pacific-horizon-therapy.webp", 160, 85),
+    ("apps/symply-house.png", "apps/symply-house.webp", 160, "lossless"),
+    ("apps/symply-health.png", "apps/symply-health.webp", 160, "lossless"),
+    ("apps/symply-budget.png", "apps/symply-budget.webp", 160, "lossless"),
+    ("apps/house-of-commons-main.png", "apps/house-of-commons-main.webp", 160, "lossless"),
+    ("apps/pacific-horizon-therapy.png", "apps/pacific-horizon-therapy.webp", 160, "lossless"),
     # Device frames around the live preview: the iPhone frame is 538 css px wide → about 1100.
     ("device-frames/iphone-16-pro-black-titanium.png", "device-frames/iphone-16-pro-black-titanium.webp", 1100, 86),
     ("device-frames/ipad-pro-11-space-gray.png", "device-frames/ipad-pro-11-space-gray.webp", 1400, 86),
@@ -69,7 +70,10 @@ def convert(source, output, max_width, quality, force):
         image.convert("RGB").save(out, "JPEG", quality=quality, optimize=True, progressive=True)
     else:
         has_alpha = image.mode in ("RGBA", "LA") or (image.mode == "P" and "transparency" in image.info)
-        image.convert("RGBA" if has_alpha else "RGB").save(out, "WEBP", quality=quality, method=6)
+        if quality == "lossless":
+            image.convert("RGBA" if has_alpha else "RGB").save(out, "WEBP", lossless=True, method=6)
+        else:
+            image.convert("RGBA" if has_alpha else "RGB").save(out, "WEBP", quality=quality, method=6)
     return os.path.getsize(src), os.path.getsize(out)
 
 

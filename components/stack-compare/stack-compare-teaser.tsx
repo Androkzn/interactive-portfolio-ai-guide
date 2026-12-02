@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { GitCompareArrows } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
-import { ionicAdditions } from "@/lib/ionic-comparison/content";
+import { ionicAdditions, productScale } from "@/lib/ionic-comparison/content";
 import { carried, effort, ionicPhases, LINKS } from "@/lib/stack-compare/data";
 import styles from "./stack-compare.module.css";
 
@@ -69,7 +69,7 @@ export function StackCompareTeaser() {
             debugging faster through direct browser inspection.
           </p>
           <div className={styles.ctas}>
-            <Link className={styles.cta} href={LINKS.caseStudy}>See how the SDD rebuild worked</Link>
+            <Link className={styles.cta} href={LINKS.caseStudy}>Explore the 20-hour spec-driven rebuild</Link>
             <div className={styles.appLinks}>
               <a className={styles.appCta} href={LINKS.ionic} target="_blank" rel="noreferrer">
                 <IonicMark decorative />
@@ -136,6 +136,18 @@ export function StackCompareTeaser() {
               <b>UI + functional parity</b>
               <small>The same screens and product behavior were reproduced exactly within the defined migration scope.</small>
             </span>
+          </div>
+
+          <div className={`${styles.panel} ${styles.productScale}`}>
+            <div className={styles.productScaleHead}>
+              <h4>Product scale behind the parity</h4>
+              <p>A mature offline-first financial product—not a prototype or a CRUD demo.</p>
+            </div>
+            <ul>
+              {productScale.map((item) => (
+                <li key={item.label}><b>{item.value}</b><span>{item.label}</span></li>
+              ))}
+            </ul>
           </div>
 
           <div className={styles.split}>

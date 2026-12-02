@@ -37,11 +37,11 @@
 .star { color: var(--race-ink); }
 
 /* Just what the race does: the measured numbers are in the result block above it. */
-.head { max-width: 760px; }
+.head { width: 100%; max-width: none; }
 .kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: #d9d7ff; font: 700 var(--text-meta)/1.4 var(--font-code); letter-spacing: .07em; text-transform: uppercase; }
 .title { margin: 12px 0 0; font-size: clamp(2.6rem, 5.6vw, 5.1rem); line-height: .95; letter-spacing: -.05em; }
 .vs { display: inline-block; padding: 0 .12em; color: var(--race-muted); font-size: .42em; letter-spacing: 0; vertical-align: middle; font-family: var(--font-code); }
-.lede { max-width: 60ch; margin: 18px 0 0; color: #cfd1c8; }
+.lede { width: 100%; max-width: none; margin: 18px 0 0; color: #cfd1c8; font-size:var(--text-lead); line-height:1.55; }
 
 .controls { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: 10px; margin-top: 24px; }
 .segmented { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border: 1px solid var(--race-line); border-radius: 14px; background: #0f100e; }

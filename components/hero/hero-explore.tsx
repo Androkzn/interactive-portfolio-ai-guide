@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AnimationEvent, ComponentType, CSSProperties } from "react";
 import { ArrowRight, Check, GitCompareArrows } from "lucide-react";
 import { projects } from "@/lib/content";
@@ -19,6 +19,8 @@ type Props = {
   onExplore: (id?: Project["id"]) => void;
   /** The page's own project logo, so the hero and the project rail show the same files. */
   Logo: ComponentType<{ id: Project["id"] }>;
+  /** Restarts the headline after the spotlight has visited all four rows. */
+  onTourCycle: () => void;
 };
 
 /**
@@ -29,13 +31,15 @@ type Props = {
  * tab is visible, and never under reduced motion; every scene ends on the row's resting look.
  * The markup is the same on the server and the client: state only switches data attributes.
  */
-export function HeroExplore({ onExplore, Logo }: Props) {
+export function HeroExplore({ onExplore, Logo, onTourCycle }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef<Array<HTMLElement | null>>([]);
   const held = useRef<number | null>(null);
   const motionOk = useRef(false);
   const [playing, setPlaying] = useState<number | null>(null);
   const [paused, setPaused] = useState(true);
   const [app, setApp] = useState<number | null>(null);
+  const [spotlight, setSpotlight] = useState({ top: 0, height: 0, visible: false });
 
   useEffect(() => {
     const root = rootRef.current;
@@ -70,11 +74,38 @@ export function HeroExplore({ onExplore, Logo }: Props) {
     };
   }, []);
 
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const target = playing === null ? null : rowRefs.current[playing];
+    if (!root || !target) {
+      setSpotlight((current) => current.visible ? { ...current, visible: false } : current);
+      return;
+    }
+    const measure = () => {
+      const rootRect = root.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const next = { top: targetRect.top - rootRect.top, height: targetRect.height, visible: true };
+      setSpotlight((current) => current.top === next.top && current.height === next.height && current.visible
+        ? current
+        : next);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    observer.observe(target);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [playing]);
+
   const onLap = (event: AnimationEvent<HTMLDivElement>) => {
     const clock = (event.target as HTMLElement).dataset.clock;
     if (clock === undefined) return;
     const row = Number(clock);
     if (row !== playing || held.current === row) return;
+    if (row === ROWS - 1) onTourCycle();
     setPlaying((row + 1) % ROWS);
   };
   const hold = (row: number) => {
@@ -97,8 +128,10 @@ export function HeroExplore({ onExplore, Logo }: Props) {
 
   return (
     <div ref={rootRef} className={`hero-stats ${styles.root}`} data-paused={paused ? "" : undefined} onAnimationIteration={onLap}>
+      <i className={styles.spotlight} aria-hidden="true" data-visible={spotlight.visible ? "" : undefined}
+        style={{ height: `${spotlight.height}px`, transform: `translate3d(0, ${spotlight.top}px, 0)` }} />
       <span className="section-eyebrow"><ArrowRight size={15} aria-hidden="true" />Explore my work</span>
-      <a href="#stack-compare" className={styles.compare} {...row(0)}>
+      <a ref={(element) => { rowRefs.current[0] = element; }} href="#stack-compare" className={styles.compare} {...row(0)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<span className={styles.compareMark}><GitCompareArrows size={22} strokeWidth={2.2} /></span></span>
         <span><strong>100% UI and functionality on a new stack in about 20 hours</strong><small>How one product specification let me direct AI agents and preserve the product exactly.</small>
           <span className={styles.stack} aria-label="React Native to Ionic, Angular and Spring Boot">
@@ -108,7 +141,7 @@ export function HeroExplore({ onExplore, Logo }: Props) {
         </span>
         {clock(0)}
       </a>
-      <a href="#performance-lab" className={styles.race} {...row(1)}>
+      <a ref={(element) => { rowRefs.current[1] = element; }} href="#performance-lab" className={styles.race} {...row(1)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<GaugeIcon /></span>
         <span><strong>Watch two performance challenges</strong><small>First diagnose and optimize an unexpectedly slow Astro product. Then make a faithful Next.js rebuild meet that result.</small>
           <span className={styles.stack} aria-label="Astro to Next.js">
@@ -117,7 +150,7 @@ export function HeroExplore({ onExplore, Logo }: Props) {
         </span>
         {clock(1)}
       </a>
-      <a href="/work/technical-challenge/" className={styles.challenge} {...row(2)}>
+      <a ref={(element) => { rowRefs.current[2] = element; }} href="/work/technical-challenge/" className={styles.challenge} {...row(2)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<StopwatchIcon /><span className={styles.done}><Check size={10} strokeWidth={3.6} /></span></span>
         <span><strong>Ship an AI product in one hour</strong><small>A timed technical challenge, step by step: requirements, tests, code, proof — and every decision.</small>
           <span className={styles.stack} aria-label="Built with Claude Code, Codex and Cursor">
@@ -126,7 +159,7 @@ export function HeroExplore({ onExplore, Logo }: Props) {
         </span>
         {clock(2)}
       </a>
-      <button className={styles.projects} onClick={() => onExplore()} data-app={app ?? undefined} {...row(PROJECTS_ROW)}>
+      <button ref={(element) => { rowRefs.current[PROJECTS_ROW] = element; }} className={styles.projects} onClick={() => onExplore()} data-app={app ?? undefined} {...row(PROJECTS_ROW)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">
           {lift}
           <span className={styles.phone}>

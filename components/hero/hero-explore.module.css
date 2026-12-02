@@ -14,6 +14,11 @@
 .projects, .logos { --skit: 6s; }
 .engineering { --skit: 4.2s; }
 
+.root { position: relative; isolation: isolate; }
+.root > :global(.section-eyebrow), .root > a, .root > button, .root > nav { position: relative; z-index: 1; }
+.spotlight { position: absolute; z-index: 0; top: 0; right: 12px; left: -12px; display: block; pointer-events: none; opacity: 0; border: 1px solid rgba(81, 66, 217, .18); border-radius: var(--corner-radius, 14px); background: linear-gradient(105deg, rgba(81, 66, 217, .07), rgba(81, 66, 217, .025)); box-shadow: 0 10px 24px rgba(81, 66, 217, .07), inset 3px 0 #7668e5; transition: transform .58s cubic-bezier(.22, 1, .36, 1), height .58s cubic-bezier(.22, 1, .36, 1), opacity .24s ease; }
+.spotlight[data-visible] { opacity: 1; }
+
 /* The lap counter the component listens to; it draws nothing. */
 .clock { position: absolute; top: 0; left: 0; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 [data-playing] > .clock { animation: clock var(--skit) linear infinite; }
@@ -22,16 +27,14 @@
 /* Off screen or in a background tab every scene holds still, mid-frame, until it is back. */
 .root[data-paused] *, .root[data-paused] *::before, .root[data-paused] *::after { animation-play-state: paused !important; }
 
-/* The playing row's badge grows a little, so the eye follows the tour down the column. */
-.root .symbol { position: relative; transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), background .25s ease, color .25s ease, box-shadow .25s ease; }
-.root [data-playing] > .symbol { transform: scale(1.12); background: #e7e2fb; }
-/* The playing badge's lift shadow (0 6px 16px) fades in and out on a layer of its own: a box-shadow
-   transition repaints on the main thread every frame of each of the tour's switches. A hovered or focused
-   row keeps the hover shadow instead (globals.css), as before. */
-.lift { position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 6px 16px #5142d921; opacity: 0; transition: opacity .25s ease; pointer-events: none; }
-.root [data-playing] > .symbol > .lift { opacity: 1; }
-.root > [data-playing]:is(:hover, :focus-visible) > .symbol > .lift { opacity: 0; }
-.icon { display: block; width: 24px; height: 24px; overflow: visible; }
+/* The art stays crisp and unfiltered. A separate, edge-free glow follows the active row behind it. */
+.root .symbol { position: relative; isolation: isolate; }
+.root .symbol > :not(.lift) { z-index: 1; }
+.lift { position: absolute; z-index: 0; inset: 11px 7px; border: 0; border-radius: 52% 48% 56% 44%; background: rgba(102, 84, 224, .52); filter: blur(10px); opacity: 0; transform: scale(.72) rotate(-7deg); transition: opacity .28s ease, transform .52s cubic-bezier(.22, 1, .36, 1); pointer-events: none; }
+.root [data-playing] > .symbol > .lift { opacity: .68; transform: scale(1.08) rotate(-3deg); }
+.root > [data-playing]:is(:hover, :focus-visible) > .symbol > .lift { opacity: .8; }
+.icon { display: block; width: 32px; height: 32px; overflow: visible; }
+.compareMark svg { width: 32px; height: 32px; }
 .needle, .hand, .crown, .sheet { transform-box: view-box; }
 
 /* ── 1 · "Watch a slow site get fast": the gauge idles low, stalling and sagging, then the
@@ -61,14 +64,14 @@
    and the colour change come out exactly as one stroke did. It sits under the stopwatch, which is
    positioned after it for that (the only icon that is: positioning moves an icon's raster by a
    fraction of a pixel, so the others stay as they were). */
-.pie { position: absolute; left: 14px; top: 16px; width: 16px; height: 16px; isolation: isolate; visibility: hidden; pointer-events: none; }
+.pie { display: none; }
 .pie ~ .icon { position: relative; }
-.pieHalf { position: absolute; top: 0; width: 8px; height: 16px; overflow: hidden; mix-blend-mode: plus-lighter; }
-.pieHalf:first-child { left: 8px; }
+.pieHalf { position: absolute; top: 0; width: 10.5px; height: 21px; overflow: hidden; mix-blend-mode: plus-lighter; }
+.pieHalf:first-child { left: 10.5px; }
 .pieHalf:nth-child(2) { left: 0; }
-.pieWedge { position: absolute; top: 0; width: 8px; height: 16px; background: rgb(139 127 240 / .45); }
-.pieHalf:first-child .pieWedge { left: -8px; border-radius: 8px 0 0 8px; transform-origin: 100% 50%; }
-.pieHalf:nth-child(2) .pieWedge { left: 8px; border-radius: 0 8px 8px 0; transform-origin: 0 50%; }
+.pieWedge { position: absolute; top: 0; width: 10.5px; height: 21px; background: rgb(139 127 240 / .45); }
+.pieHalf:first-child .pieWedge { left: -10.5px; border-radius: 10.5px 0 0 10.5px; transform-origin: 100% 50%; }
+.pieHalf:nth-child(2) .pieWedge { left: 10.5px; border-radius: 0 10.5px 10.5px 0; transform-origin: 0 50%; }
 .pieGreen { position: absolute; inset: 0; border-radius: 50%; background: rgb(63 154 87 / .45); opacity: 0; mix-blend-mode: plus-lighter; }
 .challenge[data-playing] .pie { visibility: visible; animation: pieFade var(--skit) linear infinite; }
 .challenge[data-playing] .pieHalf { animation: piePurple var(--skit) linear infinite; }
@@ -89,7 +92,7 @@
 }
 .challenge[data-playing] .crown { animation: crown var(--skit) linear infinite; }
 @keyframes crown { 0%, 4%, 9%, 68%, 73%, 100% { transform: none; } 6%, 70% { transform: translateY(1.3px); } }
-.done { position: absolute; top: -3px; right: -3px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; color: #fff; background: #3f9a57; box-shadow: 0 0 0 2px #f7f5f0; opacity: 0; transform: scale(.4); }
+.done { position: absolute; z-index: 2; top: 5px; right: 2px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: #fff; background: #3f9a57; box-shadow: 0 0 0 2px #f7f5f0; opacity: 0; transform: scale(.4); }
 .challenge[data-playing] .done { animation: done var(--skit) linear infinite; }
 @keyframes done { 0%, 70% { opacity: 0; transform: scale(.4); } 74% { opacity: 1; transform: scale(1.15); } 77%, 88% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: scale(.6); } }
 
@@ -97,28 +100,26 @@
    The phone lifts and flips through the four apps' splash screens; each app's mark beside
    the row rises with it. Pointing at a mark shows that app on the phone instead. ── */
 
-.phone { position: relative; display: block; width: 26px; height: 26px; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
-.phone .icon { width: 26px; height: 26px; }
-.screen { position: absolute; top: 4.1px; left: 7.4px; width: 11.2px; height: 13.2px; overflow: hidden; border-radius: 1.4px; background: #fff; opacity: 0; }
+.phone { position: relative; display: block; width: 36px; height: 36px; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+.phone .icon { width: 36px; height: 36px; }
+.screen { position: absolute; top: 5.625px; left: 10.125px; width: 15.75px; height: 18px; overflow: hidden; border-radius: 2px; background: #fff; opacity: 0; }
 .app { position: absolute; inset: 0; opacity: 0; }
-.app :global(.project-logo) { width: 100%; height: 100%; padding: 1.2px; border: 0; border-radius: 0; box-shadow: none; object-fit: contain; }
+.app :global(.project-logo) { width: 100%; height: 100%; padding: .75px; border: 0; border-radius: 0; box-shadow: none; object-fit: contain; }
 .projects[data-playing] .phone { animation: phone var(--skit) linear infinite; }
 .projects[data-playing] .screen { animation: screen var(--skit) linear infinite; }
-.projects[data-playing] .app { animation: app var(--skit) calc(.42s + var(--n) * 1.26s) linear infinite both; }
-@keyframes phone { 0% { transform: none; animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); } 7%, 89% { transform: scale(1.3) rotate(-6deg); animation-timing-function: ease-in-out; } 97%, 100% { transform: none; } }
+.projects[data-playing] .app { animation: app var(--skit) calc(.42s + var(--n) * 1.05s) linear infinite both; }
+@keyframes phone { 0%, 100% { transform: none; } 7%, 89% { transform: translateY(-2px); } 97% { transform: none; } }
 @keyframes screen { 0%, 3% { opacity: 0; } 7%, 89% { opacity: 1; } 94%, 100% { opacity: 0; } }
 @keyframes app { 0% { opacity: 0; transform: translateY(70%); } 3%, 18% { opacity: 1; transform: none; } 21%, 100% { opacity: 0; transform: translateY(-70%); } }
 /* A mark under the pointer or in focus: its app, held on the screen. */
-.projects[data-app] .phone { transform: scale(1.3) rotate(-6deg); animation: none; }
+.projects[data-app] .phone { transform: translateY(-2px); animation: none; }
 .projects[data-app] .screen { opacity: 1; animation: none; }
 .projects[data-app] .app { opacity: 0; animation: none; }
 .projects[data-app] .app[data-shown] { opacity: 1; transform: none; }
 
 .logos :global(.hero-app-logo)::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 1.5px #8d80ef, 0 6px 14px #5142d926; opacity: 0; pointer-events: none; }
-.logos[data-playing] :global(.hero-app-logo) { animation: rise var(--skit) calc(.42s + var(--n) * 1.26s) linear infinite both; }
-.logos[data-playing] :global(.hero-app-logo)::before { animation: ring var(--skit) calc(.42s + var(--n) * 1.26s) linear infinite both; }
-@keyframes rise { 0% { transform: none; } 3%, 18% { transform: translateY(-3px) scale(1.1); } 21%, 100% { transform: none; } }
-@keyframes ring { 0% { opacity: 0; } 3%, 18% { opacity: 1; } 21%, 100% { opacity: 0; } }
+.logos[data-playing] :global(.hero-app-logo)::before { animation: ring var(--skit) calc(.42s + var(--n) * 1.05s) linear infinite both; }
+@keyframes ring { 0% { opacity: 0; transform: scale(.88); } 3%, 18% { opacity: 1; transform: none; } 21%, 100% { opacity: 0; transform: scale(1.06); } }
 
 /* ── 4 · "Explore engineering work": two more case files fan out behind the first, its
    lines write themselves and the check is drawn again. ── */
@@ -173,17 +174,18 @@
 /* ── Reduced motion: no scenes, and nothing eases into place. ── */
 @media (prefers-reduced-motion: reduce) {
   .root .symbol, .phone, .lift { transition: none; }
+  .spotlight { display: none; }
 }
 
 /* ── 0 · "One app, two stacks": the two arrows trade places, as a rewrite moves a product across stacks. ── */
 .compareMark { display: grid; place-items: center; color: var(--violet, #5142b7); }
 .compareMark svg { transform-box: fill-box; transform-origin: center; }
 .compare[data-playing] .compareMark svg { animation: compareSwap var(--skit) ease-in-out infinite; }
-@keyframes compareSwap { 0%, 18%, 100% { transform: none; } 38%, 62% { transform: rotate(180deg) scale(1.08); } 80% { transform: rotate(360deg); } }
+@keyframes compareSwap { 0%, 18%, 100% { transform: none; } 38%, 62% { transform: rotate(180deg); } 80% { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .compare[data-playing] .compareMark svg { animation: none; } }
 
 /* Framework chips under a row's description: the stacks a visitor recognises before reading the copy. */
 .stack { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 9px; }
-.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px 3px 4px; color: var(--ink, #1c1d1a); border: 1px solid var(--line, #e3e1da); border-radius: 999px; background: #fff; font-size: 11.5px; font-weight: 700; line-height: 1; box-shadow: 0 1px 2px rgba(20, 21, 19, .05); white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px 4px 5px; color: var(--ink, #1c1d1a); border: 1px solid var(--line, #e3e1da); border-radius: 999px; background: #fff; font-size: var(--text-meta, 13px); font-weight: 700; line-height: 1; box-shadow: 0 1px 2px rgba(20, 21, 19, .05); white-space: nowrap; }
 .chip svg { width: 15px; height: 15px; flex: none; }
-.to { color: var(--violet, #5142b7); font-weight: 800; font-size: 12px; margin: 0 1px; }
+.to { color: var(--violet, #5142b7); font-weight: 800; font-size: var(--text-meta, 13px); margin: 0 1px; }

@@ -33,12 +33,8 @@ export const ionicAdditions = [
     detail: "The web client is live. Capacitor packages the same codebase for iOS and Android.",
   },
   {
-    title: "Backend portability",
-    detail: "The Ionic client can use Spring Boot, Cloudflare Workers or another contract-compatible API without changing product behavior.",
-  },
-  {
-    title: "~450 kB initial web entry",
-    detail: "Lazy-loaded feature routes keep the estimated initial transfer near 450 kB.",
+    title: "Contract-driven backend swap",
+    detail: "The rebuild moved from Cloudflare Workers to Spring Boot while preserving the same product behavior and acceptance contract.",
   },
   {
     title: "Browser-level inspection",
@@ -49,9 +45,84 @@ export const ionicAdditions = [
 export const numbers = [
   { value: "~20 hours", label: "Elapsed time from the first Ionic commit to the measured implementation milestone" },
   { value: "37 / 29", label: "Shared product requirements and acceptance cases, respectively" },
-  { value: "450 kB", label: "Ionic initial web payload: Angular production-build estimated transfer" },
   { value: "2.45 MB", label: "React Native web: production main JavaScript bundle, gzip" },
 ];
+
+/** Repository and contract snapshot at the measured Ionic milestone. */
+export const productScale = [
+  { value: "68", label: "Screen components reproduced in both the React Native and Ionic implementations" },
+  { value: "~206k", label: "Lines in the original React Native client-source snapshot" },
+  { value: "37", label: "Product requirements, each backed by explicit acceptance criteria" },
+  { value: "25", label: "Contract-first operations exposed by the Spring Boot API" },
+] as const;
+
+export const systemBoundaryScale = [
+  {
+    value: "25",
+    label: "Tables in the financial data model",
+    detail: "A mature synchronized on-device ledger—not a generic transaction list or a small CRUD schema.",
+  },
+  {
+    value: "16",
+    label: "Persisted collections in the Ionic client",
+    detail: "The Ionic implementation maps the same product behavior into 16 account-scoped collections in the browser’s IndexedDB vault.",
+  },
+  {
+    value: "10",
+    label: "PostgreSQL control-plane tables",
+    detail: "Accounts, sessions, devices, households, invitations, key envelopes, encrypted operations and audit evidence.",
+  },
+  {
+    value: "0",
+    label: "Readable financial records on the server",
+    detail: "Budget amounts, payees, notes and categories stay inside encrypted client data and sealed sync operations.",
+  },
+] as const;
+
+export const financialStorageFlow = [
+  {
+    step: "01",
+    title: "Device-local financial state",
+    detail: "Spending, planning, transfers, savings, mortgages, pensions and the other product collections live on the device. The Ionic Web/PWA build persists them in the browser’s sb-vault IndexedDB database.",
+  },
+  {
+    step: "02",
+    title: "End-to-end encrypted sync",
+    detail: "For a real account, local changes become signed record operations and are sealed with AES-256-GCM before they leave the client. The public guest household never syncs.",
+  },
+  {
+    step: "03",
+    title: "PostgreSQL control plane",
+    detail: "Cloud SQL stores identity and sharing metadata plus the encrypted operation mailbox. It has no server-side table of readable expenses, budgets, payees, notes or categories.",
+  },
+] as const;
+
+export const productComplexity = [
+  {
+    title: "Offline-first financial core",
+    detail: "The device-local financial state remains usable after a restart without a network connection; later sync must preserve every financial invariant.",
+  },
+  {
+    title: "Encrypted multi-device sync",
+    detail: "Signed operations, hybrid logical clocks, deterministic conflict resolution and key envelopes make concurrent offline edits converge.",
+  },
+  {
+    title: "Interdependent money domains",
+    detail: "Planning, spending, transfers, savings, mortgages, pensions, wishes and claims share balances, categories, dates and currency rules.",
+  },
+  {
+    title: "Identity, households and recovery",
+    detail: "Sessions, device identity, invitations, membership, key rotation, encrypted backup and recovery form one end-to-end lifecycle.",
+  },
+  {
+    title: "Native product surfaces",
+    detail: "The source product spans iPhone, iPad and Android, with an Apple Watch app and an iOS home-screen widget.",
+  },
+  {
+    title: "Device and provider integrations",
+    detail: "Background work, push notifications, deep links, secure storage, haptics, camera and document imports extend the product beyond its screens.",
+  },
+] as const;
 
 export const implementationNotes = [
   { title: "Source counts cover different layers", why: "The React Native client-source snapshot of about 205.6k lines includes local-first and control-plane code. Ionic's 55.0k lines cover its client. Its separate Java API adds about 8.3k production lines." },

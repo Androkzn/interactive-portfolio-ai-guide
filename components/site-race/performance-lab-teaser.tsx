@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowDownRight, Braces, CircleCheck, CircleDashed, CircleX, Gauge } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Braces, CircleCheck, CircleDashed, CircleX, Gauge } from "lucide-react";
 import { challengeVerdict } from "@/lib/site-race/case-study";
 import { medianOf, resultCell, RESULTS_CAP_MS, censoredOf, storyPairs } from "@/lib/site-race/results";
 import { compare, drawRuleOf } from "@/lib/site-race/scoring";
@@ -9,11 +9,6 @@ import styles from "./performance-lab-teaser.module.css";
 import { F1Car, Hatchback, PrototypeCar } from "./race-cars";
 import { SparklineDraw } from "./sparkline-draw";
 import { SyncAnimations } from "./sync-animations";
-import { AstroLogo } from "@/components/hero/hero-explore-art";
-
-function NextMark() {
-  return <svg viewBox="0 0 48 48" role="img" aria-label="Next.js logo"><circle cx="24" cy="24" r="23" fill="#fff" /><path d="M14 14v20M15 14l20 28M28 14h6v20" fill="none" stroke="#111" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-}
 
 /**
  * The chequered flag as a marshal holds it: the gloved hand at the pivot, a stick, and a cloth
@@ -111,17 +106,19 @@ export function PerformanceLabTeaser() {
             <div className={`${styles.challengeStep} ${styles.challengeAstro}`}>
               <span className={styles.challengeNo}>01</span>
               <span><small>Diagnose + optimize</small><strong>Original Astro <b>→</b> optimized Astro</strong></span>
-              <span className={styles.frameworkMarks} aria-hidden="true"><span className={`${styles.frameworkMark} ${styles.astroMark}`}><AstroLogo /></span></span>
             </div>
             <div className={`${styles.challengeStep} ${styles.challengeNext}`}>
               <span className={styles.challengeNo}>02</span>
               <span><small>Rebuild without regression</small><strong>Optimized Astro <b>→</b> Next.js 16</strong></span>
-              <span className={styles.frameworkMarks} aria-hidden="true"><span className={`${styles.frameworkMark} ${styles.astroMark}`}><AstroLogo /></span><b>→</b><span className={`${styles.frameworkMark} ${styles.nextLogo}`}><NextMark /></span></span>
             </div>
           </div>
           <h3 id="performance-lab-title">A fast framework.<br /><span>A slow product.</span><br /><em>Then a harder benchmark.</em></h3>
           <p>I found and fixed what was slowing down the existing Astro site. Then I challenged myself to rebuild the same pages in Next.js and match the optimized version’s performance—not the original slow baseline.</p>
-          <Link className={styles.cta} href="/lab/site-race/"><CrossedFlags />Don’t take my word for it. Run the race yourself.</Link>
+          <div className={styles.ctaGroup}>
+            <Link className={styles.cta} href="/lab/site-race/#race"><CrossedFlags />Don’t take my word for it. Run the race.</Link>
+            <span className={styles.ctaOr} aria-hidden="true">or</span>
+            <Link className={styles.ctaSecondary} href="/lab/site-race/#challenge">Explore the challenge <ArrowRight size={17} /></Link>
+          </div>
         </div>
 
         <div className={styles.visual} aria-label="Animated comparison of the original Astro build, the optimized Astro build and the Next.js rebuild">
