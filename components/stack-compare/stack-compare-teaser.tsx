@@ -3,7 +3,7 @@ import Link from "next/link";
 import { GitCompareArrows } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import { ionicAdditions, productScale } from "@/lib/ionic-comparison/content";
-import { carried, effort, ionicPhases, LINKS } from "@/lib/stack-compare/data";
+import { carried, effort, LINKS } from "@/lib/stack-compare/data";
 import styles from "./stack-compare.module.css";
 
 /** `decorative` hides a mark from assistive tech where the text beside it already names the stack. */
@@ -123,11 +123,6 @@ export function StackCompareTeaser() {
                 <div className={styles.track}><i className={styles.barIonic} style={{ "--w": ionicWidth } as CSSProperties} /></div>
               </div>
             </div>
-            <ul className={styles.phases} role="list" aria-label="Ionic implementation phases">
-              {ionicPhases.map((phase, index) => (
-                <li key={phase.label} title={phase.detail} style={{ "--i": index } as CSSProperties}>{phase.label}</li>
-              ))}
-            </ul>
           </div>
 
           <div className={`${styles.panel} ${styles.parity}`}>

@@ -2,8 +2,9 @@
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ComponentType } from "react";
-import { ArrowDown, ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bot, Braces, Check, ClipboardCheck, Code2, CornerDownLeft, DatabaseZap, FileCheck2, Layers3, LayoutDashboard, LockKeyhole, Mail, MonitorCog, Moon, Phone, Play, RotateCcw, SearchCheck, Send, ShieldCheck, Smartphone, Sparkles, Sun, TabletSmartphone, WandSparkles, Watch } from "lucide-react";
-import { DEFAULT_PROJECT_ID, DevicePreview, Project, ScreenInsight, projectById, projects, screenInsightFor } from "@/lib/content";
+import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bot, Braces, Check, ClipboardCheck, Code2, CornerDownLeft, DatabaseZap, FileCheck2, Layers3, LayoutDashboard, LockKeyhole, Mail, MonitorCog, Moon, Phone, Play, RotateCcw, SearchCheck, Send, ShieldCheck, Smartphone, Sparkles, Sun, TabletSmartphone, WandSparkles, Watch } from "lucide-react";
+import { DEFAULT_PROJECT_ID, DevicePreview, Project, projectById, projects } from "@/lib/content";
+import { guideQuestions, projectGuideAnswer, projectGuides, projectGuideTabs, type GuideAnswer, type GuideSection, type ProjectGuideTab } from "@/lib/project-guide";
 import { acceptsPreviewMessage, createPortfolioSessionId, deviceWidths, portfolioDemoMessageFor } from "@/lib/preview";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import { DeviceStatusBar } from "@/components/device-preview/device-status-bar";
@@ -57,7 +58,6 @@ const NearSection = memo(function NearSection({ id, section: Section }: { id: st
     : <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: "" }} suppressHydrationWarning />;
 });
 
-type Message = { id: number; role: "guide" | "visitor"; text: string; animate?: boolean };
 type Theme = "light" | "dark";
 /**
  * What the portfolio has actually observed about the embedded app. Only
@@ -69,8 +69,8 @@ type PreviewState = "idle" | "loading" | "loaded" | "confirmed";
 const previewStateCopy: Record<PreviewState, string> = {
   idle: "Preparing the demo session…",
   loading: "Loading the live app…",
-  loaded: "App loaded. Waiting for it to confirm the demo login is filled in.",
-  confirmed: "The app confirmed the demo login is filled in. Tap Sign In in the app.",
+  loaded: "If the demo sign-in is filled in, select Sign In to continue.",
+  confirmed: "Demo sign-in is filled in. Select Sign In in the preview to continue.",
 };
 // Web is not one of these: it is not an embedded frame but a link that opens
 // the real app in a new tab, so it sits with the tools on the right.
@@ -210,10 +210,6 @@ const projectLogoSources: Record<Project["id"], string> = {
   "pacific-horizon-therapy": "/images/apps/pacific-horizon-therapy.webp",
 };
 
-/** Projects whose live preview opens on a public page rather than a sign-in screen. */
-const publicStartProjects = new Set(["hoc-v2", "pacific-horizon-therapy"]);
-const startPathFor = (id: string) => (publicStartProjects.has(id) ? "/" : "/login");
-
 function BrandLogo({ brand }: { brand: "github" | "linkedin" }) {
   return <img className={`brand-logo brand-logo-${brand}`} src={`/images/brand/${brand}.svg`} alt="" aria-hidden="true" />;
 }
@@ -263,10 +259,11 @@ function NativeSurfacePreview({ project, surface, theme }: { project: Project; s
   if (!src) return null;
   if (surface === "widget") {
     const frameAsset = deviceFrameAssets.iphone!;
-    return <div className={`native-surface-stage native-surface-${project.id}`}>
-      <div className={`device-shell device-shell-iphone device-theme-${theme} native-widget-device`} style={{ width: deviceWidths.iphone }}>
+    return <div className={`native-surface-stage native-widget-stage native-surface-${project.id}`}>
+      <div className={`device-shell device-shell-iphone device-theme-${theme} native-widget-device`}>
         <div className="device-live-screen native-widget-live-screen">
           <img className="native-widget-screen" src={src} alt={`${project.name} WidgetKit layouts running in the Apple simulator`} />
+          {project.id === "symply-budget" && theme === "light" && <DeviceStatusBar device="iphone" />}
         </div>
         <img loading="lazy" decoding="async" className="device-frame-art" src={frameAsset.src} alt="" aria-hidden="true" draggable="false" />
         <span className="sr-only">Previewed in a {frameAsset.model} frame.</span>
@@ -298,182 +295,6 @@ function NativeSurfacePreview({ project, surface, theme }: { project: Project; s
   </div>;
 }
 
-function makeGuideReply(question: string, project: Project, pathname: string) {
-  const lower = question.toLowerCase();
-  const insight = screenInsightFor(project, pathname);
-  if (lower.includes("personally") || lower.includes("own") || lower.includes("вклад")) {
-    return `**What I can substantiate**\n\nThe public manifest for ${project.name} does not yet specify personal contribution. I won’t invent one.\n\n- Explore the deployed Web application.\n- Inspect the linked source repository.\n- Treat ownership and impact claims as pending evidence.`;
-  }
-  if (lower.includes("hard") || lower.includes("challenge") || lower.includes("сложн")) {
-    return `**${insight.challenge.title}**\n\n${insight.challenge.body}\n\nThis is the screen-level challenge documented from the source trace below.`;
-  }
-  if (lower.includes("solution") || lower.includes("decision") || lower.includes("реш") || lower.includes("trade-off") || lower.includes("tradeoff")) {
-    return `**${insight.solution.title}**\n\n${insight.solution.body}\n\n**Decision:** ${insight.decision.body}`;
-  }
-  if (lower.includes("built") || lower.includes("implement") || lower.includes("tech") || lower.includes("stack") || lower.includes("как сдел")) {
-    return `**Implementation on ${insight.route}**\n\n${insight.implementation}\n\n**Trace:** ${insight.sourceTrace}\n\n**Stack:** ${insight.stack.join(" · ")}.`;
-  }
-  if (lower.includes("ai") || lower.includes("verify") || lower.includes("провер")) {
-    return "**AI assists; evidence decides.**\n\n- Prepared answers stay within the approved project material.\n- The apps run independently of this guide.\n- Unsupported contribution or impact claims stay unpublished.\n\nThis panel uses curated responses, not a live model. Explore the architecture below for the intended contract.";
-  }
-  if (lower.includes("show") || lower.includes("flow") || lower.includes("покаж")) {
-    return `**Try ${project.name}**\n\n- The app opens on its own login screen with a shared demo account pre-filled.\n- Signing in is a real login against the product's production API — you tap Sign In yourself.\n- The content you then browse is synthetic and kept only in this browser tab.\n\nThe demo account is shared, and its credentials ship in the app's own public build — so treat it as a public account, not a private one.`;
-  }
-  return `**${insight.title}**\n\n${insight.summary}\n\nAsk about the challenge, decision or implementation for this screen. I’ll keep the answer tied to the source trace and call out anything that still needs verification.`;
-}
-
-type LiveGuideAction = { label: string; answer: string };
-type LiveGuideContext = {
-  key: string;
-  label: string;
-  title: string;
-  body: string;
-  actions: LiveGuideAction[];
-  insight: ScreenInsight;
-};
-
-function guideContextFor(project: Project, pathname: string): LiveGuideContext {
-  const insight = screenInsightFor(project, pathname);
-  const context = (actions: LiveGuideAction[]): LiveGuideContext => ({
-    key: `${project.id}:${insight.id}`,
-    label: insight.label,
-    title: insight.title,
-    body: insight.summary,
-    actions,
-    insight,
-  });
-  return context([
-    { label: "Why this architecture?", answer: `**${insight.decision.title}**\n\n${insight.decision.body}\n\nThe Architecture view maps that decision to the system boundary.` },
-    { label: "What were the trade-offs?", answer: `**${insight.challenge.title}**\n\n${insight.challenge.body}\n\n**Decision:** ${insight.decision.body}` },
-    // Answer from this project's own approved evidence entries rather than one
-    // generic paragraph reused for every project.
-    { label: "How did you test this?", answer: `**What can actually be checked for ${project.name}**\n\n${project.evidence.map(item => `- ${item.label}: ${item.detail}`).join("\n")}\n\nThe Quality view shows the verification path. Where the public source does not yet prove a project-specific test claim, that claim stays unpublished.` },
-    { label: "Show me the data flow", answer: `**${insight.solution.title}**\n\n${insight.implementation}\n\nOpen the Architecture view for the end-to-end flow and system boundaries.` },
-  ]);
-}
-
-function FormattedText({ text }: { text: string }) {
-  return <>{text.split("\n\n").map((block, i) => {
-    if (block.startsWith("- ")) return <ul key={i}>{block.split("\n").map((line, j) => <li key={j}>{line.replace(/^- /, "")}</li>)}</ul>;
-    if (block.startsWith("**") && block.endsWith("**")) return <p key={i}><strong>{block.slice(2, -2)}</strong></p>;
-    return <p key={i}>{block}</p>;
-  })}</>;
-}
-
-function GuideReply({ message }: { message: Message }) {
-  const [visible, setVisible] = useState(message.animate ? 0 : message.text.length);
-  useEffect(() => {
-    if (!message.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(message.text.length);
-      return;
-    }
-    const increment = Math.max(4, Math.ceil(message.text.length / 45));
-    const timer = window.setInterval(() => setVisible(value => {
-      if (value + increment >= message.text.length) window.clearInterval(timer);
-      return Math.min(value + increment, message.text.length);
-    }), 24);
-    return () => window.clearInterval(timer);
-  }, [message]);
-  const done = visible >= message.text.length;
-  return <div className="reply-body">
-    <div aria-hidden={!done}><FormattedText text={message.text.slice(0, visible)} /></div>
-    {!done && <span className="typing-indicator" role="status" aria-label="Revealing prepared answer"><i /><i /><i /></span>}
-    <span className="sr-only" role="status">{done && message.animate ? message.text.replaceAll("**", "") : ""}</span>
-  </div>;
-}
-
-type ProjectGuideMode = "product" | "architecture" | "quality" | "ai-workflow";
-
-const projectGuideModes: { id: ProjectGuideMode; label: string }[] = [
-  { id: "product", label: "Product" },
-  { id: "architecture", label: "Architecture" },
-  { id: "quality", label: "Quality" },
-  { id: "ai-workflow", label: "AI workflow" },
-];
-
-function guideModeForQuestion(question: string): ProjectGuideMode {
-  const lower = question.toLowerCase();
-  if (lower.includes("test") || lower.includes("quality") || lower.includes("verify") || lower.includes("validation")) return "quality";
-  if (lower.includes("ai workflow") || lower.includes("ai-assisted") || lower.includes("agent")) return "ai-workflow";
-  if (lower.includes("architecture") || lower.includes("data flow") || lower.includes("sync") || lower.includes("trade-off") || lower.includes("tradeoff")) return "architecture";
-  return "product";
-}
-
-function guideModeContentFor(project: Project, mode: Exclude<ProjectGuideMode, "product">) {
-  if (mode === "architecture") {
-    if (project.id === "symply-house") {
-      return { kicker: "System boundary", title: "Offline-first state with controlled sync", summary: "The device stays useful first; the backend remains an explicit identity, sync and recovery boundary.", steps: ["React Native surfaces", "Local household store", "Queued mutations", "Sync and API boundary", "Account-scoped recovery"] };
-    }
-    if (project.id === "symply-budget") {
-      return { kicker: "System boundary", title: "A local ledger with a narrow backend", summary: "Budget decisions happen locally while authentication, encrypted sync and recovery stay deliberately bounded.", steps: ["Local ledger", "Typed projections", "Budget workflows", "Worker sync boundary", "Recovery and identity"] };
-    }
-    if (project.id === "symply-health") {
-      return { kicker: "System boundary", title: "Read-only import, device-side state", summary: "Health data is imported read-only in the background; the working state stays on the device and the safety checks sit ahead of the model, not inside it.", steps: ["Native read-only import", "Device-side store", "Write outbox", "Worker and data boundary", "Safety check before the model"] };
-    }
-    if (project.id === "pacific-horizon-therapy") {
-      return { kicker: "System boundary", title: "The database owns consistency, the edge owns access", summary: "Designed like a financial system: a typed Spring Boot API, PostgreSQL constraints that keep bookings correct, and a Helm-deployed Kubernetes stack published without open ports.", steps: ["Angular 22 SSR pages", "Spring Boot 4 contract API", "PostgreSQL 17 constraints", "Helm chart on Kubernetes", "Cloudflare Tunnel + Access"] };
-    }
-    // hoc-v2 and anything added later: name it rather than inheriting another
-    // project's architecture by accident.
-    return { kicker: "System boundary", title: "Public data with visible evidence", summary: "The interface keeps the citizen question simple while typed services, official links and account boundaries stay inspectable.", steps: ["Accessible client", "Typed API boundary", "Public data services", "Evidence and provenance", "Optional account state"] };
-  }
-  if (mode === "quality") {
-    return { kicker: "Quality loop", title: "Evidence before confidence", summary: "Quality is a delivery path: define the contract, test the failure modes, validate the result and monitor what ships.", steps: ["Requirements and contract", "Test scenarios", "Implementation", "Independent validation", "CI and monitoring"] };
-  }
-  return { kicker: "AI-enabled development", title: "AI makes coding faster. Engineering makes it reliable.", summary: "AI can accelerate implementation, but the system still needs explicit requirements, tests, review and production feedback.", steps: ["Problem and evidence", "Implementation plan", "AI-assisted build", "Automated tests", "Independent review", "Verification and feedback"] };
-}
-
-function EngineeringModeCard({ project, mode }: { project: Project; mode: Exclude<ProjectGuideMode, "product"> }) {
-  if (project.id === "symply-house" && mode === "architecture") {
-    const flow = [
-      ["01", "Edit a task", "The UI commits the change without waiting for a network round trip."],
-      ["02", "Persist locally", "The household ledger stores the operation on the device first."],
-      ["03", "Schedule sync", "A local-write trigger batches nearby edits and queues one sync run."],
-      ["04", "Exchange operations", "The mailbox boundary moves signed operations between enrolled devices."],
-      ["05", "Apply in scope", "The receiving device verifies and projects the change into the same household."],
-    ];
-    return <section className="guide-mode-card guide-mode-card-specific" aria-labelledby="guide-mode-architecture">
-      <div className="guide-mode-card-heading"><span className="screen-insight-kicker"><Code2 size={13} />Concrete data flow</span><code>offline task edit</code></div>
-      <h3 id="guide-mode-architecture">A local write that reaches the right household.</h3>
-      <p>The useful boundary is not “mobile versus backend.” It is what happens to one task edit while the device is offline, reconnects, and exchanges operations with an enrolled peer.</p>
-      <ol className="project-data-flow">{flow.map(([number, title, detail], index) => <li key={title}><span>{number}</span><div><strong>{title}</strong><p>{detail}</p></div>{index < flow.length - 1 && <ArrowDown size={16} aria-hidden="true" />}</li>)}</ol>
-      <p className="guide-source-note"><FileCheck2 size={15} />Source trace: local ledger, auto-sync trigger, mailbox engine, multi-member projection.</p>
-    </section>;
-  }
-  if (project.id === "symply-house" && mode === "quality") {
-    return <section className="guide-mode-card guide-mode-card-specific" aria-labelledby="guide-mode-quality">
-      <div className="guide-mode-card-heading"><span className="screen-insight-kicker"><ShieldCheck size={13} />Concrete risk</span><code>automated + planned</code></div>
-      <h3 id="guide-mode-quality">Does an offline task survive and sync once?</h3>
-      <div className="quality-scenario">
-        <p><span>Scenario</span>A member creates a task locally; the network returns and another enrolled device receives the change.</p>
-        <p><span>Expected</span>The local task remains available, sync is scheduled automatically, and the peer projects one operation into the same household.</p>
-        <p><span>Automated evidence</span>Local task round-trip, local-write sync trigger, duplicate signal collapse, multi-member task projection.</p>
-        <p className="quality-evidence-pending"><span>Planned evidence</span>A recorded full-device offline → close → reopen → reconnect walkthrough. No result is published yet.</p>
-      </div>
-    </section>;
-  }
-  if (project.id === "symply-house" && mode === "ai-workflow") {
-    return <section className="guide-mode-card guide-mode-card-specific" aria-labelledby="guide-mode-ai-workflow">
-      <div className="guide-mode-card-heading"><span className="screen-insight-kicker"><Bot size={13} />Project review record</span><code>sync trigger bug</code></div>
-      <h3 id="guide-mode-ai-workflow">The engine worked. Nothing called it.</h3>
-      <p>The local operation log was correct, but a task edit could sit on one phone until relaunch or manual sync.</p>
-      <ol className="ai-case-flow">
-        <li><span>Agent task</span><strong>Trace the write-to-sync path and identify the missing trigger.</strong></li>
-        <li><span>Failure found</span><strong>A local write appended an operation but did not schedule property-scoped sync.</strong></li>
-        <li><span>Verification</span><strong>Tests assert debounce, property isolation, session-close safety, and duplicate signal collapse.</strong></li>
-        <li><span>Human decision</span><strong>Keep sync automatic but bounded: one run per burst and no work after sign-out.</strong></li>
-      </ol>
-      <p className="guide-source-note"><FileCheck2 size={15} />Source: the Symply House repository test suite and the implementation it covers.</p>
-    </section>;
-  }
-  const content = guideModeContentFor(project, mode);
-  return <section className="guide-mode-card" aria-labelledby={`guide-mode-${mode}`}>
-    <div className="guide-mode-card-heading"><span className="screen-insight-kicker"><Code2 size={13} />{content.kicker}</span><code>{project.name}</code></div>
-    <h3 id={`guide-mode-${mode}`}>{content.title}</h3>
-    <p>{content.summary}</p>
-    <ol className="guide-mode-flow">{content.steps.map((step, index) => <li key={step}><span>{String(index + 1).padStart(2, "0")}</span><strong>{step}</strong></li>)}</ol>
-  </section>;
-}
 
 function Avatar({ active }: { active: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -510,33 +331,22 @@ function Avatar({ active }: { active: boolean }) {
   </div>;
 }
 
-function ScreenInsightCard({ insight }: { insight: ScreenInsight }) {
-  const blocks = [
-    { number: "01", label: "Challenge", title: insight.challenge.title, body: insight.challenge.body, className: "insight-challenge" },
-    { number: "02", label: "Decision", title: insight.decision.title, body: insight.decision.body, className: "insight-decision" },
-    { number: "03", label: "Solution", title: insight.solution.title, body: insight.solution.body, className: "insight-solution" },
-  ];
-  const impact = insight.impact ? { number: "04", label: "Impact", title: insight.impact.title, body: insight.impact.body } : null;
-  return <section className="screen-insight" aria-labelledby={`screen-insight-${insight.id}`}>
-    <div className="screen-insight-header"><span className="screen-insight-kicker"><Code2 size={13} />{insight.id === "budget-login" ? "Local Device-First Strategy" : insight.id === "house-login" ? "Offline-First / Privacy" : "Screen teardown"}</span><code>{insight.route}</code></div>
-    <h3 id={`screen-insight-${insight.id}`}>{insight.title}</h3>
-    <p className="screen-insight-summary">{insight.summary}</p>
-    <div className="screen-insight-grid">{blocks.map(block => <details key={block.label} className={`screen-insight-block ${block.className}`}><summary><span className="screen-insight-number" aria-hidden="true">{block.number}</span><span><span className="screen-insight-label">{block.label}</span><strong>{block.title}</strong></span></summary><p>{block.body}</p></details>)}</div>
-    {impact && <details className="screen-insight-impact"><summary><span className="screen-insight-number" aria-hidden="true">{impact.number}</span><span><span className="screen-insight-label">{impact.label}</span><strong>{impact.title}</strong></span></summary><p>{impact.body}</p></details>}
-    <div className="screen-insight-implementation"><div><span className="screen-insight-label">Implementation</span><p>{insight.implementation}</p></div><div className="screen-insight-stack" aria-label="Implementation stack">{insight.stack.map(item => <span key={item}>{item}</span>)}</div></div>
-  </section>;
-}
 
-const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, device, onDeviceChange, onNavigate, onPreviewState }: { project: Project; device: DevicePreview; onDeviceChange: (device: DevicePreview) => void; onNavigate: (pathname: string) => void; onPreviewState: (state: PreviewState) => void }) {
+const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, device, surface, onDeviceChange, onSurfaceChange, onPreviewState }: {
+  project: Project;
+  device: DevicePreview;
+  surface: ProjectSurface;
+  onDeviceChange: (device: DevicePreview) => void;
+  onSurfaceChange: (surface: ProjectSurface) => void;
+  onPreviewState: (state: PreviewState) => void;
+}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [portfolioSessionId, setPortfolioSessionId] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const loaded = useRef(false);
   const [theme, setTheme] = useState<Theme>("light");
   const [appliedTheme, setAppliedTheme] = useState<Theme | null>(null);
-  const [surface, setSurface] = useState<ProjectSurface>("app");
   const nativeSurfaces = projectNativeSurfaces[project.id] ?? [];
-  useEffect(() => setSurface("app"), [project.id]);
   const themeRef = useRef(theme);
   themeRef.current = theme;
   const demoMessage = portfolioDemoMessageFor(project.id);
@@ -602,15 +412,12 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
         requestDemo();
         requestTheme();
       }
-      if (event.data.type === "portfolio:navigation" && event.data.projectId === project.id && typeof event.data.pathname === "string") {
-        onNavigate(event.data.pathname);
-      }
     };
     window.addEventListener("message", receive);
     requestTheme();
     requestDemo();
     return () => { window.removeEventListener("message", receive); window.clearInterval(handshake); };
-  }, [project.id, url, near, attempt, onNavigate, onPreviewState]);
+  }, [project.id, url, near, attempt, onPreviewState]);
   const changeTheme = (next: Theme) => {
     setTheme(next);
     setAppliedTheme(next);
@@ -618,9 +425,7 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
   };
   if (!url) return <div className="preview-empty" role="note">
     <span className="preview-empty-icon" aria-hidden="true"><Smartphone size={22} /></span>
-    <strong>There is no web version of this app.</strong>
-    <p>The other projects here embed a real Web build running against its production API. {project.name} is built for iOS and Android only — it was never compiled to run in a browser, so there is nothing to put in this frame. Nothing is being held back; the app simply does not exist in a form a browser can open.</p>
-    <p className="preview-empty-note">The engineering teardown beside this panel goes to the same depth as the others.</p>
+    <strong>Preparing the preview…</strong>
   </div>;
   const liveFrame = !near ? <div className="connected-preview-frame" aria-hidden="true" /> : <iframe ref={frame} key={`${project.id}-${attempt}`} title={`${project.name} live Web app`} src={url} onLoad={() => {
     // The load event proves the frame fetched something, nothing more. A demo
@@ -642,9 +447,9 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
           <button aria-pressed={theme === "dark"} onClick={() => changeTheme("dark")}><Moon size={13} />Dark</button>
         </div>
         <div className="preview-device-row"><div className="viewport-switcher" role="group" aria-label="Preview device and native extensions">
-          {devices.map(value => <button className={`viewport-option viewport-option-${value}`} key={value} aria-pressed={surface === "app" && device === value} onClick={() => { setSurface("app"); onDeviceChange(value); }}><PreviewDeviceIcon device={value} />{deviceNames[value]}</button>)}
-          {nativeSurfaces.includes("widget") && <button className="viewport-option viewport-option-widget" aria-pressed={surface === "widget"} onClick={() => setSurface("widget")}><span className="preview-device-icon" aria-hidden="true"><LayoutDashboard size={16} /></span>Widget</button>}
-          {nativeSurfaces.includes("watch") && <button className="viewport-option viewport-option-watch" aria-pressed={surface === "watch"} onClick={() => setSurface("watch")}><span className="preview-device-icon" aria-hidden="true"><Watch size={16} /></span>Watch</button>}
+          {devices.map(value => <button className={`viewport-option viewport-option-${value}`} key={value} aria-pressed={surface === "app" && device === value} onClick={() => { onSurfaceChange("app"); onDeviceChange(value); }}><PreviewDeviceIcon device={value} />{deviceNames[value]}</button>)}
+          {nativeSurfaces.includes("widget") && <button className="viewport-option viewport-option-widget" aria-pressed={surface === "widget"} onClick={() => onSurfaceChange("widget")}><span className="preview-device-icon" aria-hidden="true"><LayoutDashboard size={16} /></span>Widget</button>}
+          {nativeSurfaces.includes("watch") && <button className="viewport-option viewport-option-watch" aria-pressed={surface === "watch"} onClick={() => onSurfaceChange("watch")}><span className="preview-device-icon" aria-hidden="true"><Watch size={16} /></span>Watch</button>}
         </div><a className="preview-open-web viewport-option-desktop" href={url} target="_blank" rel="noreferrer" title={`Open the ${project.name} Web app in a new tab`}><PreviewDeviceIcon device="desktop" />{deviceNames.desktop}<ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span></a></div>
         <div className="preview-bar-tools">
           {surface === "app" && <button className="preview-reload" onClick={() => setAttempt(value => value + 1)}><RotateCcw size={13} />Reload</button>}
@@ -669,55 +474,88 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
   </div>;
 });
 
-const GuidePanel = memo(function GuidePanel({ project, appPath, onCoreFlow, previewState }: { project: Project; appPath: string; onCoreFlow: () => void; previewState: PreviewState }) {
+function GuideDetails({ details, ordered }: { details: GuideSection["details"]; ordered?: boolean }) {
+  if (ordered) {
+    return <ol className="project-data-flow">{details.map(([label, detail], index) => <li key={label}>
+      <span aria-hidden="true">{index + 1}</span>
+      <div><strong>{label}</strong><p>{detail}</p></div>
+    </li>)}</ol>;
+  }
+  return <dl className="guide-detail-list">{details.map(([label, detail]) => <div key={label}>
+    <dt>{label}</dt><dd>{detail}</dd>
+  </div>)}</dl>;
+}
+
+const GuidePanel = memo(function GuidePanel({ project, previewState }: { project: Project; previewState: PreviewState | null }) {
   const [input, setInput] = useState("");
-  const [guideMode, setGuideMode] = useState<ProjectGuideMode>("product");
-  // Starts empty on purpose: the thread only becomes visible once the visitor
-  // picks a question, and every path that shows it sets its own message.
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [activeAction, setActiveAction] = useState<string | null>(null);
-  const nextId = useRef(1);
-  const thread = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const element = thread.current;
-    if (!element) return;
-    element.scrollTop = element.scrollHeight;
-    let follow = true;
-    const onScroll = () => { follow = element.scrollHeight - element.scrollTop - element.clientHeight < 80; };
-    const observer = new ResizeObserver(() => { if (follow) element.scrollTop = element.scrollHeight; });
-    if (element.lastElementChild) observer.observe(element.lastElementChild);
-    element.addEventListener("scroll", onScroll, { passive: true });
-    return () => { observer.disconnect(); element.removeEventListener("scroll", onScroll); };
-  }, [messages]);
-  const context = guideContextFor(project, appPath);
-  useEffect(() => {
-    setGuideMode("product");
-  }, [project.id]);
-  useEffect(() => {
-    setActiveAction(null);
-    setMessages([{ id: nextId.current++, role: "guide", text: guideContextFor(project, appPath).body, animate: true }]);
-  }, [appPath, project]);
-  const ask = (text: string) => {
-    if (text.toLowerCase().includes("core flow")) onCoreFlow();
-    setGuideMode(guideModeForQuestion(text));
-    const replyId = nextId.current++;
-    setActiveAction(text);
-    setMessages([{ id: replyId, role: "guide", text: makeGuideReply(text, project, appPath), animate: true }]);
+  const [guideMode, setGuideMode] = useState<ProjectGuideTab>("product");
+  const [response, setResponse] = useState<GuideAnswer | null>(null);
+  const guide = projectGuides[project.id];
+  const section = guide[guideMode];
+  const answerLink = response?.tab ? guide[response.tab].link : undefined;
+  const selectTab = (mode: ProjectGuideTab) => {
+    setGuideMode(mode);
+    setResponse(null);
   };
-  const chooseAction = (action: LiveGuideAction) => {
-    setGuideMode(guideModeForQuestion(action.label));
-    setActiveAction(action.label);
-    setMessages([{ id: nextId.current++, role: "guide", text: action.answer, animate: true }]);
-  };
-  return <aside className="guide-panel" id="guide" aria-label="Andrei’s AI Guide">
-    <div className="guide-live-head"><Avatar active={false} /><div className="guide-live-copy"><strong>AI project guide</strong><span>Prepared, source-linked walkthroughs</span></div></div>
-    {portfolioDemoMessageFor(project.id) && <p className={`guide-demo-state guide-demo-state-${previewState}`} role="status">
+  const ask = (question: string) => setResponse(projectGuideAnswer(project.id, question));
+
+  return <aside className="guide-panel" id="guide" aria-label="AI project guide">
+    <div className="guide-live-head"><Avatar active={false} /><div className="guide-live-copy"><strong>AI project guide</strong><span>Project walkthroughs and prepared answers</span></div></div>
+    {previewState && portfolioDemoMessageFor(project.id) && <p className={`guide-demo-state guide-demo-state-${previewState}`} role="status">
       <span className="guide-demo-dot" aria-hidden="true" />{previewStateCopy[previewState]}
     </p>}
-    <div className="guide-modes" role="tablist" aria-label="Project view"><span className="sr-only">Project view</span>{projectGuideModes.map(mode => <button key={mode.id} type="button" role="tab" aria-selected={guideMode === mode.id} onClick={() => { setGuideMode(mode.id); setActiveAction(null); }}>{mode.label}</button>)}</div>
-    <div className="guide-mode-content" role="tabpanel" aria-live="polite">{guideMode === "product" ? <ScreenInsightCard insight={context.insight} /> : <EngineeringModeCard project={project} mode={guideMode} />}</div>
-    {activeAction && <div className="guide-context-card guide-answer-card" aria-live="polite" aria-atomic="true"><div ref={thread} className="guide-thread" tabIndex={0}>{messages.map(message => <div key={message.id} className="message guide"><span className="message-marker"><Sparkles size={13} /></span><div><GuideReply message={message} /></div></div>)}</div></div>}
-    <section className="guide-interactive" aria-labelledby="guide-interactive-title"><div className="guide-interactive-heading"><strong id="guide-interactive-title">Ask the project guide</strong><span>Interactive, prepared answers grounded in the project evidence above.</span></div><div className="guide-actions" aria-label="Suggested questions">{context.actions.map(action => <button key={action.label} className={activeAction === action.label ? "active" : ""} onClick={() => chooseAction(action)}>{action.label}</button>)}</div><form className="chat-form" onSubmit={event => { event.preventDefault(); if (input.trim()) { ask(input.trim()); setInput(""); } }}><input value={input} maxLength={500} onChange={event => setInput(event.target.value)} placeholder="Ask about architecture, trade-offs, implementation, or testing…" aria-label="Ask Andrei’s AI Guide" /><button disabled={!input.trim()} type="submit" aria-label="Send question"><Send size={16} /></button></form></section>
+    <div className="guide-modes" role="tablist" aria-label="Project view" onKeyDown={event => {
+      const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+      const index = projectGuideTabs.findIndex(tab => tab.id === guideMode);
+      const last = projectGuideTabs.length - 1;
+      const adjacent = (index + direction + projectGuideTabs.length) % projectGuideTabs.length;
+      const next = event.key === "Home" ? 0 : event.key === "End" ? last : direction ? adjacent : null;
+      if (next === null) return;
+      event.preventDefault();
+      const tab = projectGuideTabs[next];
+      selectTab(tab.id);
+      event.currentTarget.querySelector<HTMLButtonElement>(`#guide-tab-${tab.id}`)?.focus({ preventScroll: true });
+    }}>
+      {projectGuideTabs.map(({ id, label }) => <button key={id} id={`guide-tab-${id}`} type="button" role="tab"
+        aria-controls="guide-tab-panel" aria-selected={guideMode === id} tabIndex={guideMode === id ? 0 : -1}
+        onClick={() => selectTab(id)}>{label}</button>)}
+    </div>
+    <div id="guide-tab-panel" className="guide-mode-content" role="tabpanel" aria-labelledby={`guide-tab-${guideMode}`} tabIndex={0}>
+      <section className="guide-mode-card guide-mode-card-specific" aria-labelledby="guide-section-title">
+        <h3 id="guide-section-title">{section.title}</h3>
+        <p>{section.summary}</p>
+        <GuideDetails details={section.details} ordered={guideMode === "architecture"} />
+        {section.evidence && <p className="guide-source-note"><FileCheck2 size={15} aria-hidden="true" />{section.evidence}</p>}
+        {section.link && <p className="guide-evidence-link"><a href={section.link.href}>{section.link.label}</a></p>}
+      </section>
+    </div>
+    <section className="guide-interactive" aria-labelledby="guide-interactive-title">
+      <div className="guide-interactive-heading"><strong id="guide-interactive-title">Ask the project guide</strong><span>Choose a question or type your own in English. The guide uses prepared answers about this project.</span></div>
+      <div className="guide-actions" aria-label="Suggested questions">
+        {guideQuestions.map(({ id, label }) => <button key={id} type="button" aria-pressed={response?.topic === id}
+          className={response?.topic === id ? "active" : ""} onClick={() => ask(label)}>{label}</button>)}
+      </div>
+      <form className="chat-form" onSubmit={event => {
+        event.preventDefault();
+        if (!input.trim()) return;
+        ask(input.trim());
+        setInput("");
+      }}>
+        <input value={input} maxLength={500} onChange={event => setInput(event.target.value)} placeholder="Ask about this project…" aria-label="Question for the project guide" />
+        <button disabled={!input.trim()} type="submit" aria-label="Send question"><Send size={16} /></button>
+      </form>
+      <div aria-live="polite" aria-atomic="true">
+        {response && <div className="guide-context-card guide-answer-card">
+          <div className="reply-body">
+            <h4>{response.title}</h4>
+            <p>{response.text}</p>
+            {response.details && <GuideDetails details={response.details} ordered={response.topic === "data-flow"} />}
+            {response.evidence && <p className="guide-source-note"><FileCheck2 size={15} aria-hidden="true" />{response.evidence}</p>}
+            {answerLink && <p className="guide-evidence-link"><a href={answerLink.href}>{answerLink.label}</a></p>}
+          </div>
+        </div>}
+      </div>
+    </section>
   </aside>;
 });
 
@@ -1801,14 +1639,11 @@ export default function Home() {
   const [activeId, setActiveId] = useState(DEFAULT_PROJECT_ID);
   const [heroAnimationCycle, setHeroAnimationCycle] = useState(0);
   const [device, setDevice] = useState<DevicePreview>("iphone");
-  const [appPath, setAppPath] = useState("/login");
+  const [surface, setSurface] = useState<ProjectSurface>("app");
   const [progress, setProgress] = useState(0);
   const [previewState, setPreviewState] = useState<PreviewState>("idle");
   const handlePreviewState = useCallback((state: PreviewState) => setPreviewState(state), []);
   const project = projectById(activeId);
-  const focusLivePreview = useCallback(() => {
-    document.querySelector<HTMLIFrameElement>(".connected-preview-frame")?.focus();
-  }, []);
   useEffect(() => {
     let frame = 0;
     const update = () => {
@@ -1826,10 +1661,8 @@ export default function Home() {
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem("portfolio:project");
-      if (saved && saved !== DEFAULT_PROJECT_ID && projects.some(project => project.id === saved)) {
-        setActiveId(saved);
-        setAppPath(startPathFor(saved));
-      }
+      const savedProject = projects.find(project => project.id === saved);
+      if (savedProject) setActiveId(savedProject.id);
     } catch { /* private mode */ }
   }, []);
   useEffect(() => {
@@ -1847,9 +1680,12 @@ export default function Home() {
     }, delay));
     return () => timers.forEach(timer => window.clearTimeout(timer));
   }, []);
-  const chooseProject = (id: string) => {
+  const chooseProject = (id: Project["id"]) => {
+    if (id !== activeId) {
+      setSurface("app");
+      setPreviewState("idle");
+    }
     setActiveId(id);
-    setAppPath(startPathFor(id));
     try { sessionStorage.setItem("portfolio:project", id); } catch { /* private mode: selection just is not remembered */ }
   };
   const explore = (id = activeId) => { chooseProject(id); document.getElementById("workspace")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); };
@@ -1873,7 +1709,7 @@ export default function Home() {
     <NearSection id="technical-challenge" section={ChallengeTeaser} />
     <section className="workspace-section" id="workspace" aria-labelledby="lab-heading"><div className="workspace-section-heading"><div><div className="section-eyebrow"><Layers3 size={14} />Projects</div><h2 id="lab-heading">Explore my <em>projects.</em></h2><p className="workspace-heading-note">Products built for real users and teams—from the first workflow to a reliable production handoff.</p></div></div>
       <nav className="project-rail" aria-label="Choose a live project">{projects.map(item => <button key={item.id} aria-pressed={activeId === item.id} onClick={() => chooseProject(item.id)}><ProjectLogo id={item.id} /><span className="project-copy"><strong>{item.name}</strong><small>{item.summary}</small></span></button>)}</nav>
-      <div className="workspace"><section className="workbench" aria-label="Live application preview"><ConnectedSourcePreview project={project} device={device} onDeviceChange={setDevice} onNavigate={setAppPath} onPreviewState={handlePreviewState} /></section><GuidePanel project={project} appPath={appPath} onCoreFlow={focusLivePreview} previewState={previewState} /></div>
+      <div className="workspace"><section className="workbench" aria-label="Live application preview"><ConnectedSourcePreview project={project} device={device} surface={surface} onDeviceChange={setDevice} onSurfaceChange={setSurface} onPreviewState={handlePreviewState} /></section><GuidePanel key={project.id} project={project} previewState={surface === "app" ? previewState : null} /></div>
     </section>
     {/* Temporarily hidden: AI with guardrails / Fun & magic sections. */}
     {/* <Architecture /> */}

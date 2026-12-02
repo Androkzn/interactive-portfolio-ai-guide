@@ -1,5 +1,5 @@
 {
-  "corpusVersion": "0.5.0",
+  "corpusVersion": "0.6.0",
   "reviewStatus": "five-project-corpus",
   "positioning": {
     "headline": "Build systems around models, not demos around prompts.",
@@ -16,14 +16,14 @@
       "id": "hoc-v2",
       "name": "House of Commons Citizen Companion",
       "challenge": "Make parliamentary data usable in plain language while preserving evidence, accessibility and platform constraints.",
-      "boundary": "The portfolio preview needs no account, sends no demo flag and involves no credentials anywhere in the chain — neither the portfolio nor the app bundle carries any: the embedded Web build reads public parliamentary data from its deployed public API. It does not impersonate a user or claim to run a native binary in the browser.",
+      "boundary": "The embedded Web build uses the public API. Visitors can look up and inspect their representative without signing in. The dedicated Parliament, Bills and Following views use the app's account flow.",
       "sources": ["hoc-v2.app-access", "hoc-v2.platform-matrix", "hoc-v2.demo-boundary"]
     },
     {
       "id": "pacific-horizon-therapy",
       "name": "Pacific Horizon Therapy",
       "challenge": "Design a counselling practice's three-language booking platform the way a financial system is designed: Angular SSR, a Spring Boot API and PostgreSQL constraints for correctness, Helm on Kubernetes for repeatable deployment, and least-privilege access for sensitive client data.",
-      "boundary": "The portfolio preview opens the production build of a client project that is still in progress; no account, demo flag or credentials are involved. The public pages and booking API are real, contact details are placeholders by design, no client data exists in the demo, and the admin area is behind Cloudflare Access, so the preview cannot reach it.",
+      "boundary": "The portfolio opens the live public booking site of a client project. The site supports public browsing and booking without a demo sign-in. Cloudflare Access protects the admin area.",
       "sources": ["pacific-horizon-therapy.app-access", "pacific-horizon-therapy.platform-matrix", "pacific-horizon-therapy.demo-boundary"]
     },
     {
@@ -37,7 +37,7 @@
       "id": "symply-health",
       "name": "Symply Health",
       "challenge": "Track personal health across iPhone, iPad, Android and Apple Watch while keeping the data read-only at the source and the safety-critical checks independent of the model.",
-      "boundary": "The portfolio preview opens a Web build of the real product against its production API. That build exists for this preview and is not a shipping target: the app ships to iOS and Android, and the read-only HealthKit import it is built around has no browser equivalent, so the preview cannot read anyone's health record. The app pre-fills a shared demo login from the portfolioDemo flag on its own URL; the portfolio carries no credentials, but the account is public because the app's own bundle contains it. Every figure behind that login is synthetic. The local-first encrypted ledger described in the teardown ships disabled — it is complete at the engine layer and awaiting cutover, not live for users.",
+      "boundary": "The browser preview uses a shared demo sign-in and sample records from the Health API. Read-only HealthKit import is available in the native iOS app. Current native build profiles enable the on-device ledger for supported data. The portfolio Web export disables the ledger. Rollout to installed versions is unverified.",
       "sources": ["symply-health.app-access", "symply-health.platform-matrix", "symply-health.demo-boundary"]
     },
     {

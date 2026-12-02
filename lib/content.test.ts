@@ -1,28 +1,39 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_PROJECT_ID, projectById, screenInsightFor } from "./content";
+import { DEFAULT_PROJECT_ID, projectById, projects } from "./content";
+import { guideQuestions, projectGuideAnswer, projectGuides, projectGuideTabs } from "./project-guide";
 
 describe("default project", () => {
   it("opens Pacific Horizon Therapy", () => {
     expect(projectById(DEFAULT_PROJECT_ID).id).toBe("pacific-horizon-therapy");
   });
 
-  it("maps live app routes to one screen-level narrative", () => {
-    const house = projectById("symply-house");
-    const budget = projectById("symply-budget");
-    const civic = projectById("hoc-v2");
-    const health = projectById("symply-health");
-    const pht = projectById("pacific-horizon-therapy");
+  it("has a distinct four-tab guide for each published project", () => {
+    for (const { id } of projects) {
+      for (const tab of projectGuideTabs) expect(projectGuides[id][tab.id].details.length).toBeGreaterThan(0);
+    }
+    for (const tab of projectGuideTabs) {
+      expect(new Set(projects.map(({ id }) => projectGuides[id][tab.id].title)).size).toBe(projects.length);
+    }
+  });
 
-    expect(screenInsightFor(house, "/projects").id).toBe("house-projects");
-    expect(screenInsightFor(budget, "/spending").id).toBe("budget-spending");
-    expect(screenInsightFor(civic, "/mp/30552").id).toBe("civic-mp-detail");
-    expect(screenInsightFor(civic, "/login").id).toBe("civic-login");
-    expect(screenInsightFor(health, "/coach").id).toBe("health-coach");
-    expect(screenInsightFor(health, "/sync").id).toBe("health-outbox");
-    expect(screenInsightFor(pht, "/").id).toBe("pht-home");
-    expect(screenInsightFor(pht, "/ru/services").id).toBe("pht-i18n");
-    expect(screenInsightFor(pht, "/book").id).toBe("pht-book");
-    expect(screenInsightFor(pht, "/contact").id).toBe("pht-contact");
+  it.each(projects)("resolves clicked and typed questions consistently for $name", ({ id }) => {
+    for (const question of guideQuestions) {
+      const clicked = projectGuideAnswer(id, question.label);
+      const typed = projectGuideAnswer(id, question.label.toUpperCase().replace("?", ""));
+      expect(clicked.topic).toBe(question.id);
+      expect(typed).toEqual(clicked);
+    }
+    expect(projectGuideAnswer(id, "How do you test this?").details).toEqual(projectGuides[id].quality.details);
+    expect(projectGuideAnswer(id, "Show me the data flow").details).toEqual(projectGuides[id].architecture.details);
+  });
+
+  it("does not give a demo sign-in answer for a public project", () => {
+    for (const id of ["pacific-horizon-therapy", "hoc-v2"] as const) {
+      const answer = projectGuideAnswer(id, "How do I try the demo?");
+      expect(answer.tab).toBe("product");
+      expect(JSON.stringify(answer)).not.toMatch(/shared sign-in|pre-filled/i);
+    }
+    expect(projectGuideAnswer("symply-health", "What is the forecast on Mars?").topic).toBeUndefined();
   });
 });

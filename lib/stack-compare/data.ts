@@ -35,15 +35,6 @@ export const effort = {
   },
 } as const;
 
-/** Where the Ionic hours went, in order (from its commit log). */
-export const ionicPhases = [
-  { label: "Spec + contract", detail: "BRD, TRD, OpenAPI from the RN product" },
-  { label: "Client features", detail: "implemented in parallel by AI agents against the specification" },
-  { label: "Spring Boot API", detail: "contract-driven API, 188 tests" },
-  { label: "Auth + data", detail: "sign-up, tokens, one shared store" },
-  { label: "E2EE sync", detail: "sealed ops, signed, merged by HLC" },
-] as const;
-
 export const carried = ["37 product requirements", "Acceptance criteria", "API + data contracts", "Security requirements"] as const;
 
 export const LINKS = {

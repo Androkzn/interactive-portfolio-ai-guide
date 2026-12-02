@@ -293,9 +293,32 @@ h1 em,h2 em,.hero-title-display em { font-family:inherit; font-style:normal; fon
 .native-surface-capture { display:block; width:auto; max-width:100%; max-height:650px; object-fit:contain; border-radius:24px; box-shadow:0 28px 55px #24251f30,0 8px 18px #24251f20; }
 .native-surface-capture-widget { width:min(680px,100%); }
 .native-surface-capture-watch { max-height:560px; }
-.native-widget-device { flex:0 0 auto; }
+.native-widget-stage {
+  --widget-stage-height:760px;
+  height:var(--widget-stage-height);
+  justify-content:center;
+  overflow:clip;
+  scrollbar-gutter:auto;
+}
+.native-widget-device {
+  flex:0 0 auto;
+  /* The frame asset includes transparent space above and below the phone. */
+  width:min(100%, calc((var(--widget-stage-height) - 40px) * 1100 / 1977));
+}
 .native-widget-live-screen { display:block; }
-.native-widget-screen { display:block; width:100%; height:100%; object-fit:cover; }
+.native-widget-screen { display:block; width:100%; height:100%; object-fit:contain; }
+.native-surface-symply-budget .native-widget-live-screen > .device-status-bar {
+  position:absolute;
+  inset:0 0 auto;
+  height:6.3%;
+  grid-template-columns:1fr auto 1fr;
+  padding-inline:14% 10%;
+  background:linear-gradient(105deg,#161e2c,#1a1e2d);
+  color:#fff;
+  font-size:clamp(10px, 1.08vw, 13px);
+}
+.native-surface-symply-budget .native-widget-live-screen .device-status-icons { gap:3px; }
+.native-surface-symply-budget .native-widget-live-screen .device-status-icons svg { width:12px; height:12px; }
 .native-watch-device { position:relative; width:min(400px,72vw); aspect-ratio:1057/1488; filter:drop-shadow(0 30px 30px #24251f35) drop-shadow(0 8px 10px #24251f20); }
 .native-watch-screen { position:absolute; top:22.8%; left:16.8%; z-index:2; width:63.5%; height:53.7%; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:none; border-radius:24%; background:#000; clip-path:inset(0 round 24%); cursor:ns-resize; }
 .native-watch-screen::-webkit-scrollbar { display:none; }
@@ -369,6 +392,7 @@ h1 em,h2 em,.hero-title-display em { font-family:inherit; font-style:normal; fon
   .project-surface-switcher { flex-wrap:wrap; padding:8px; }
   .project-surface-switcher button { flex:1 1 auto; padding-inline:8px; }
   .native-surface-stage { height:610px; padding:10px; }
+  .native-widget-stage { --widget-stage-height:610px; height:var(--widget-stage-height); }
   .ios-widget-scene { border-width:6px; border-radius:27px; }
   .ios-widget-card { width:88%; min-height:0; padding:14px 15px 13px; border-radius:21px; }
   .widget-heading { margin-bottom:10px; }
@@ -1798,7 +1822,17 @@ button > svg,a > svg { flex-shrink:0; }
 .guide-live-copy strong { font-size:var(--text-small); line-height:1.25; }
 .guide-live-copy span { color:var(--muted); font-size:var(--text-caption); line-height:1.35; }
 .guide-answer-card { padding:16px; }
-.guide-answer-card .guide-thread { min-height:0; max-height:190px; }
+.guide-answer-card h4 { margin:0 0 8px; font-size:var(--text-small); line-height:1.35; }
+.guide-answer-card h4 + p { margin:0 0 12px; color:var(--muted); font-size:var(--text-small); line-height:1.55; }
+.guide-detail-list { display:grid; gap:8px; margin:0; }
+.guide-detail-list > div { padding:11px 13px; border:1px solid #ddd9ce; border-radius:10px; background:#fffefa; }
+.guide-detail-list dt { color:var(--ink); font-size:var(--text-small); font-weight:700; }
+.guide-detail-list dd { margin:4px 0 0; color:var(--muted); font-size:var(--text-small); line-height:1.55; }
+.guide-mode-content .guide-mode-card h3 { max-width:28ch; }
+.guide-mode-content .project-data-flow strong,.guide-mode-content .project-data-flow p,.guide-answer-card .project-data-flow strong,.guide-answer-card .project-data-flow p { font-size:var(--text-small); }
+.guide-mode-card > .guide-evidence-link,.guide-answer-card .guide-evidence-link { margin:12px 0 0; font-size:var(--text-small); }
+.guide-evidence-link a { color:var(--violet); font-weight:650; text-underline-offset:3px; }
+.guide-mode-content .guide-source-note,.guide-answer-card .guide-source-note { font-family:var(--font-ui) !important; }
 .guide-interactive { margin-top:16px; padding:15px; border:1px solid #d5cfee; border-radius:15px; background:linear-gradient(145deg,#f3f0ff,#faf8ff); }
 .guide-interactive-heading { display:flex; flex-direction:column; gap:3px; padding-bottom:11px; border-bottom:1px solid #ddd7f1; }
 .guide-interactive-heading strong { color:#39305f; font-size:var(--text-small); }

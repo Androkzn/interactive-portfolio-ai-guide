@@ -7,7 +7,7 @@ import { afterwards, contrast, defects, extras, ladder, layout, LIVE_URL, moreEx
 import { contactUrl, emailUrl, githubUrl, phoneUrl } from "@/lib/site-links";
 import styles from "@/components/technical-challenge/challenge-page.module.css";
 
-const title = "One hour to ship an AI product — Technical challenge";
+const title = "AI Coding on the Clock — NimbusStack technical challenge";
 const description =
   "How I approach an AI build under a hard clock: a one-hour technical challenge turned into requirements, an answer key and tests before code, then a bonus hour of hardening — step by step, with every decision and why.";
 
@@ -54,7 +54,7 @@ export default function Page() {
         <Link className={styles.back} href="/#engineering-work"><ArrowLeft size={15} aria-hidden="true" /> Back to the portfolio</Link>
 
         <section className={styles.hero} aria-labelledby="challenge-title">
-          <p className={styles.eyebrow}>Technical challenge · AI-native engineering</p>
+          <p className={styles.eyebrow}>Technical challenge · AI Coding on the Clock</p>
           <h1 id="challenge-title">One hour to ship an AI product. <em>Then a bonus hour to prove it.</em></h1>
           <p className={styles.lede}>
             A client brief, a folder of product documents, and not enough time to do all of it. Anyone can paste a brief like
@@ -62,7 +62,7 @@ export default function Page() {
             took, the decision I made at each one, and why.
           </p>
           <div className={styles.links}>
-            <a className={styles.primary} href="#timelapse">Watch 2 hours in 1 minute <ArrowRight size={16} aria-hidden="true" /></a>
+            <a className={styles.primary} href="#timelapse">Watch the 1-minute replay <ArrowRight size={16} aria-hidden="true" /></a>
             <a className={styles.secondary} href={LIVE_URL} target="_blank" rel="noreferrer">Open the live app <ArrowUpRight size={16} aria-hidden="true" /></a>
           </div>
         </section>
@@ -114,12 +114,8 @@ export default function Page() {
         </section>
 
         <section className={styles.section} id="timelapse" aria-labelledby="timelapse-title">
-          <p className={styles.eyebrow}>03 · The two hours, step by step</p>
-          <h2 id="timelapse-title">Requirements first. Then tests. Then code. Then proof.</h2>
-          <p className={styles.lede}>
-            Hour one is the challenge: every required item, specified, built and tested. Hour two is optional work I chose to do,
-            and each step says why. Scores and test names come from the repository; times inside each hour are approximate.
-          </p>
+          <p className={styles.eyebrow}>03 · The replay</p>
+          <h2 id="timelapse-title">From the opening move to the deadline.</h2>
           <ChallengeTimelapse />
         </section>
 

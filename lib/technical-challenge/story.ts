@@ -8,6 +8,8 @@
 // Fixed points: brief at 11:42, first live eval 12:25, first commit 12:37, hour one ends 12:42.
 // Durations inside those spans are the author's estimates, labelled "≈" on the page.
 
+export const challengeIntroduction = "I had one hour to build an AI assistant. Now it’s your turn. Like speed chess, coding with AI on the clock is a skill of its own. Winning takes preparation. What’s your opening move?";
+
 export type ItemTier = "rule" | "guard" | "core" | "should" | "deliverable";
 
 export type BoardItem = { id: string; tier: ItemTier; code: string; label: string; ask: string };
@@ -185,8 +187,14 @@ export type Chapter = {
   seconds: number;
   did: string;
   decision: string;
+  result: string;
   why: string;
-  artifact: { label: string; lines: string[] };
+  artifact: {
+    label: string;
+    lines: string[];
+    /** Slice bounds for the short excerpt, or the current evaluation run. */
+    preview?: [start: number, end: number] | "run";
+  };
   /** Defects a gate stopped during this step (from the retrospective). */
   caught?: string[];
   effects: Effect[];
@@ -201,9 +209,10 @@ export const chapters: Chapter[] = [
     id: "audit", hour: 1, kind: "spec", short: "Audit", minutes: 3, seconds: 5,
     title: "Read the brief. Audit the documents first.",
     did: "Read all ten knowledge-base files before any code: every product, date and table. Wrote down the correct answer to each brief question — the answer key — and found where documents disagree.",
-    decision: "The answer key comes before the code.",
+    decision: "Start the spec by defining how to verify the assistant’s answers.",
+    result: "Conflicting SAML tiers and prices became cases the assistant had to pass.",
     why: "Without it nobody can tell a confident answer from a correct one. It became the eval that gated every later change.",
-    artifact: { label: "00_KB_Discovery.md · conflicts", lines: [
+    artifact: { label: "00_KB_Discovery.md · conflicts", preview: [1, 3], lines: [
       "C1  Vault SAML 2.0 tiers",
       "    security overview: “SAML 2.0 on Enterprise”",
       "    vault.md + 3.1 notes: Pro and Enterprise",
@@ -218,8 +227,9 @@ export const chapters: Chapter[] = [
     title: "Business requirements",
     did: "Rewrote every brief item as a numbered requirement with a priority and the outcome each persona needs: Sarah in Sales, James in Support, Nina in Training.",
     decision: "Ambiguity gets a written assumption, not a silent guess.",
+    result: "Every item in the brief became a numbered requirement with a priority and a user outcome.",
     why: "The brief leaves gaps on purpose. A1: a question with no product named is answered per product — Sarah is on a live call, and one round-trip beats a clarifying question.",
-    artifact: { label: "01_BRD.md", lines: [
+    artifact: { label: "01_BRD.md", preview: [0, 2], lines: [
       "BR-01  P0  Every factual statement comes from the KB.",
       "BR-04  P1  Documents disagree → both values, both dates.",
       "BR-15  P0  Provider fails → backup answers, never mixed.",
@@ -233,8 +243,9 @@ export const chapters: Chapter[] = [
     title: "Technical requirements",
     did: "A contract per requirement: zod-typed stream events, the model catalog in a config file, the answer rules, and the fallback state machine — with the stack decisions and the alternatives I rejected.",
     decision: "A provider failing mid-answer throws the partial text away and restarts on the backup.",
+    result: "The fallback contract made it possible to test failures before and after streaming starts.",
     why: "The brief forbids showing two models' output mixed. Writing the state machine first turned that into a contract a test can check.",
-    artifact: { label: "02_TRD.md · §4.4 fallback", lines: [
+    artifact: { label: "02_TRD.md · §4.4 fallback", preview: [1, 3], lines: [
       "for model in [selected, ...fallbackOrder]:",
       "  error before first token → fallback; next",
       "  error after first token  → reset; fallback; next",
@@ -248,8 +259,9 @@ export const chapters: Chapter[] = [
     title: "Plan and acceptance matrix",
     did: "Seven phases, each with a kickoff prompt for the AI agent; every build phase ends on a command that proves it's finished. Then 45 acceptance rows: brief id → requirement → expected result → the test layer that proves it.",
     decision: "“Done” is a row with evidence, never “the code looks right”.",
+    result: "The acceptance matrix tied 45 expected outcomes to the checks that would verify them.",
     why: "AI writes plausible code fast. The matrix is what stops plausible from shipping as correct.",
-    artifact: { label: "04_Acceptance_Matrix.md", lines: [
+    artifact: { label: "04_Acceptance_Matrix.md", preview: [0, 1], lines: [
       "NKA-GRD-006  E4   Relay Pro → $49 and $59, both cited",
       "NKA-RET-005  E6   Relay Ent P1 → 15 min, not 30",
       "NKA-MDL-005  E8   mid-stream failure → backup text only",
@@ -262,8 +274,9 @@ export const chapters: Chapter[] = [
     title: "Build with AI agents, tests first",
     did: "Agents implemented phase by phase against the docs. A phase ended only when its verification command passed: retrieval eval offline, fallback against a mock provider, E2E in a real browser with a mock LLM, a scan for keys in the bundle.",
     decision: "AI writes the code. Deterministic tests decide what ships.",
+    result: "The suite reached 76 unit, integration and browser tests before the first commit.",
     why: "Agents are fast and confidently wrong. A mock LLM makes the browser tests free and repeatable, so they run on every change.",
-    artifact: { label: "test suite at the first commit", lines: [
+    artifact: { label: "test suite at the first commit", preview: [1, 2], lines: [
       "✓ retrieval    off-corpus question flagged as noMatch",
       "✓ NKA-MDL-005  mid-stream failure resets partial text",
       "✓ NKA-MDL-006  all providers rate-limited → one clear error",
@@ -286,8 +299,9 @@ export const chapters: Chapter[] = [
     title: "Live eval on three vendors, then debug",
     did: "18 golden questions × Gemini, OpenAI and Claude, graded automatically against the answer key. Fix what failed, re-run everything.",
     decision: "Measure every model, every time.",
+    result: "The first run exposed incomplete release notes and troubleshooting answers across all three vendors.",
     why: "A prompt fix that helps one vendor can break another. And once the grader was wrong, not the bot: correct “not in the knowledge base” paraphrases were marked as failures.",
-    artifact: { label: "evals/reports · live runs", lines: [
+    artifact: { label: "evals/reports · live runs", preview: "run", lines: [
       "run 1    42 / 54   Q3, Q4 fail on every model",
       "run 2    48 / 54",
       "run 3    51 / 54   Q3, Q4 recover; E3 slips",
@@ -304,8 +318,9 @@ export const chapters: Chapter[] = [
     title: "Commit, deploy, report the honest number",
     did: "One commit with the product, the requirement docs, the tests and the eval reports: 78 files. Every core requirement lands with the test that proves it.",
     decision: "Report the real score, not the best one.",
+    result: "The submitted commit included the product, requirements, tests and evaluation reports.",
     why: "The run right after the commit scored 48 / 54 — low-effort models took the literal-answer shortcut again. That number goes into the bonus hour, not under the rug.",
-    artifact: { label: "git · first commit", lines: [
+    artifact: { label: "git · first commit", preview: [2, 3], lines: [
       "feat: product knowledge assistant",
       "78 files · 18,569 lines",
       "66 unit/integration · 10 Playwright E2E",
@@ -318,8 +333,9 @@ export const chapters: Chapter[] = [
     title: "Close the gaps without lowering the bar",
     did: "Named the literal-answer shortcut in the prompt and forbade it. 54 / 54 on all three models, confirmed by a re-run. Clickable citation chips that open the source passage.",
     decision: "Reversed an earlier change that had relaxed “full checklist” after seeing model answers.",
+    result: "Making the full checklist explicit addressed the shortcut that resurfaced in the post-commit run.",
     why: "Fitting the requirement to the output makes any score meaningless. The requirement stayed; the prompt had to rise to it.",
-    artifact: { label: "01_BRD.md · A9 history", lines: [
+    artifact: { label: "01_BRD.md · A9 history", preview: [0, 2], lines: [
       "v1.1  A9 relaxed to the literal question",
       "v1.2  A9 reversed: the full ordered checklist,",
       "      step 1 marked “check first” — v1.1 had",
@@ -332,8 +348,9 @@ export const chapters: Chapter[] = [
     title: "Prove the deliverables the way reviewers will",
     did: "Ran CI on a clean checkout — it failed: generated route types existed only on my machine. Fixed, then re-ran the golden set against the production URL.",
     decision: "Test what the reviewer will do, not what I do.",
+    result: "CI passed from a fresh checkout, and production passed all 18 evaluation cases.",
     why: "They clone on a fresh machine and hit the live link with their own questions. “Works locally” would have failed a deliverable.",
-    artifact: { label: "CI · clean checkout", lines: [
+    artifact: { label: "CI · clean checkout", preview: [2, 4], lines: [
       "✗ tsc: LayoutProps missing (.next/types)",
       "→ typecheck = next typegen && tsc --noEmit",
       "✓ npm run ci in a fresh clone",
@@ -346,8 +363,9 @@ export const chapters: Chapter[] = [
     title: "Monitoring with a privacy contract",
     did: "Error monitoring on server, edge and browser, with every channel that could carry a question, prompt, answer or key switched off. Provider failures the fallback hides from users become issues.",
     decision: "If the fallback hides an outage from users, the team still has to see it.",
+    result: "Provider outages now surface as monitoring issues with prompts, answers and credentials excluded.",
     why: "Questions can contain customer details, so nothing that carries them leaves the server. A review caught provider errors echoing a partly masked key — now redacted first, with a test.",
-    artifact: { label: "monitoring · privacy contract", lines: [
+    artifact: { label: "monitoring · privacy contract", preview: [1, 3], lines: [
       "bodies · headers · cookies · query      → off",
       "AI inputs/outputs · stack variables     → off",
       "beforeSend / beforeSendSpan scrub       → on",
@@ -361,8 +379,9 @@ export const chapters: Chapter[] = [
     title: "Independent review → deterministic guards",
     did: "Had the build reviewed independently. Finding: grounding was prompt-only. Added an off-topic guard that answers without calling any model, a figure check on every answer, product nicknames and topic carry-over.",
     decision: "An auto-fail deserves code, not just instructions.",
+    result: "Off-topic questions now get a refusal without a model call or token spend.",
     why: "A prompt is a request; a guard is a guarantee. “Answer not from the documents” fails the challenge, so it gets a layer that doesn't depend on the model behaving.",
-    artifact: { label: "02_TRD.md · §4.6–4.7", lines: [
+    artifact: { label: "02_TRD.md · §4.6–4.7", preview: [0, 2], lines: [
       "off-topic → “not in the KB”, no model call, $0",
       "every figure checked against the cited passages",
       "“the API gateway” → Relay",
@@ -376,8 +395,9 @@ export const chapters: Chapter[] = [
     title: "Raise the bar on myself",
     did: "Rebuilt the golden set stricter: 25 cases instead of 18 — “hi”, “Who is the CEO?”, “And for Vault?”, integrations for every product. The score dropped to 61 / 75, on purpose, then climbed back.",
     decision: "A score is only worth the bar it's measured against.",
+    result: "The expanded suite covered off-topic requests, follow-up questions and integrations across products.",
     why: "9 of the first 14 failures were the grader not yet knowing the new guard. The grader is code too, and gets fixed like code.",
-    artifact: { label: "evals/reports · stricter set", lines: [
+    artifact: { label: "evals/reports · stricter set", preview: "run", lines: [
       "61 / 75   new cases expose the gaps",
       "72 / 75   grader learns the off-topic guard",
       "73 / 75",
@@ -391,8 +411,9 @@ export const chapters: Chapter[] = [
     title: "After the sprint: a readiness console",
     did: "Turned the acceptance matrix into a live report. Every gate runs in CI order, and each requirement links to its BRD item, acceptance row, check and test result — recorded and live evidence labelled apart.",
     decision: "Evidence beats assertion.",
+    result: "The recorded readiness run shows passing evidence for 39 of 39 requirements.",
     why: "A green build doesn't say which requirement it proved. Reviewers, and the next engineer, should see the proof instead of taking my word for it.",
-    artifact: { label: "readiness report", lines: [
+    artifact: { label: "readiness report", preview: [1, 2], lines: [
       "READY · 39 / 39 requirements verified",
       "424 tests · 168 checks passed",
       "typecheck → lint → unit → build → scan",
@@ -406,8 +427,9 @@ export const chapters: Chapter[] = [
     title: "After the sprint: a knowledge-base portal",
     did: "Content owners edit and publish the documents. Questions the assistant couldn't answer from them become prioritised knowledge-gap issues, with the question and the reason.",
     decision: "A refusal should become someone's task.",
+    result: "Unanswered questions become prioritized issues for the people who maintain the documents.",
     why: "Refusing to invent an answer is half the job. The client's real problem is scattered, stale knowledge — the portal tells its owners exactly what's missing.",
-    artifact: { label: "knowledge-gap issue", lines: [
+    artifact: { label: "knowledge-gap issue", preview: [0, 2], lines: [
       "Knowledge gap detected · MEDIUM",
       "Q: A client is getting a 500 on the API…",
       "Why: the docs cover 403 and 429 only —",

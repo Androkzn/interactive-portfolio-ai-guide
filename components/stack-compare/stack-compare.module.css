@@ -86,9 +86,7 @@
 .barIonic { left: 91.44%; min-width: 4px; background: #b9aeff; }
 .months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin: 0 0 10px 6ch; padding-left: 8px; color: #a7aa9f; font: 600 var(--text-micro)/1 var(--font-code); }
 
-.phases, .tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.phases { margin-top: 12px; }
-.phases li { padding: 6px 8px; color: #ddd8ff; border: 1px solid #4a416d; border-radius: 7px; background: #29233a; font: 600 var(--text-meta)/1.35 var(--font-code); }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
 .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .tags li { padding: 6px 8px; color: #d2d4cc; border: 1px solid #363933; border-radius: 6px; background: #21231f; font: 600 var(--text-small)/1.35 var(--font-code); }
 .tagsKept li { color: #d4ff76; border-color: #3d4a26; background: #1d2415; }
@@ -103,14 +101,12 @@
 @keyframes growIonic { 0%, 46% { transform: scaleX(0); } 51%, 100% { transform: scaleX(1); } }
 @keyframes ionicFlash { 0%, 46% { opacity: 0; transform: scale(.55); } 49% { opacity: .72; transform: scale(.78); } 54%, 100% { opacity: 0; transform: scale(1.35); } }
 @keyframes ionicValueIn { 0%, 46% { opacity: .08; transform: translateY(.16em) scale(.96); } 49% { opacity: .45; } 52% { opacity: 1; transform: translateY(0) scale(1.08); } 55%, 100% { opacity: 1; transform: none; } }
-@keyframes phaseIn { 0%, 20% { opacity: .65; transform: translateY(3px); } 30%, 100% { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .timeline[data-live] .slotReel { animation: slotRoll 1.65s steps(37, end) both; }
   .timeline[data-live] .barRn { animation: growRn 9s ease-out both; }
   .timeline[data-live] .barIonic { animation: growIonic 9s cubic-bezier(.22, 1, .36, 1) both; }
   .timeline[data-live] .timingIonic::after { animation: ionicFlash 9s ease-out both; }
   .timeline[data-live] .ionicValue { animation: ionicValueIn 9s cubic-bezier(.22, 1, .36, 1) both; }
-  .timeline[data-live] .phases li { animation: phaseIn 9s ease-out both; animation-delay: calc(var(--i) * .35s); }
 }
 
 @media (min-width: 1181px) { .copy { position: sticky; top: 96px; } }

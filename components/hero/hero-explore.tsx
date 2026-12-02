@@ -150,9 +150,9 @@ export function HeroExplore({ onExplore, Logo, onTourCycle }: Props) {
         </span>
         {clock(1)}
       </a>
-      <a ref={(element) => { rowRefs.current[2] = element; }} href="/work/technical-challenge/" className={styles.challenge} {...row(2)}>
+      <a ref={(element) => { rowRefs.current[2] = element; }} href="#technical-challenge" className={styles.challenge} {...row(2)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<StopwatchIcon /><span className={styles.done}><Check size={10} strokeWidth={3.6} /></span></span>
-        <span><strong>Ship an AI product in one hour</strong><small>A timed technical challenge, step by step: requirements, tests, code, proof — and every decision.</small>
+        <span><strong>Ship an AI product in one hour</strong><small>Choose an opening move and replay the decisions, tests and results.</small>
           <span className={styles.stack} aria-label="Built with Claude Code, Codex and Cursor">
             <span className={styles.chip}><ClaudeLogo />Claude Code</span><span className={styles.chip}><CodexLogo />Codex</span><span className={styles.chip}><CursorLogo />Cursor</span>
           </span>
