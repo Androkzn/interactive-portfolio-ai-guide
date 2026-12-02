@@ -110,7 +110,7 @@ export function HeroExplore({ onExplore, Logo }: Props) {
       </a>
       <a href="#performance-lab" className={styles.race} {...row(1)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<GaugeIcon /></span>
-        <span><strong>Watch a slow site get fast</strong><small>An Astro product site, diagnosed and fixed, then a Next.js rebuild that has to keep up. Three builds racing live in your browser.</small>
+        <span><strong>Watch two performance challenges</strong><small>First diagnose and optimize an unexpectedly slow Astro product. Then make a faithful Next.js rebuild meet that result.</small>
           <span className={styles.stack} aria-label="Astro to Next.js">
             <span className={styles.chip}><AstroLogo />Astro</span><span className={styles.to} aria-hidden="true">→</span><span className={styles.chip}><NextLogo />Next.js</span>
           </span>

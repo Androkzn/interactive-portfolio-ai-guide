@@ -1,8 +1,6 @@
-import { ArrowUp, Layers, ListChecks, Microscope, Stethoscope, Timer } from "lucide-react";
-import { ALSO_FIXED, CACHING, CONTEXT, DIAGNOSIS, RESULT_TABLE, SECOND_ORDER, type Figure, type PairResult } from "@/lib/site-race/case-study";
-import { PairTable } from "./pair-table";
+import { Layers, ListChecks, Microscope, Stethoscope, Timer } from "lucide-react";
+import { ALSO_FIXED, CACHING, CONTEXT, DIAGNOSIS, RESULT_TABLE, SECOND_ORDER, type Figure } from "@/lib/site-race/case-study";
 import { RenderDelay } from "./render-delay";
-import { Sources } from "./sources";
 import styles from "./case-study.module.css";
 
 /** Before → after in the table: green only when it improved (a higher score, a shorter time). */
@@ -23,14 +21,13 @@ function Stat({ figure }: { figure: Figure }) {
 
 /**
  * Case study, lane A → lane B: the Astro site as shipped, then diagnosed and fixed. Lab numbers are
- * the repo's own reports (lib/site-race/case-study.ts); `live` is the race's A vs B medians, when
- * the race engine provides them.
+ * the repo's own reports (lib/site-race/case-study.ts). The race medians are presented once, above.
  */
-export function CaseStudy({ live }: { live: PairResult | null }) {
+export function CaseStudy() {
   return (
     <section className={styles.section} id="case-study" aria-labelledby="case-study-title">
-      <p className={styles.eyebrow}><Microscope size={14} aria-hidden="true" /> Case study · lane A → lane B</p>
-      <h2 id="case-study-title">Astro is fast by default. This site took 16 seconds to show its main photo on a phone.</h2>
+      <p className={styles.eyebrow}><Microscope size={14} aria-hidden="true" /> Challenge 1 · Diagnose + optimize · A → B</p>
+      <h2 id="case-study-title">Astro shipped little client JavaScript. The product was still slow.</h2>
       <p className={styles.lede}>{CONTEXT}</p>
 
       <div className={styles.block}>
@@ -64,7 +61,6 @@ export function CaseStudy({ live }: { live: PairResult | null }) {
           ))}
         </ol>
         <p className={styles.outcome}><b>{SECOND_ORDER.result.value}</b> {SECOND_ORDER.result.label}</p>
-        <Sources ids={SECOND_ORDER.sources} />
       </article>
 
       <article className={styles.chapter} aria-labelledby="caching-title">
@@ -78,7 +74,6 @@ export function CaseStudy({ live }: { live: PairResult | null }) {
         </ol>
         <p className={styles.outcome}><b>{CACHING.result.value}</b> {CACHING.result.label}</p>
         <p className={styles.note}>{CACHING.note}</p>
-        <Sources ids={CACHING.sources} />
       </article>
 
       <article className={styles.chapter} aria-labelledby="also-fixed-title">
@@ -95,14 +90,13 @@ export function CaseStudy({ live }: { live: PairResult | null }) {
             </li>
           ))}
         </ul>
-        <Sources ids={ALSO_FIXED.flatMap((item) => [...item.sources, item.figure.source])} />
       </article>
 
       <div className={styles.block}>
         <h3 className={styles.subhead}>Before and after, mobile</h3>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
-            <caption>Lighthouse mobile preset: emulated Moto G Power, slow 4G · before → after</caption>
+            <caption>Lighthouse 13.6 mobile preset · baseline: PageSpeed · final: local run</caption>
             <thead>
               <tr><th scope="col">Page</th><th scope="col">Score</th><th scope="col">LCP</th><th scope="col">FCP</th><th scope="col">Speed Index</th></tr>
             </thead>
@@ -119,17 +113,6 @@ export function CaseStudy({ live }: { live: PairResult | null }) {
           </table>
         </div>
         <p className={styles.note}>{RESULT_TABLE.note}</p>
-        <Sources ids={RESULT_TABLE.sources} />
-      </div>
-
-      <div className={styles.block}>
-        <h3 className={styles.subhead}>The same comparison, live: lane A against lane B</h3>
-        {live ? (
-          <PairTable result={live} caption="Lane A against lane B in the race" />
-        ) : (
-          <p className={styles.pending}>The race&apos;s medians for lane A against lane B are not published yet. Until they are, the lab numbers above are the record.</p>
-        )}
-        <p className={styles.jump}><a href="#race"><ArrowUp size={15} aria-hidden="true" /> Watch A and B in the race</a></p>
       </div>
     </section>
   );

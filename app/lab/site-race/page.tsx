@@ -14,19 +14,18 @@ import { LabIntro } from "@/components/site-race/case-study/lab-intro";
 import { MethodBox } from "@/components/site-race/case-study/method-box";
 import { Migration } from "@/components/site-race/case-study/migration";
 import type { PairResult } from "@/lib/site-race/case-study";
-import { storyPairs } from "@/lib/site-race/results";
+import { pageWeightOf, resultCell, storyPairs } from "@/lib/site-race/results";
 import { contactUrl, emailUrl, githubUrl, phoneUrl } from "@/lib/site-links";
 import styles from "@/components/site-race/lab-page.module.css";
 
 // The three-lane race's medians (lib/site-race/results.ts reads results-data.json): one pair per
 // comparison, null until races are recorded, so the page says "pending" and never shows a verdict it
 // does not have.
-const { caseStudy: liveCaseStudy, challenge: liveChallenge }: { caseStudy: PairResult | null; challenge: PairResult | null } = storyPairs();
+const { challenge: liveChallenge }: { challenge: PairResult | null } = storyPairs("home", "mobile");
 
-// The original home page's weight on a phone (PageSpeed baseline, 5,903 KiB) over the race's slow-4G
-// link (1.6 Mbps), bytes alone.
-const ORIGINAL_HOME_KIB = 5903;
-const fullLoadSeconds = Math.round((ORIGINAL_HOME_KIB * 1024 * 8) / 1.6e6);
+// Keep the explanatory download time on the same current race snapshot as the result board.
+const originalHomeKiB = pageWeightOf(resultCell("home", "mobile"), "a");
+const fullLoadSeconds = originalHomeKiB === null ? null : Math.round((originalHomeKiB * 1024 * 8) / 1.6e6);
 
 // How long the live race waits at each step before it stops a lane. Mirrors RACE_CAPS in
 // packages/contracts (the Worker's LANE_CAP_MS and navigation caps); import it from there once it exists.
@@ -47,7 +46,7 @@ function Source({ source }: { source: (typeof PATIENCE_SOURCES)[keyof typeof PAT
 
 // The order the Worker runs it (apps/site-race-api/src/navigation.ts): cold load, repeat view, then the taps.
 const visit: { icon: LucideIcon; title: string; who: string; scored: string[] | null; limit: string }[] = [
-  { icon: House, title: "Home page, cold", who: "First visit: empty browser, CDNs warmed for every lane.", scored: ["Speed", "Smoothness", "Weight", "Edge cache", "Search"], limit: `Until loaded and quiet (TTI) · ${capSeconds(RACE_CAPS.firstPageMs)} max` },
+  { icon: House, title: "Home page, cold", who: "First visit: empty browser, CDNs warmed for every lane.", scored: ["Speed", "Smoothness", "Weight", "Edge cache", "Search"], limit: `Usable by ${capSeconds(RACE_CAPS.firstPageMs)} · up to 5 s more to confirm the quiet window` },
   { icon: RotateCcw, title: "Return visit: home again", who: "Returning visitor, cache on.", scored: ["Repeat visit"], limit: `Until loaded · ${capSeconds(RACE_CAPS.repeatMs)} max` },
   { icon: Hand, title: "Tap to a list page", who: "A tap on a link (desktop: a click).", scored: null, limit: `Until its main image paints · ${capSeconds(RACE_CAPS.tapMs)} max` },
   { icon: Hand, title: "Tap to a product page", who: "A tap on a link (desktop: a click).", scored: ["Next page"], limit: `Until its main image paints · ${capSeconds(RACE_CAPS.tapMs)} max` },
@@ -63,11 +62,11 @@ const verdict: { icon: LucideIcon; text: string }[] = [
 
 const caveats: { icon: LucideIcon; text: ReactNode }[] = [
   { icon: Dices, text: <><b>One race is one sample.</b> Close calls can flip between runs; the published numbers are medians of repeated races.</> },
-  { icon: Users, text: <><b>Lab, not field.</b> One controlled phone profile (and a desktop option), no real-user data until the site launches.</> },
-  { icon: Braces, text: <><b>Different amounts of JavaScript.</b> Astro ships script only for its islands; Next.js ships the React runtime on every page. Where images do not dominate, B&apos;s main thread can be the freer one.</> },
+  { icon: Users, text: <><b>Lab, not field.</b> This is controlled evidence from fixed phone and desktop profiles, not real-user data or a prediction for every device and future production change.</> },
+  { icon: Braces, text: <><b>Different amounts of JavaScript.</b> This Next.js rebuild shipped the React and Next.js runtime on each measured page. Where images did not dominate, B could leave more main-thread headroom.</> },
   { icon: Type, text: <><b>A fallback font on a phone.</b> On a first visit a lane may paint in a metric-matched fallback before Inter arrives, so screens can briefly differ in typeface.</> },
   { icon: EyeOff, text: <><b>Preview hosts.</b> All three copies are marked noindex on purpose, so the Indexable check fails for each of them.</> },
-  { icon: Swords, text: <><b>Your site.</b> In the challenger round it races on the first page only. Public http(s) domains, two races a minute.</> },
+  { icon: Swords, text: <><b>Your site.</b> The exploratory round compares first pages only and is not part of the controlled A → B or B → C verdict. Public http(s) domains, two races a minute.</> },
 ];
 
 const fullMethod: ReactNode[] = [
@@ -82,9 +81,9 @@ const fullMethod: ReactNode[] = [
   <><b>Requests still downloading</b> when a lane stops are drawn hatched on the waterfall.</>,
 ];
 
-const title = "Making a fast framework's site fast: an Astro performance case study and a Next.js challenge · Andrei Tekhtelev";
+const title = "Two optimization challenges: Astro diagnosis and a Next.js rebuild without regression · Andrei Tekhtelev";
 const description =
-  "A product site built with Astro took 16.1 s to show its main photo on a phone. The diagnosis, the fixes (LCP 16.1 s → 2.1 s, Lighthouse 71 → 99), and a live three-lane race: the original, the optimized Astro build, and a Next.js rebuild that has to keep up.";
+  "I diagnosed and optimized a slow Astro product, then used the optimized build as the measured performance gate for a page-for-page Next.js 16 rebuild. Same content, three builds, recorded medians and a live race.";
 
 export const metadata: Metadata = {
   title,
@@ -120,7 +119,7 @@ export default function Page() {
 
         <LabExperience />
 
-        <CaseStudy live={liveCaseStudy} />
+        <CaseStudy />
 
         <Migration />
 
@@ -168,12 +167,12 @@ export default function Page() {
           <p className={styles.parity}>
             <Timer size={18} aria-hidden="true" />
             <span>
-              <b>No step waits longer than {capSeconds(RACE_CAPS.firstPageMs)}, a visitor&apos;s patience:</b> 10 seconds is about the limit for keeping a user&apos;s attention
-              (<Source source={PATIENCE_SOURCES.limits} />), and a 10-second delay will often make users leave a site (<Source source={PATIENCE_SOURCES.website} />).
-              {" "}On phones, 53% of visits are likely to be abandoned if pages take longer than 3 seconds to load (<Source source={PATIENCE_SOURCES.mobile} />);
-              a page still loading by then scores &ldquo;&gt; {capSeconds(RACE_CAPS.firstPageMs)}&rdquo;.
-              {/* Physics, not a cap: lane A's measured home page weight over the race's 1.6 Mbps link. */}
-              {" "}Lane A&apos;s home page weighs {(ORIGINAL_HOME_KIB / 1024).toFixed(1)} MB: at 1.6 Mbps that alone needs about {fullLoadSeconds} s to arrive, so the race stops where a visitor would rather than wait for it.
+              <b>The page must become usable within {capSeconds(RACE_CAPS.firstPageMs)}.</b>{" "}
+              A lane still loading at the 10-second cut-off is recorded as &ldquo;&gt; {capSeconds(RACE_CAPS.firstPageMs)}&rdquo;.
+              If load completes in time, the runner may observe up to five more seconds only to confirm the quiet window; any TTI used for scoring must still begin by 10 seconds.
+              {" "}Ten seconds is about the limit for keeping a user&apos;s attention (<Source source={PATIENCE_SOURCES.limits} />), and a 10-second delay will often make users leave a site (<Source source={PATIENCE_SOURCES.website} />).
+              {" "}On phones, 53% of visits are likely to be abandoned if pages take longer than 3 seconds to load (<Source source={PATIENCE_SOURCES.mobile} />).
+              {originalHomeKiB !== null && fullLoadSeconds !== null && <>{" "}In the current recorded race snapshot, lane A&apos;s home page weighs {(originalHomeKiB / 1024).toFixed(2)} MB; the bytes alone need about {fullLoadSeconds} seconds at 1.6 Mbps.</>}
             </span>
           </p>
 

@@ -7,20 +7,27 @@
    radius keeps one row a full pill and two rows a rounded box. */
 .kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; width: fit-content; padding: 6px 8px 6px 10px; color: #d9dad4; border: 1px solid #4d5049; border-radius: 17px; background: #2a2c29; white-space: nowrap; font-size: var(--text-meta); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .kicker span { padding: 3px 8px; color: #111; border-radius: 999px; background: #fff; font: 800 var(--text-micro)/1.2 var(--font-code); letter-spacing: 0; text-transform: none; }
-.nextIdentity { display: flex; align-items: center; gap: 12px; margin: 24px 0 17px; color: #f8f8f4; }
-.nextLogo { display: grid; place-items: center; width: 48px; height: 48px; filter: drop-shadow(0 8px 18px #ffffff24); }
-.nextLogo svg { width: 100%; height: 100%; }
-.nextIdentity span:last-child { display: grid; gap: 2px; }
-.nextIdentity small { color: #93978e; font: 700 var(--text-micro)/1.2 var(--font-code); letter-spacing: .08em; text-transform: uppercase; }
-.nextIdentity strong { font-size: var(--text-body); }
+.challengeFlow { display: grid; gap: 8px; margin: 24px 0 20px; }
+.challengeStep { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 11px; min-height: 63px; padding: 10px 12px; border: 1px solid #393c36; border-radius: 14px; background: linear-gradient(110deg, #20221f, #1b1d1a); overflow: hidden; }
+.challengeStep::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--challenge); }
+.challengeStep > span:nth-child(2) { display: grid; gap: 3px; }
+.challengeStep small { color: #9da198; font: 700 var(--text-micro)/1.2 var(--font-code); letter-spacing: .07em; text-transform: uppercase; }
+.challengeStep strong { color: #f2f3ed; font-size: var(--text-body); line-height: 1.25; }
+.challengeStep strong b { color: var(--challenge); font-weight: 900; }
+.challengeAstro { --challenge: #ffa3dc; }
+.challengeNext { --challenge: #b9aeff; }
+.challengeNo { display: grid; place-items: center; width: 32px; height: 32px; color: #111; border-radius: 9px; background: var(--challenge); font: 900 var(--text-meta)/1 var(--font-code); }
+.frameworkMarks { display: flex; align-items: center; gap: 5px; }
+.frameworkMarks > b { color: #777c72; font: 800 var(--text-meta)/1 var(--font-code); }
+.frameworkMark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #4a4d46; border-radius: 50%; filter: drop-shadow(0 8px 18px #ffffff18); overflow: hidden; }
+.frameworkMark svg { width: 100%; height: 100%; }
+.astroMark { padding: 4px; background: #f5f4ee; }
+.nextLogo { background: #fff; }
 /* The card's headline is one step under the section heading above the card (globals.css type scale). */
 .copy h3 { margin: 0; font-size: var(--text-feature); line-height: 1.04; letter-spacing: -.03em; }
 .copy h3 span { color: #b9aeff; }
 .copy h3 em { color: #d4ff76; font-style: normal; }
-.copy p { max-width: 50ch; margin: 20px 0 0; color: #cfd1c8; font-size: var(--text-lead); line-height: 1.5; }
-.proof { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-.proof > span { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 7px; min-width: 150px; padding: 10px 12px; border: 1px solid #393c36; border-radius: 12px; background: #20221f; }
-.proof svg { color: #d4ff76; }.proof b { font: 800 var(--text-lead)/1 var(--font-code); }.proof small { grid-column: 1 / -1; margin-top: 5px; color: #9ca096; font-size: var(--text-meta); }
+.copy p { max-width: 53ch; margin: 20px 0 0; color: #cfd1c8; font-size: var(--text-lead); line-height: 1.5; }
 .cta { display: inline-flex; align-items: center; gap: 9px; min-height: 52px; margin-top: 24px; padding: 12px 22px; color: #111; border-radius: 14px; background: linear-gradient(135deg, #d4ff76, #a8f07a); font-weight: 800; box-shadow: 0 10px 30px #d4ff7630; transition: transform .2s ease, box-shadow .2s ease; }
 .cta:hover, .cta:focus-visible { transform: translateY(-2px); box-shadow: 0 14px 34px #d4ff7644; }
 /* Crossed chequered flags; on hover each one swings out from the foot of its stick and settles. */
@@ -34,7 +41,7 @@
    the block data-live when it starts; SyncAnimations then restarts every loop on one clock. */
 .visual:not([data-live]) *, .visual:not([data-live]) *::before, .visual:not([data-live]) *::after { animation-play-state: paused !important; }
 .visual::before { content: ""; position: absolute; width: 280px; height: 280px; right: -120px; top: -150px; border-radius: 50%; background: #8172ff22; filter: blur(18px); }
-.visualHead { position: relative; display: flex; align-items: center; justify-content: space-between; color: #989c92; font: 700 var(--text-micro)/1.2 var(--font-code); letter-spacing: .04em; text-transform: uppercase; }
+.visualHead { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; color: #989c92; font: 700 var(--text-micro)/1.2 var(--font-code); letter-spacing: .04em; text-transform: uppercase; }
 .visualHead > span:first-child { display: flex; align-items: center; gap: 7px; }
 /* The live dot breathes with opacity and transform only (the compositor runs them): the 4 → 7 px ring
    is a disc behind the dot, scaled (3.5 + spread) / 3.5 at the ring colour's alpha, and the 14 px glow
@@ -48,14 +55,14 @@
 .nextChip { display: flex; flex: none; align-items: center; gap: 6px; padding: 5px 9px; white-space: nowrap; color: #eee; border: 1px solid #45483f; border-radius: 999px; background: #222420; text-transform: none; }.nextChip svg { width: 19px; height: 19px; }
 .scoreboard { position: relative; display: grid; grid-template-columns: 1fr 38px 1fr; align-items: stretch; gap: 9px; }
 .scoreboard > div:not(.racePulse) { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 13px 14px; border: 1px solid #34372f; border-radius: 15px; background: #1c1e1b; }
-.scoreboard span { align-self: center; font-size: var(--text-meta); font-weight: 800; }.scoreboard strong { grid-row: span 2; align-self: center; font: 800 clamp(25px, 2.3vw, 37px)/1 var(--font-code); }.scoreboard small { color: #858980; font: 600 var(--text-micro)/1.2 var(--font-code); text-transform: uppercase; }
-.scoreOriginal { color: #ff8a4c; }.scoreOptimized { color: #ffa3dc; }.scoreboard3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }.scoreboard3 > div { grid-template-columns: 1fr !important; }.scoreboard3 strong { grid-row: auto !important; }.scoreNext { color: #b9aeff; box-shadow: inset 0 0 34px #8172ff12; }.racePulse { display: grid; place-items: center; color: #d4ff76; }.racePulse > * { grid-area: 1 / 1; }.racePulse > svg { animation: racePulse 15s ease-in-out infinite; }
+.scoreboard span { align-self: center; color: #d8dad2; font-size: var(--text-meta); font-weight: 800; }.scoreboard strong { grid-row: span 2; align-self: center; font: 800 clamp(25px, 2.3vw, 37px)/1 var(--font-code); }.scoreboard small { color: #858980; font: 700 var(--text-micro)/1.2 var(--font-code); letter-spacing: .05em; text-transform: uppercase; }
+.scoreOriginal strong { color: #ff8a4c; }.scoreOptimized strong { color: #ffa3dc; }.scoreboard3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }.scoreboard3 > div { grid-template-columns: 1fr !important; }.scoreboard3 strong { grid-row: auto !important; }.scoreNext { box-shadow: inset 0 0 34px #8172ff12; }.scoreNext strong { color: #b9aeff; }.racePulse { display: grid; place-items: center; color: #d4ff76; }.racePulse > * { grid-area: 1 / 1; }.racePulse > svg { animation: racePulse 15s ease-in-out infinite; }
 /* The bolt's glow: the same bolt with its drop shadow, pulsed with the bolt. The copy is drawn 1000 px
    to the side with its shadow cast 1000 px back, so only the shadow lands here (the copy is clipped
    by the card); a filter that never changes is painted once, and the pulse is opacity + transform. */
 .pulseGlow { display: grid; opacity: 0; animation: racePulseGlow 15s ease-in-out infinite; }
 .pulseGlow svg { transform: translateX(-1000px); filter: drop-shadow(1000px 0 8px #d4ff76); }
-.chartGrid { display: grid; grid-template-columns: 1.18fr .82fr; gap: 12px; }.chartCard, .weightCard { min-width: 0; padding: 14px; border: 1px solid #34372f; border-radius: 15px; background: #191b18; }
+.chartGrid { display: grid; grid-template-columns: 1.18fr .82fr; gap: 12px; }.chartCard, .gateCard { min-width: 0; padding: 14px; border: 1px solid #34372f; border-radius: 15px; background: #191b18; }
 .chartTitle { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #c8cbc2; font-size: var(--text-meta); font-weight: 800; }.chartTitle b { display: flex; align-items: center; gap: 3px; color: #d4ff76; font: 800 var(--text-micro)/1 var(--font-code); }
 /* Inline-block, like the inline <svg> it replaces: with no in-flow content its baseline is its bottom
    edge, so the line box below the chart keeps the same descender gap and the card keeps its height. */
@@ -75,9 +82,15 @@
 /* Three lanes: a 10px gap keeps them on one row from the iPad's 834px up (Safari's monospace runs wider), and
    in a narrower card a whole label moves to the next row, never half of one. */
 .legend { display: flex; flex-wrap: wrap; gap: 7px 10px; color: #888c83; font: 600 var(--text-micro)/1 var(--font-code); }.legend span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }.legend i { width: 14px; height: 3px; border-radius: 3px; }.orange { background: #ff8a4c; }.pink { background: #ffa3dc; }.violet { background: #b9aeff; }
-.weightCard { display: grid; align-content: start; gap: 13px; }.weightRow { display: grid; grid-template-columns: 2ch 1fr 6ch; align-items: center; gap: 7px; color: #858980; font: 600 var(--text-micro)/1 var(--font-code); }.weightRow > div { height: 10px; border-radius: 999px; background: #292c27; overflow: hidden; }
-.weightRow i { display: block; width: var(--finish); height: 100%; border-radius: inherit; transform-origin: left center; transform: scaleX(0); animation: weight 4.8s .3s infinite; }.weightBefore { --finish: 100%; background: linear-gradient(90deg, #a34f2b, #ff8a4c); }.weightOptimized { --finish: 30%; background: linear-gradient(90deg, #8a2f75, #ffa3dc); }.weightAfter { --finish: 9%; background: linear-gradient(90deg, #796dca, #b9aeff); }.weightRow b { color: #c9ccc3; text-align: right; }
-.optimizations { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }.optimizations span { padding: 4px 6px; color: #aeb1a8; border: 1px solid #363933; border-radius: 6px; background: #21231f; font: 600 var(--text-micro)/1 var(--font-code); }
+.gateCard { --gate: #d4ff76; display: grid; align-content: start; gap: 10px; box-shadow: inset 0 0 34px color-mix(in srgb, var(--gate) 7%, transparent); }
+.gateKicker { display: flex; align-items: center; gap: 7px; color: var(--gate); font: 800 var(--text-micro)/1.2 var(--font-code); letter-spacing: .06em; text-transform: uppercase; }
+.gateKicker svg { flex: none; animation: gateSignal 4.8s .3s infinite; }
+.gateCard > strong { color: #f2f4ec; font-size: clamp(18px, 1.7vw, 25px); line-height: 1.08; letter-spacing: -.02em; }
+.gateCard > p { margin: 0; color: #aeb2a8; font-size: var(--text-meta); line-height: 1.45; }
+.gateCost { display: flex; align-items: center; gap: 7px; padding: 8px 9px; color: #d6d9cf; border: 1px solid #353832; border-radius: 9px; background: #20221f; font: 700 var(--text-micro)/1.3 var(--font-code); }
+.gateCost svg { flex: none; color: #b9aeff; }
+.gateCard > small { color: #81867c; font: 600 var(--text-micro)/1.35 var(--font-code); }
+.gatePassed { --gate: #d4ff76; }.gatePending { --gate: #e8c56d; }.gateBehind { --gate: #ff8a6c; }
 /* The live dot's and the bolt's 1.8 s / 1.5 s breaths, ten per iteration (generated), so their composited
    animations reach an iteration boundary, which costs the main thread a style recalc, ten times less often. */
 @keyframes liveDot { 0%, 10%, 20%, 30%, 40%, 50%, 60%, 70%, 80%, 90%, 100% { opacity: 1; } 5%, 15%, 25%, 35%, 45%, 55%, 65%, 75%, 85%, 95% { opacity: .45; } }
@@ -87,11 +100,10 @@
 @keyframes racePulseGlow { 0%, 10%, 20%, 30%, 40%, 50%, 60%, 70%, 80%, 90%, 100% { opacity: 0; transform: scale(1); } 5%, 15%, 25%, 35%, 45%, 55%, 65%, 75%, 85%, 95% { opacity: 1; transform: scale(1.22); } }
 @keyframes lineFade { 0%, 94% { opacity: 1; } 99%, 100% { opacity: 0; } }
 @keyframes dot { 0%, 57.9% { opacity: 0; transform: scale(.4); } 58% { opacity: 1; transform: scale(1.5); } 61%, 94% { opacity: 1; transform: scale(1); } 99%, 100% { opacity: 0; transform: scale(1); } }
-/* Both bars grow from the start (12%) to their full size at the crossing (58%). */
-@keyframes weight { 0%, 12% { transform: scaleX(0); opacity: 1; animation-timing-function: cubic-bezier(.62, 0, .92, .5); } 58%, 94% { transform: scaleX(1); opacity: 1; } 99%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes gateSignal { 0%, 56% { opacity: .35; transform: scale(.82); } 60% { opacity: 1; transform: scale(1.18); } 64%, 94% { opacity: 1; transform: scale(1); } 99%, 100% { opacity: .35; transform: scale(.82); } }
 @media (max-width: 1080px) { .card { grid-template-columns: 1fr; }.copy { max-width: 760px; } }
-@media (max-width: 620px) { .section { padding: 48px var(--gutter); }.card { padding: 22px 16px; border-radius: 22px; }.chartGrid { grid-template-columns: 1fr; }.scoreboard { grid-template-columns: 1fr; }.racePulse { position: absolute; z-index: 2; left: calc(50% - 15px); top: calc(50% - 15px); width: 30px; height: 30px; border-radius: 50%; background: #111; transform: rotate(90deg); }}
-@media (prefers-reduced-motion: reduce) { .visualHead > span:first-child i, .visualHead > span:first-child i b, .racePulse > svg, .pulseGlow, .lineOriginal, .lineOptimized, .lineNext, .chartDot, .weightRow i { animation: none; }.chartDot { opacity: 1; }.weightRow i { transform: none; } }
+@media (max-width: 620px) { .section { padding: 48px var(--gutter); }.card { padding: 22px 16px; border-radius: 22px; }.challengeStep { grid-template-columns: auto minmax(0, 1fr); }.challengeStep .frameworkMarks { display: none; }.chartGrid { grid-template-columns: 1fr; }.scoreboard { grid-template-columns: 1fr; }.racePulse { position: absolute; z-index: 2; left: calc(50% - 15px); top: calc(50% - 15px); width: 30px; height: 30px; border-radius: 50%; background: #111; transform: rotate(90deg); }}
+@media (prefers-reduced-motion: reduce) { .visualHead > span:first-child i, .visualHead > span:first-child i b, .racePulse > svg, .pulseGlow, .lineOriginal, .lineOptimized, .lineNext, .chartDot, .gateKicker svg { animation: none; }.chartDot { opacity: 1; } }
 .sectionHeading { max-width: 1540px; margin: 0 auto 24px; }
 
 

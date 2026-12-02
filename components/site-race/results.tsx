@@ -96,8 +96,8 @@ export function RaceResults() {
             Three builds, same pages.<br /><span>{GROUPS.length ? "Medians of the same three-lane races." : "Fresh medians are being recorded."}</span>
           </h2>
           <p className={styles.lede}>
-            A is the Astro site as first shipped, B the same Astro site after my diagnosis and fixes, C the Next.js rebuild, which
-            has to be no slower than B. Each row reads A → B for the case study, then C against B for the challenge.
+            A is the original baseline, B the optimized benchmark, and C the verified rebuild. A → B shows challenge 1;
+            C against B shows challenge 2 on each published metric.
           </p>
         </div>
         <p className={styles.ctaWrap}>

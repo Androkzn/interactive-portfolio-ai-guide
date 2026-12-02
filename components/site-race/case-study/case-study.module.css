@@ -4,13 +4,23 @@
 
 /* ── Intro: h1 and the three lanes ── */
 .intro { margin: 4px 0 clamp(28px, 4vw, 44px); }
-.intro h1 { max-width: 20ch; margin: 0 0 14px; font-size: var(--text-section); line-height: 1.02; letter-spacing: -.045em; text-wrap: balance; }
-.headlineLine { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0 0 12px; color: #43453f; font-size: var(--text-lead); line-height: 1.35; }
-.headlineLine span { white-space: nowrap; }
-.headlineLine i { padding: 0 10px; color: var(--muted); font-style: normal; }
-.headlineLine b { color: #5142b7; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
+.intro h1 { max-width: 24ch; margin: 0 0 14px; font-size: var(--text-section); line-height: 1.02; letter-spacing: -.045em; text-wrap: balance; }
+.headlineLine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 900px; margin: 22px 0 12px; }
+.headlineMetric { min-width: 0; padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, #fff 0%, #fbfaf6 100%); }
+.headlineMetricLabel { margin: 0 0 14px; color: #43453f; font-size: var(--text-small); font-weight: 750; line-height: 1.35; }
+.headlineComparison { display: grid; grid-template-columns: auto 22px auto; align-items: end; justify-content: start; gap: 10px; }
+.headlineComparison span { display: grid; gap: 5px; }
+.headlineComparison small { color: var(--muted); font: 700 var(--text-micro)/1 var(--font-code); letter-spacing: .08em; text-transform: uppercase; }
+.headlineComparison b, .headlineComparison strong { font-size: clamp(1.65rem, 1.3rem + 1.25vw, 2.3rem); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.045em; line-height: 1; white-space: nowrap; }
+.headlineComparison b { color: #555750; }
+.headlineComparison strong { color: #5142b7; }
+.headlineComparison i { align-self: end; padding-bottom: 3px; color: #8d8f88; font-size: 1.15rem; font-style: normal; line-height: 1; text-align: center; }
 .lanesTitle { margin: clamp(28px, 4vw, 40px) 0 14px; font-size: var(--text-lead); line-height: 1.3; letter-spacing: -.01em; }
 .introLede { max-width: 66ch; margin: 0; color: #43453f; font-size: var(--text-lead); line-height: 1.5; }
+.measurementNote { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; max-width: 900px; margin: 0; padding: 0 2px; color: var(--muted); font-size: var(--text-meta); line-height: 1.55; }
+.measurementNote strong { color: #4a4c47; font: 750 var(--text-meta)/1.4 var(--font-code); letter-spacing: .03em; }
+.measurementNote > span { flex: 1 1 480px; }
+.measurementNote a { white-space: nowrap; }
 .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .lane { --accent: #5142b7; --tint: #ece9ff; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding: 18px; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 18px; background: #fbfaf6; }
 .lane_a { --accent: #b9481b; --tint: #fde8dc; }
@@ -18,7 +28,9 @@
 .lane_c { --accent: var(--ink); --tint: #e8e7e0; }
 .laneLetter { display: grid; place-items: center; width: 40px; height: 40px; color: var(--accent); border-radius: 12px; background: var(--tint); font: 800 1.05rem/1 var(--font-code); }
 .laneRole { margin: 0; color: var(--accent); font: 700 var(--text-micro)/1.4 var(--font-code); letter-spacing: .08em; text-transform: uppercase; }
-.laneName { margin: 2px 0 4px; font-size: 1.2rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
+.laneName { display: flex; align-items: center; gap: 7px; margin: 4px 0 6px; font-size: 1.2rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
+.laneLogo { display: inline-grid; place-items: center; flex: none; width: 23px; height: 23px; }
+.laneLogo svg { width: 100%; height: 100%; }
 .laneName small { margin-left: 4px; color: var(--muted); font-size: var(--text-meta); font-weight: 600; letter-spacing: 0; }
 .laneBody { margin: 0; color: #43453f; font-size: var(--text-small); line-height: 1.5; }
 
@@ -100,7 +112,7 @@
 .verdictLevel { --accent: #3d33a0; --tint: #ece9ff; }
 .verdictBehind { --accent: #9a3d16; --tint: #fde8dc; }
 
-.introLede a { color: #5142b7; font-weight: 800; text-decoration: underline; text-decoration-color: #bdb3ec; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.introLede a, .measurementNote a { color: #5142b7; font-weight: 800; text-decoration: underline; text-decoration-color: #bdb3ec; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .results { display: grid; gap: 6px; }
 .results .stat b { color: #2f6b22; }
 
@@ -210,10 +222,10 @@
 
 @media (max-width: 560px) {
   .diagnosis, .methodBox ul { grid-template-columns: 1fr; }
-  .headlineLine { flex-direction: column; }
-  .headlineLine i { display: none; }
-  .headlineLine span { white-space: normal; }
-  .headlineLine b { white-space: nowrap; }
+  .headlineLine { grid-template-columns: 1fr; }
+  .headlineMetric { padding: 16px; }
+  .measurementNote { display: grid; gap: 4px; }
+  .measurementNote > span { flex-basis: auto; }
   .also li { grid-template-columns: 1fr; gap: 8px; }
   .panel, .verdict, .found li, .trace { padding: 16px; }
   .feature { padding: 18px 16px; }

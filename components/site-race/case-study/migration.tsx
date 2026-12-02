@@ -1,6 +1,5 @@
 import { GitCompareArrows } from "lucide-react";
 import { MIGRATION } from "@/lib/site-race/case-study";
-import { Sources } from "./sources";
 import styles from "./case-study.module.css";
 
 /** The bridge from the case study to the challenge: parity was checked before speed was compared. */
@@ -18,7 +17,6 @@ export function Migration() {
           </li>
         ))}
       </ul>
-      <Sources ids={[...MIGRATION.sources]} />
     </section>
   );
 }

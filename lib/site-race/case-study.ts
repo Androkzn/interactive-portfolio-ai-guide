@@ -88,10 +88,10 @@ export type Figure = { value: string; label: string; source: SourceId };
 export const HEADLINE = {
   /** The one line under the page title. */
   line: [
-    { value: "16.1 s → 2.1 s", label: "home page LCP on a phone", source: "psiRound2" },
-    { value: "71 → 99", label: "Lighthouse mobile score", source: "psiRound2" },
+    { value: "16.1 s / 2.1 s", label: "baseline / final · Lighthouse-estimated mobile LCP", source: "psiRound2" },
+    { value: "71 / 99", label: "baseline / final · Lighthouse mobile score", source: "psiRound2" },
   ] satisfies Figure[],
-  sub: "An Astro site, supposed to be fast by default. PageSpeed's hints pointed at images and caching; the main cause was one none of its audits named.",
+  sub: "First, diagnose and optimize the original Astro product (A → B). Then rebuild the same product in Next.js without regressing against the optimized benchmark (B → C).",
 } as const;
 
 // ── The three lanes ──
@@ -101,31 +101,31 @@ export type LaneKey = "a" | "b" | "c";
 export const LANES: { key: LaneKey; letter: string; name: string; build: string; role: string; body: string }[] = [
   {
     key: "a", letter: "A", name: "Original", build: "Astro",
-    role: "Where it started",
-    body: "The site as first shipped: static HTML, little JavaScript, never tuned for speed.",
+    role: "Baseline",
+    body: "Before performance work.",
   },
   {
     key: "b", letter: "B", name: "Optimized", build: "Astro",
-    role: "The case study",
-    body: "The same pages after diagnosis and fixes. No page, section or image was dropped.",
+    role: "Performance gate",
+    body: "The benchmark C had to meet.",
   },
   {
-    key: "c", letter: "C", name: "Next.js", build: "Next.js 16",
-    role: "The challenge",
-    body: "A rebuild of the same pages in Next.js. It has to be no slower than B.",
+    key: "c", letter: "C", name: "Next.js", build: "16",
+    role: "Verified rebuild",
+    body: "Same pages and behavior.",
   },
 ];
 
 // ── Case study: A → B ──
 
 export const CONTEXT =
-  "A concrete-pump manufacturer's product site. Astro renders it to static HTML and ships JavaScript only for a few interactive islands. On a phone it still scored 71, and the home page's main photo appeared after 16.1 seconds.";
+  "This concrete-pump product site rendered to static HTML and used JavaScript only for a few interactive islands. In the baseline PageSpeed run it scored 71, with a Lighthouse-estimated mobile LCP of 16.1 seconds.";
 
 /** How I worked before changing anything. */
 export const DIAGNOSIS: { title: string; body: string }[] = [
   {
     title: "Measure with two tools",
-    body: "PageSpeed for the score, and my own perf-report script for seven pages under real throttling. They disagree on absolute numbers (Lighthouse simulates throttling from an unthrottled trace), so I compare each only with itself.",
+    body: "PageSpeed supplied the baseline and round-1 scores; my perf-report script and browser traces covered seven pages under controlled throttling. Round 2 used Lighthouse 13.6 locally with the same mobile preset, so the final value is labelled separately rather than presented as the same execution environment.",
   },
   {
     title: "Name the LCP element",
@@ -150,7 +150,7 @@ export const RENDER_DELAY = {
       { value: "463 KiB", label: "Improve image delivery (estimate)", source: "psiBaseline" },
       { value: "2,231 KiB", label: "Use efficient cache lifetimes (estimate)", source: "psiBaseline" },
       { value: "300 ms", label: "Render-blocking requests (estimate)", source: "psiBaseline" },
-      { value: "0 ms", label: "Total blocking time: JavaScript was not the problem", source: "psiBaseline" },
+      { value: "0 ms", label: "Total blocking time: long JavaScript tasks were not the bottleneck", source: "psiBaseline" },
     ] satisfies Figure[],
     outro: "All real, all worth fixing, and none of them explains the LCP. The answer was in the LCP breakdown: the hero's bytes were in after about 350 ms, and the photo was painted about 2 seconds later.",
   },
@@ -195,7 +195,7 @@ export const RENDER_DELAY = {
 /** Round 2: what was still in the LCP window after the first round. */
 export const SECOND_ORDER = {
   title: "Still 3.2 s: what else was inside the LCP window",
-  body: "After round 1 the home page was the one page still above the 2.5 s target. Lighthouse bills every request that starts before the LCP paint to the LCP, so the question became: what still starts before the hero is painted?",
+  body: "After round 1 the home page was the only page still above the 2.5 s target. Requests that start before the hero paints can compete with it for bandwidth, decoding or main-thread time, so I traced which work was still inside the LCP window.",
   found: [
     {
       title: "A drawing nobody sees at load",
@@ -293,13 +293,13 @@ export const RESULT_TABLE: { rows: ResultRow[]; sources: SourceId[]; note: strin
     { page: "Model page", score: ["74", "98"], lcp: ["7.7 s", "2.2 s"], fcp: ["0.9 s", "1.2 s"], speedIndex: ["4.1 s", "1.3 s"] },
   ],
   sources: ["psiBaseline", "psiRound1", "psiRound2"],
-  note: "Round 2 ran Lighthouse 13.6.0 locally with PageSpeed's mobile preset because the PageSpeed tabs were unavailable; on PageSpeed itself (round 1) the model page's FCP was unchanged at 0.9 s. Every other measured page (catalogue, about, contact, Spanish home, a second model) is also under 2.5 s LCP on mobile.",
+  note: "The baseline came from PageSpeed; the final round ran Lighthouse 13.6.0 locally with the same mobile preset. These are recorded baseline and final results, not a same-session A/B run. On PageSpeed itself (round 1), the model page's FCP remained 0.9 s. Every other measured page was under 2.5 s LCP on mobile.",
 };
 
 // ── Migration: the bridge to the challenge ──
 
 export const MIGRATION = {
-  title: "Same site first, then the speed question",
+  title: "Parity first. Performance second.",
   body: "Before Next.js could be compared on speed, it had to be the same site. I ported it page for page and checked parity with four tools; only then did performance work on the Next.js side start.",
   tools: [
     { name: "astro-to-tsx.mjs", what: "Codemod: each Astro component becomes a React Server Component, its scoped CSS exactly as Astro's compiler emits it, and its client script. Elements keep Astro's scoping attribute, so the cascade is unchanged." },
@@ -313,22 +313,22 @@ export const MIGRATION = {
 // ── The challenge: C vs B ──
 
 export const CHALLENGE = {
-  lede: "Making the untuned original look slow would be easy and would prove nothing. The real question is whether a Next.js build can match a static Astro build that has already been tuned.",
-  rule: "The Next.js rebuild has to be no slower than the optimized Astro build.",
+  lede: "Beating the untuned original would prove little. The rebuild had to preserve the same product, then meet the optimized Astro build on the published home/mobile performance gate.",
+  rule: "For the published home/mobile profile, C must be faster than B or within the measured draw margin on every gate timing.",
   terms: [
-    "The bar is B, not A. Beating the untuned original says nothing about the framework.",
+    "The benchmark is B, not A. Beating the untuned original is not the challenge.",
     "Same content, page for page, in both languages. C may not drop a section or an image to get faster.",
-    "From here on C only receives performance work: no new features or content.",
+    "From this point C receives performance work only: no new features or content.",
   ],
-  noSlower: "No slower means: on every timing the race scores (main photo painted, page loaded, blocking time, repeat visit, tap to the next page), C is faster than B or within the race's draw margin. Bytes are shown next to them but do not decide: React and the Next.js runtime add about 140 KB of JavaScript that no tuning removes. That is the framework's price, and the table names it.",
+  noSlower: "The published gate covers home-page LCP, load, total blocking time, return-visit LCP and the tap to the product page. Bytes are reported as a trade-off, not scored as time. This build carried roughly 140 KB of framework startup chunks; on the measured home page C shipped 163 KB of JavaScript versus 107 KB for B.",
   /** The performance work on C. Same rules as B's: diagnose first, one change at a time. */
   work: {
     title: "Five things that made a faithful port slower",
-    body: "The first Next.js build was a faithful port of the optimized site, and it was still slower than B to show the main photo on the home, catalogue, model and about pages. The cause was not React. Mostly it was Astro's round-2 lesson in new places: requests that start before the main photo is painted are billed to the photo.",
+    body: "The first faithful Next.js port was still slower than B to show the main photo on the home, catalogue, model and about pages. The main issue was not React execution itself; it was when framework and page resources were requested. Work starting before the main image painted competed for bandwidth and delayed that paint.",
     found: [
       {
         title: "The photo's load event is not its paint",
-        body: "The port started the Next.js chunks when the hero image finished loading. The browser paints it 50–90 ms later, so 140 KB of JavaScript went out inside the window Lighthouse charges to the LCP. The loader now waits for the browser's own LCP entry for the hero.",
+        body: "The port started the Next.js chunks when the hero image finished loading. The browser painted it 50–90 ms later, so roughly 140 KB of framework chunks began competing for the link inside the LCP window. The loader now waits for the browser's own LCP entry for the hero.",
         figure: { value: "47 → 71 → 135 ms", label: "hero bytes in, chunks requested, hero painted", source: "ne437cba" },
       },
       {
@@ -348,7 +348,7 @@ export const CHALLENGE = {
       },
       {
         title: "A prefetch that cannot win a tap",
-        body: "A cold Next.js prefetch is three round trips. Started on touchstart, about 100 ms before the click, it never finished: the click fetched the page anyway and the prefetch downloaded beside it. A touch now warms only the model's photo.",
+        body: "In this static export, a cold Next.js prefetch took three round trips. Started on touchstart, about 100 ms before the click, it never finished: the click fetched the page anyway and the prefetch downloaded beside it. A touch now warms only the model's photo.",
         figure: { value: "5 → 1", label: "requests per tap to a model page", source: "n5dd82ad" },
       },
     ],
@@ -363,7 +363,7 @@ export const METHOD: string[] = [
   "Lab measurements: Lighthouse 13.6 with the mobile profile, and my own runs under slow 4G and 4× CPU slowdown. The race runs real Chrome on Cloudflare's Browser Rendering.",
   "Frozen snapshots with identical content, so a difference between lanes comes from the build, not from a content change.",
   "One change at a time, measured before and after with the same tool. Medians where repeated runs exist.",
-  "No field data yet: the site is not launched. Real-user numbers come after launch.",
+  "Controlled lab evidence, not field data. These results do not predict every real device, network or future production change.",
 ];
 
 // ── Live numbers from the race ──
@@ -398,16 +398,25 @@ export type ChallengeVerdict =
   | { state: "level" }
   | { state: "behind"; worse: PairMetric[] };
 
+/** The exact published gate. A partial result is evidence, but not a verdict. */
+export const CHALLENGE_GATE_METRICS = ["lcp", "load", "tbt", "repeatLcp", "tap:hr40-5rz:content"] as const;
+
 /**
- * C vs B on time: pending until the race has a decided timing; any slower timing means the challenge
- * is not met. Bytes (unit "KB") never decide; see challengeCosts.
+ * C vs B on the published home/mobile gate: pending until every required timing has a verdict; any
+ * slower timing means the challenge is not met. Bytes (unit "KB") never decide; see challengeCosts.
  */
 export function challengeVerdict(result: PairResult | null | undefined): ChallengeVerdict {
-  const decided = result && result.races > 0 ? result.metrics.filter((m) => m.unit === "ms" && m.outcome != null) : [];
-  if (decided.length === 0) return { state: "pending" };
-  const worse = decided.filter((m) => m.outcome === "worse");
+  if (
+    !result || result.races < 1 || result.base !== "b" || result.candidate !== "c"
+    || result.page !== "home" || result.profile !== "mobile"
+  ) return { state: "pending" };
+  const byKey = new Map(result.metrics.map((metric) => [metric.key, metric]));
+  const decided = CHALLENGE_GATE_METRICS.map((key) => byKey.get(key));
+  if (decided.some((metric) => !metric || metric.unit !== "ms" || metric.outcome == null)) return { state: "pending" };
+  const timings = decided as PairMetric[];
+  const worse = timings.filter((m) => m.outcome === "worse");
   if (worse.length) return { state: "behind", worse };
-  const better = decided.filter((m) => m.outcome === "better");
+  const better = timings.filter((m) => m.outcome === "better");
   return better.length ? { state: "ahead", better } : { state: "level" };
 }
 

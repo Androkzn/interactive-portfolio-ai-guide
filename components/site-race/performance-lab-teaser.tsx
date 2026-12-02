@@ -1,13 +1,15 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, Gauge, Image as ImageIcon, TimerReset } from "lucide-react";
-import { medianOf, pageWeightOf, resultCell, RESULTS_CAP_MS, censoredOf } from "@/lib/site-race/results";
+import { ArrowDownRight, Braces, CircleCheck, CircleDashed, CircleX, Gauge } from "lucide-react";
+import { challengeVerdict } from "@/lib/site-race/case-study";
+import { medianOf, resultCell, RESULTS_CAP_MS, censoredOf, storyPairs } from "@/lib/site-race/results";
 import { compare, drawRuleOf } from "@/lib/site-race/scoring";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import styles from "./performance-lab-teaser.module.css";
 import { F1Car, Hatchback, PrototypeCar } from "./race-cars";
 import { SparklineDraw } from "./sparkline-draw";
 import { SyncAnimations } from "./sync-animations";
+import { AstroLogo } from "@/components/hero/hero-explore-art";
 
 function NextMark() {
   return <svg viewBox="0 0 48 48" role="img" aria-label="Next.js logo"><circle cx="24" cy="24" r="23" fill="#fff" /><path d="M14 14v20M15 14l20 28M28 14h6v20" fill="none" stroke="#111" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -57,9 +59,7 @@ function CrossedFlags() {
 }
 
 const seconds = (value: number | null | undefined) => value == null ? "—" : `${(value / 1000).toFixed(1)}s`;
-const megabytes = (value: number | null | undefined) => value == null ? "—" : `${(value / 1024).toFixed(1)}MB`;
 const capSeconds = Math.round(RESULTS_CAP_MS / 100) / 10;
-const LANE_NAMES = { a: "A · Astro original", b: "B · Astro optimized", c: "C · Next.js" } as const;
 
 export function PerformanceLabTeaser() {
   // Same medians as the lab's result block (lib/site-race/results-data.json, read through
@@ -68,9 +68,15 @@ export function PerformanceLabTeaser() {
   const product = resultCell("model", "mobile");
   const lcp = (lane: "a" | "b" | "c") => medianOf(product, lane, "lcp");
   const lcpText = (lane: "a" | "b" | "c") => (censoredOf(product, lane, "lcp") ? `> ${capSeconds}s` : seconds(lcp(lane)));
-  const weights = { a: pageWeightOf(product, "a"), b: pageWeightOf(product, "b"), c: pageWeightOf(product, "c") };
-  const heaviest = Math.max(0, ...Object.values(weights).map((kb) => kb ?? 0));
-  const share = (kb: number | null) => (kb && heaviest ? `${Math.max(2, (kb / heaviest) * 100).toFixed(1)}%` : "0%");
+  const verdict = challengeVerdict(storyPairs("home", "mobile").challenge);
+  const gate = verdict.state === "pending"
+    ? { tone: styles.gatePending, icon: CircleDashed, title: "Measurement pending", body: "The published home/mobile gate does not yet have a complete recorded result.", meta: "Gate: home · mobile · same content" }
+    : verdict.state === "behind"
+      ? { tone: styles.gateBehind, icon: CircleX, title: "Performance work continues", body: "The recorded Next.js build is still behind the optimized Astro benchmark on the published home/mobile gate.", meta: "Gate: home · mobile · same content" }
+      : verdict.state === "level"
+        ? { tone: styles.gatePassed, icon: CircleCheck, title: "Performance gate passed", body: "The Next.js rebuild stayed within the draw margin of the optimized Astro build on the published home/mobile gate.", meta: "Gate: home · mobile · same content" }
+        : { tone: styles.gatePassed, icon: CircleCheck, title: "Performance gate passed", body: "On the published home/mobile gate, the rebuild met or beat B on every required timing.", meta: "Gate: home · mobile · same content" };
+  const GateIcon = gate.icon;
   // The race cars, B and C, cross the line together when the race's own draw rule calls their LCP
   // medians a draw (lib/site-race/scoring.ts, as the lab's challenge verdict does). A gap past that
   // rule is at least a quarter of a run, so the slower car then trails clearly (.trailing).
@@ -94,34 +100,38 @@ export function PerformanceLabTeaser() {
     <section className={styles.section} id="performance-lab" aria-labelledby="my-work-heading">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
         {/* One "My work" section: its eyebrow sits on the stack-compare card above; this card follows it. */}
-        <h2 id="my-work-heading">Make a fast site <em>actually fast.</em></h2>
+        <h2 id="my-work-heading">Two optimization challenges. <em>One measured bar.</em></h2>
         {/* Figures in the copy: HR repo content/reports/pagespeed/2026-11-27-baseline.md and -after-optimization.md (round 2); lib/site-race/case-study.ts keeps the sources. */}
-        <p className="workspace-heading-note">A concrete-pump manufacturer&apos;s product site, built with Astro and still slow on phones. I found why, fixed it, and then set a Next.js rebuild the same bar.</p>
+        <p className="workspace-heading-note">First, diagnose and optimize an unexpectedly slow Astro product. Then make a faithful Next.js rebuild no slower than the optimized result.</p>
       </div>
       <div className={styles.card}>
         <div className={styles.copy}>
-          <div className={styles.kicker}><Gauge size={15} />Live performance lab <span>Astro · Next.js 16</span></div>
-          <div className={styles.nextIdentity}><span className={styles.nextLogo}><NextMark /></span><span><small>Then the challenge</small><strong>Next.js has to match the optimized Astro build</strong></span></div>
-          <h3 id="performance-lab-title">The photo had arrived.<br /><span>It was not painted.</span><br /><em>16.1 s → 2.1 s.</em></h3>
-          <p>Home page LCP on a phone in Lighthouse, after I traced 2 seconds of render delay to decorative image layers no audit pointed at (score 71 → 99). {product
-            ? <>Live on the product page: {lcpText("a")} on the original, {lcpText("b")} optimized, {lcpText("c")} on Next.js.</>
-            : <>The live race runs all three builds side by side.</>}</p>
-          <div className={styles.proof} aria-label="Product page photo on screen, phone on slow 4G">
-            <span><TimerReset size={16} /><b>{lcpText("a")}</b><small>A · original</small></span>
-            <span><TimerReset size={16} /><b>{lcpText("b")}</b><small>B · optimized</small></span>
-            <span><ImageIcon size={16} /><b>{lcpText("c")}</b><small>C · Next.js</small></span>
+          <div className={styles.kicker}><Gauge size={15} />Measured performance lab <span>Astro → Next.js 16</span></div>
+          <div className={styles.challengeFlow} aria-label="Two optimization challenges">
+            <div className={`${styles.challengeStep} ${styles.challengeAstro}`}>
+              <span className={styles.challengeNo}>01</span>
+              <span><small>Diagnose + optimize</small><strong>Original Astro <b>→</b> optimized Astro</strong></span>
+              <span className={styles.frameworkMarks} aria-hidden="true"><span className={`${styles.frameworkMark} ${styles.astroMark}`}><AstroLogo /></span></span>
+            </div>
+            <div className={`${styles.challengeStep} ${styles.challengeNext}`}>
+              <span className={styles.challengeNo}>02</span>
+              <span><small>Rebuild without regression</small><strong>Optimized Astro <b>→</b> Next.js 16</strong></span>
+              <span className={styles.frameworkMarks} aria-hidden="true"><span className={`${styles.frameworkMark} ${styles.astroMark}`}><AstroLogo /></span><b>→</b><span className={`${styles.frameworkMark} ${styles.nextLogo}`}><NextMark /></span></span>
+            </div>
           </div>
-          <Link className={styles.cta} href="/lab/site-race/"><CrossedFlags />See the result · race it live <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <h3 id="performance-lab-title">A fast framework.<br /><span>A slow product.</span><br /><em>Then a harder benchmark.</em></h3>
+          <p>I found and fixed what was slowing down the existing Astro site. Then I challenged myself to rebuild the same pages in Next.js and match the optimized version’s performance—not the original slow baseline.</p>
+          <Link className={styles.cta} href="/lab/site-race/"><CrossedFlags />Don’t take my word for it. Run the race yourself.</Link>
         </div>
 
         <div className={styles.visual} aria-label="Animated comparison of the original Astro build, the optimized Astro build and the Next.js rebuild">
           <SyncAnimations />
           <PauseOffscreen />
-          <div className={styles.visualHead}><span><i><b /><b /></i>Product page · phone on slow 4G · {product ? `median of ${product.races} races` : "measurements pending"}</span><span className={styles.nextChip}>A · B · C</span></div>
+          <div className={styles.visualHead}><span><i><b /><b /></i>Controlled product-page race · phone on slow 4G · {product ? `median of ${product.races} races` : "measurements pending"}</span><span className={styles.nextChip}>Two challenges</span></div>
           <div className={`${styles.scoreboard} ${styles.scoreboard3}`}>
-            <div className={styles.scoreOriginal}><span>{LANE_NAMES.a}</span><strong>{lcpText("a")}</strong><small>product photo on screen</small></div>
-            <div className={styles.scoreOptimized}><span>{LANE_NAMES.b}</span><strong>{lcpText("b")}</strong><small>product photo on screen</small></div>
-            <div className={styles.scoreNext}><span>{LANE_NAMES.c}</span><strong>{lcpText("c")}</strong><small>product photo on screen</small></div>
+            <div className={styles.scoreOriginal}><small>Baseline</small><span>Original Astro</span><strong>{lcpText("a")}</strong></div>
+            <div className={styles.scoreOptimized}><small>Benchmark</small><span>Optimized Astro</span><strong>{lcpText("b")}</strong></div>
+            <div className={styles.scoreNext}><small>Verified rebuild</small><span>Next.js 16</span><strong>{lcpText("c")}</strong></div>
           </div>
           <div className={styles.chartGrid}>
             <div className={styles.chartCard}>
@@ -165,12 +175,12 @@ export function PerformanceLabTeaser() {
               </div>
               <div className={styles.legend}><span><i className={styles.orange} />A · original</span><span><i className={styles.pink} />B · optimized</span><span><i className={styles.violet} />C · Next.js</span></div>
             </div>
-            <div className={styles.weightCard}>
-              <div className={styles.chartTitle}><span>Product page weight</span></div>
-              <div className={styles.weightRow}><span>A</span><div><i className={styles.weightBefore} style={{ "--finish": share(weights.a) } as CSSProperties} /></div><b>{megabytes(weights.a)}</b></div>
-              <div className={styles.weightRow}><span>B</span><div><i className={styles.weightOptimized} style={{ "--finish": share(weights.b) } as CSSProperties} /></div><b>{megabytes(weights.b)}</b></div>
-              <div className={styles.weightRow}><span>C</span><div><i className={styles.weightAfter} style={{ "--finish": share(weights.c) } as CSSProperties} /></div><b>{megabytes(weights.c)}</b></div>
-              <div className={styles.optimizations}><span>Render delay</span><span>Images sized</span><span>Photo first</span><span>Hashed cache</span></div>
+            <div className={`${styles.gateCard} ${gate.tone}`}>
+              <div className={styles.gateKicker}><GateIcon size={16} aria-hidden="true" /><span>Challenge 2 · verdict</span></div>
+              <strong>{gate.title}</strong>
+              <p>{gate.body}</p>
+              <div className={styles.gateCost}><Braces size={15} aria-hidden="true" /><span>Larger client runtime, same performance bar</span></div>
+              <small>{gate.meta}</small>
             </div>
           </div>
           <div className={styles.race} aria-hidden="true">

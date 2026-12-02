@@ -107,7 +107,7 @@ export type SiteRaceProps = {
 const DEFAULT_LANES = { a: LANE_PRESETS.a, b: LANE_PRESETS.b, c: LANE_PRESETS.c };
 /** Short names for the head-to-heads (placeholders until the page's copy names them). */
 const MATCHUP_TEXT: Record<Duel["id"], { kicker: string; title: string }> = {
-  challenge: { kicker: "The challenge", title: "Challenger vs optimized Astro" },
+  challenge: { kicker: "Live B vs C", title: "Challenger vs optimized Astro" },
   caseStudy: { kicker: "The case study", title: "Astro, original → optimized" },
   pair: { kicker: "Head to head", title: "This race" },
   outer: { kicker: "For reference", title: "Original vs challenger" },
@@ -346,7 +346,8 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
         </h2>
         <p className={styles.lede}>
           Three Chrome sessions on Cloudflare open the three builds at the same moment, on the same device profile and
-          connection: A against B is the case study, C against B is the challenge. You watch all three screens.
+          connection. A against B shows the optimization; C against B is a one-sample live head-to-head. The published
+          Challenge 2 gate is decided separately from repeated home/mobile medians and timing metrics only.
         </p>
       </div>
 
@@ -438,13 +439,13 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
 
       <form className={styles.challenge} onSubmit={startChallenge}>
         <div>
-          <p className={styles.kicker}><Swords size={14} aria-hidden="true" /> Challenger round</p>
-          <h3>Think your site is faster?</h3>
-          <p>Enter any public website. It takes lane C, the seat Next.js usually has, and races lane B, the optimized Astro build: the same bar Next.js has to meet. B loads our {RACE_PAGES[page].label.toLowerCase()}; your lane loads the address you enter. The original Astro build runs alongside as lane A. Same browser, same throttling, same scoring.</p>
+          <p className={styles.kicker}><Swords size={14} aria-hidden="true" /> Exploratory round</p>
+          <h3>Bonus: test another public site</h3>
+          <p>This comparison is separate from the controlled experiment above: the content is no longer identical, so it is not part of the A → B or B → C verdict. It uses the same browser profile and scoring. B loads our {RACE_PAGES[page].label.toLowerCase()}, your lane loads the address you enter, and the original Astro build runs alongside as A.</p>
         </div>
         <div className={styles.challengeRow}>
           <input value={challenge} onChange={(event) => setChallenge(event.target.value)} placeholder="your-site.com" inputMode="url" autoComplete="url" aria-label="Website to race" maxLength={300} disabled={racing} />
-          <button type="submit" className={styles.startButton} disabled={racing || !challenge.trim()}><Flag size={16} aria-hidden="true" /> Challenge</button>
+          <button type="submit" className={styles.startButton} disabled={racing || !challenge.trim()}><Flag size={16} aria-hidden="true" /> Run comparison</button>
         </div>
       </form>
       {offerScores && resultsOpen && result && !boardSeen && (() => {

@@ -1,8 +1,6 @@
 import type { LucideIcon } from "lucide-react";
-import { ArrowUp, CircleCheck, CircleDashed, CircleX, Equal, Search, Swords } from "lucide-react";
+import { CircleCheck, CircleDashed, CircleX, Equal, Search, Swords } from "lucide-react";
 import { CHALLENGE, challengeCosts, challengeVerdict, type PairMetric, type PairResult } from "@/lib/site-race/case-study";
-import { PairTable } from "./pair-table";
-import { Sources } from "./sources";
 import styles from "./case-study.module.css";
 
 const names = (metrics: PairMetric[]) => {
@@ -21,21 +19,21 @@ export function Challenge({ result }: { result: PairResult | null }) {
     verdict.state === "pending"
       ? {
           tone: styles.verdictPending, icon: CircleDashed, badge: "Pending", title: "No verdict yet",
-          body: "The race has no medians for lane C against lane B yet. Until it does, this page makes no claim either way.",
+          body: "The published home/mobile gate does not yet have a complete recorded result. Until all five timings are available, this page makes no verdict.",
         }
       : verdict.state === "ahead"
         ? {
-            tone: styles.verdictMet, icon: CircleCheck, badge: "Met", title: "Next.js is no slower, and faster on some metrics",
-            body: `C is within the draw margin of B or better on every timing, and faster on ${names(verdict.better)}.`,
+            tone: styles.verdictMet, icon: CircleCheck, badge: "Home/mobile gate met", title: "The rebuild met the published performance gate",
+            body: `On home/mobile, C is within the draw margin of B or better on every published gate timing, and faster on ${names(verdict.better)}.`,
           }
         : verdict.state === "level"
           ? {
-              tone: styles.verdictLevel, icon: Equal, badge: "Met · draw", title: "Next.js keeps up, no more",
-              body: "C is within the draw margin of B on every timing. That meets the rule; it is not a win.",
+              tone: styles.verdictLevel, icon: Equal, badge: "Home/mobile gate met · draw", title: "The rebuild met the gate within the draw margin",
+              body: "On home/mobile, C is within the draw margin of B on every published gate timing. That meets the rule; it is not a framework win.",
             }
           : {
-              tone: styles.verdictBehind, icon: CircleX, badge: "Not met", title: "Next.js is slower than the optimized Astro build",
-              body: `C is slower than B on ${names(verdict.worse)}. The rebuild is not done: the next step is performance work on C, measured the same way, until this verdict changes.`,
+              tone: styles.verdictBehind, icon: CircleX, badge: "Home/mobile regression", title: "The published performance gate is not met",
+              body: `On home/mobile, C is slower than B on ${names(verdict.worse)}. The rebuild needs more performance work before it passes this gate.`,
             };
   const costs = verdict.state === "pending" ? [] : challengeCosts(result);
   const Icon = view.icon;
@@ -43,8 +41,8 @@ export function Challenge({ result }: { result: PairResult | null }) {
 
   return (
     <section className={styles.section} id="challenge" aria-labelledby="challenge-title">
-      <p className={styles.eyebrow}><Swords size={14} aria-hidden="true" /> The challenge · lane C against lane B</p>
-      <h2 id="challenge-title">Now Next.js has to keep up with the optimized Astro build.</h2>
+      <p className={styles.eyebrow}><Swords size={14} aria-hidden="true" /> Challenge 2 · Rebuild without regression · B → C</p>
+      <h2 id="challenge-title">The optimized Astro build became the performance gate.</h2>
       <p className={styles.lede}>{CHALLENGE.lede}</p>
 
       <div className={styles.challengeGrid}>
@@ -62,7 +60,7 @@ export function Challenge({ result }: { result: PairResult | null }) {
           <h3>{view.title}</h3>
           <p>{view.body}</p>
           {costs.length > 0 && (
-            <p>The price: more bytes on {names(costs)}, mostly the React and Next.js runtime. Shown below, not hidden, and not counted as time.</p>
+            <p>Measured trade-off: C transferred more bytes overall, chiefly because this build carries the React and Next.js runtime. The result board reports that cost separately; bytes do not count as time.</p>
           )}
           {result && verdict.state !== "pending" && (
             <p className={styles.verdictMeta}>Median of {result.races} {result.races === 1 ? "race" : "races"} · {result.page} · {result.profile}</p>
@@ -84,15 +82,7 @@ export function Challenge({ result }: { result: PairResult | null }) {
           ))}
         </ol>
         <p className={styles.note}>{work.also}</p>
-        <Sources ids={work.sources} />
       </article>
-
-      {result && result.metrics.length > 0 && (
-        <div className={styles.block}>
-          <PairTable result={result} caption="Lane B against lane C in the race" />
-        </div>
-      )}
-      <p className={styles.jump}><a href="#race"><ArrowUp size={15} aria-hidden="true" /> Race C against B yourself</a></p>
     </section>
   );
 }

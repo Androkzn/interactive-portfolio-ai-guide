@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { Crosshair } from "lucide-react";
 import { RENDER_DELAY } from "@/lib/site-race/case-study";
-import { Sources } from "./sources";
 import styles from "./case-study.module.css";
 
 const { trace } = RENDER_DELAY;
@@ -123,7 +122,6 @@ export function RenderDelay() {
           </div>
         </div>
       </div>
-      <Sources ids={RENDER_DELAY.sources} />
     </article>
   );
 }
