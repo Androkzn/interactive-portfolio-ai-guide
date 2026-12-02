@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
+
+const portfolioOrigin = "https://andreitekhtelev.dev";
+const analyticsMeasurementId = "G-5M6WLDKTE7";
 
 /**
  * Manrope, self-hosted by next/font: built with the site, served from this domain, preloaded,
@@ -12,7 +16,7 @@ const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font
 export const metadata: Metadata = {
   title: "Andrei Tekhtelev · Interactive Portfolio",
   description: "A grounded, interactive portfolio and technical interview guide.",
-  metadataBase: new URL("https://andreitekhtelev.dev"),
+  metadataBase: new URL(portfolioOrigin),
   alternates: {
     canonical: "/",
   },
@@ -39,7 +43,29 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={manrope.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Script id="portfolio-analytics" strategy="afterInteractive">{`
+          (() => {
+            if (window.location.origin !== ${JSON.stringify(portfolioOrigin)}) return;
+
+            const measurementId = ${JSON.stringify(analyticsMeasurementId)};
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { window.dataLayer.push(arguments); };
+            window.gtag("js", new Date());
+            window.gtag("set", {
+              allow_google_signals: false,
+              allow_ad_personalization_signals: false
+            });
+            window.gtag("config", measurementId);
+
+            const tag = document.createElement("script");
+            tag.async = true;
+            tag.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
+            document.head.appendChild(tag);
+          })();
+        `}</Script>
+      </body>
     </html>
   );
 }
