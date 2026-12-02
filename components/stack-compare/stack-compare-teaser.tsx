@@ -129,7 +129,7 @@ export function StackCompareTeaser() {
             <strong>100%</strong>
             <span>
               <b>UI and functional parity</b>
-              <small>Shared product and technical contracts defined what both apps had to preserve.</small>
+              <small>Both stacks meet the same business requirements and acceptance criteria in their own way.</small>
             </span>
           </div>
 
