@@ -137,7 +137,12 @@ const DecisionResult = memo(function DecisionResult({ chapter, run }: { chapter:
   );
 });
 
-const ChapterEvidence = memo(function ChapterEvidence({ chapter, step, steps }: { chapter: Chapter; step: number; steps: number }) {
+const ChapterEvidence = memo(function ChapterEvidence({ chapter, step, steps, defaultEvidenceOpen }: {
+  chapter: Chapter;
+  step: number;
+  steps: number;
+  defaultEvidenceOpen: boolean;
+}) {
   return (
     <article className={styles.card} data-kind={chapter.kind}>
       <p className={styles.cardMeta}>
@@ -154,7 +159,7 @@ const ChapterEvidence = memo(function ChapterEvidence({ chapter, step, steps }: 
         </div>
       </div>
       {chapter.id === "build" ? (
-        <details className={styles.artifact}>
+        <details className={styles.artifact} open={defaultEvidenceOpen || undefined}>
           <summary>First-commit test excerpt</summary>
           <pre>{chapter.artifact.lines.join("\n")}</pre>
         </details>
@@ -325,6 +330,7 @@ const CHAT_UPDATES = [
 ];
 const OPENING_REMINDER_MS = 15_000;
 const OPENING_IDLE_MS = 30_000;
+const REDUCED_MOTION_QUEEN_CUE_MS = 5_000;
 const OPENING_REMINDER = "Hurry up. Pick a move before I play mine.";
 type LoopClock = "idle" | "running" | "finished";
 
@@ -387,6 +393,7 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
 }) {
   const [move, setMove] = useState<OpeningLine>();
   const [finished, setFinished] = useState(false);
+  const [queenWaiting, setQueenWaiting] = useState(false);
   const [chatPly, setChatPly] = useState(0);
   const [chatReview, setChatReview] = useState<"building" | "ready" | "approved">("building");
   const firstMove = useRef<HTMLButtonElement>(null);
@@ -395,6 +402,10 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
 
   useEffect(() => {
     if (!showCue || move || choseManually.current) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const queenTimer = reducedMotion ? window.setTimeout(() => {
+      if (!choseManually.current) setQueenWaiting(true);
+    }, REDUCED_MOTION_QUEEN_CUE_MS) : 0;
     const reminderTimer = window.setTimeout(() => {
       if (!choseManually.current) onReminderChange(true);
     }, OPENING_REMINDER_MS);
@@ -404,6 +415,7 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
       setMove((current) => current ?? "docs");
     }, OPENING_IDLE_MS);
     return () => {
+      window.clearTimeout(queenTimer);
       window.clearTimeout(reminderTimer);
       window.clearTimeout(moveTimer);
     };
@@ -412,6 +424,7 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
   const selectMove = (next?: OpeningLine) => {
     if (next === move) return;
     if (next) choseManually.current = true;
+    setQueenWaiting(false);
     onReminderChange(false);
     focusRetry.current = false;
     setFinished(false);
@@ -451,6 +464,7 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
       <div className={styles.openingBoard}>
         <ChallengeChessboard
           line={move}
+          waiting={queenWaiting && !move}
           awaitingApproval={move === "chat" && chatReview !== "approved"}
           onApprovalReady={askForApproval}
           onPly={reportMove}
@@ -458,7 +472,9 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
         />
       </div>
       <div className={styles.moves} data-guide={(showCue && !move) || undefined} role="group" aria-label="Choose your opening move">
-        <p className={styles.movePrompt}><ArrowDown size={16} aria-hidden="true" />Choose an option to play your opening move.</p>
+        <p className={styles.movePrompt} onAnimationIteration={(event) => {
+          if (event.target === event.currentTarget && !choseManually.current) setQueenWaiting(true);
+        }}><ArrowDown size={16} aria-hidden="true" />Choose an option to play your opening move.</p>
         {MOVES.map(({ line, label }, index) => (
           <button
             key={line}
@@ -548,12 +564,12 @@ function BonusCard() {
   );
 }
 
-export function ChallengeTimelapse() {
+export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvidenceOpen?: boolean }) {
   const [seconds, setSeconds] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [opening, setOpening] = useState(true);
   const [loopClock, setLoopClock] = useState<LoopClock>("idle");
-  const [evidenceOpen, setEvidenceOpen] = useState(false);
+  const [evidenceOpen, setEvidenceOpen] = useState(defaultEvidenceOpen);
   const [introTyped, setIntroTyped] = useState(false);
   const [introReminder, setIntroReminder] = useState(false);
   const [bonusCue, setBonusCue] = useState(false);
@@ -688,9 +704,13 @@ export function ChallengeTimelapse() {
   const open = () => {
     pauseAt(0);
     setLoopClock("idle");
-    setEvidenceOpen(false);
+    setEvidenceOpen(defaultEvidenceOpen);
     setIntroReminder(false);
     setOpening(true);
+  };
+  const jumpToCheckpoint = (target: number) => {
+    pauseAt(target);
+    rootRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
   };
   const startRound = useCallback(() => {
     focusPlayback.current = Boolean(rootRef.current?.contains(document.activeElement));
@@ -742,41 +762,42 @@ export function ChallengeTimelapse() {
             </div>
           </>}
         </div>
-        <div className={styles.replayActions}>
+        <div className={styles.replayActions} data-opening={opening || undefined}>
           <OpeningIntroduction hidden={!opening} reminder={introReminder} onTyped={guideOpening} />
-          <div className={`${styles.controls} ${styles.replayControls}`}>
-            {!opening && <button ref={playbackButton} type="button" className={styles.play} data-bonus-cue={(atDeadline && !playing && bonusCue) || undefined} onClick={toggle}>
-              {playing ? <Pause size={17} aria-hidden="true" /> : atCheckpoint ? <ArrowRight size={17} aria-hidden="true" /> : ended ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
-              {playLabel}
-            </button>}
-            {!atDeadline && <>
-              <button type="button" className={styles.ghost} aria-pressed={opening} onClick={open} disabled={opening}>Opening</button>
-              <button type="button" className={styles.ghost} onClick={(event) => {
-                focusPlayback.current = event.currentTarget.matches(":focus-visible");
-                pauseAt(DEADLINE);
-              }}><Flag size={15} aria-hidden="true" />At the deadline</button>
-              <button type="button" className={styles.ghost} aria-pressed={atBonusResult} onClick={() => pauseAt(BONUS_RESULT)}>Bonus result</button>
-            </>}
-          </div>
+          {!opening && <button ref={playbackButton} type="button" className={styles.play} data-bonus-cue={(atDeadline && !playing && bonusCue) || undefined} onClick={toggle}>
+            {playing ? <Pause size={17} aria-hidden="true" /> : atCheckpoint ? <ArrowRight size={17} aria-hidden="true" /> : ended ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+            {playLabel}
+          </button>}
         </div>
       </header>
 
-      {opening ? <OpeningMove showCue={introTyped} onReminderChange={setIntroReminder} onStart={startRound} onLoopChange={setLoopClock} /> : (
-        <>
-          {atDeadline ? <DeadlineCard /> : atBonusResult ? <BonusCard /> : <DecisionResult key={chapter.id} chapter={chapter} run={chapterRun} />}
-          <div className={styles.controls}>
-            <button type="button" className={styles.ghost} aria-expanded={evidenceOpen} aria-controls="challenge-evidence" onClick={toggleEvidence}>
-              <FileCheck2 size={16} aria-hidden="true" />{evidenceOpen ? "Hide full evidence and steps" : "Show full evidence and steps"}
-            </button>
-          </div>
-        </>
-      )}
+      {opening ? <OpeningMove showCue={introTyped} onReminderChange={setIntroReminder} onStart={startRound} onLoopChange={setLoopClock} />
+        : atDeadline ? <DeadlineCard />
+        : atBonusResult ? <BonusCard />
+        : <DecisionResult key={chapter.id} chapter={chapter} run={chapterRun} />}
+
+      <div className={styles.replayFooter}>
+        {!opening && <button type="button" className={styles.ghost} aria-expanded={evidenceOpen} aria-controls="challenge-evidence" onClick={toggleEvidence}>
+          <FileCheck2 size={16} aria-hidden="true" />{evidenceOpen ? "Hide full evidence and steps" : "Show full evidence and steps"}
+        </button>}
+        {!atDeadline && <nav className={styles.replayShortcuts} aria-label="Replay shortcuts">
+          {!opening && <button type="button" className={styles.ghost} onClick={() => {
+            open();
+            rootRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+          }}>Opening</button>}
+          <button type="button" className={styles.ghost} onClick={(event) => {
+            focusPlayback.current = event.currentTarget.matches(":focus-visible");
+            jumpToCheckpoint(DEADLINE);
+          }}><Flag size={15} aria-hidden="true" />At the deadline</button>
+          <button type="button" className={styles.ghost} aria-pressed={atBonusResult} onClick={() => jumpToCheckpoint(BONUS_RESULT)}>Bonus result</button>
+        </nav>}
+      </div>
 
       {!opening && (
         <div id="challenge-evidence" className={styles.evidence} hidden={!evidenceOpen}>
           {evidenceOpen && <div className={styles.evidenceContent}>
             <div className={styles.body}>
-              <ChapterEvidence key={chapter.id} chapter={chapter} step={step} steps={inHour.length} />
+              <ChapterEvidence key={chapter.id} chapter={chapter} step={step} steps={inHour.length} defaultEvidenceOpen={defaultEvidenceOpen} />
               {snap.mode === "browser" && snap.screen ? (
                 <div className={styles.browserWrap}>
                   <MiniBoard tiles={snap.tiles} passing={snap.passing} />

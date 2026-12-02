@@ -23,6 +23,7 @@
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 24px;
+  scroll-margin-top: 16px;
   background:
     radial-gradient(900px 360px at 8% -12%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 62%),
     radial-gradient(800px 360px at 100% 0%, #b9aeff12, transparent 60%),
@@ -37,8 +38,8 @@
 /* ── Chess clock and replay counters ── */
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 28px; }
 .clockStack { flex: 0 1 min(100%, 414px); min-width: 0; }
-.replayActions { display: grid; align-self: stretch; align-content: space-between; justify-items: end; gap: 13px; max-width: min(100%, 560px); min-width: 0; }
-.replayActions .replayControls { justify-content: flex-end; }
+.replayActions { display: grid; align-self: center; justify-items: end; max-width: min(100%, 560px); min-width: 0; }
+.replayActions[data-opening] { align-self: start; }
 .openingIntro:not([hidden]) { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: start; gap: 15px; width: 100%; }
 .openingIntro[data-arriving] { animation: message-arrival .4s ease-out both; }
 @keyframes message-arrival { from { opacity: .35; transform: translate(7px, 5px) scale(.98); } }
@@ -257,6 +258,8 @@
 .segmentLabel small { color: var(--muted); font: 700 var(--text-micro)/1 var(--font-code); }
 
 .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.replayFooter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 18px; }
+.replayShortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
 .play { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 10px 20px; color: #111; border-radius: 14px; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #8ed381)); font-weight: 800; box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 1px #ffffff90; }
 .play:hover { transform: translateY(-2px); }
 .play[data-bonus-cue] { box-shadow: 0 0 0 3px #ffd16665, 0 8px 24px #ffd16645, inset 0 1px #ffffff90; animation: bonus-cue 1.45s ease-in-out infinite; }
@@ -281,10 +284,11 @@
   .openingBoard { grid-column: 1; grid-row: 2; width: min(100%, 244px); justify-self: center; }
   .moves { grid-row: 3; }
   .openingFeedback { grid-row: 4; }
-  .replayControls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .replayControls .play { grid-column: 1 / -1; justify-content: center; }
-  .replayControls .ghost { justify-content: center; padding-inline: 6px; text-align: center; line-height: 1.2; }
-  .replayControls .ghost svg { display: none; }
+  .replayActions .play { justify-content: center; }
+  .replayFooter { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .replayShortcuts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-inline-start: 0; }
+  .replayShortcuts .ghost { justify-content: center; padding-inline: 6px; text-align: center; line-height: 1.2; }
+  .replayShortcuts .ghost svg { display: none; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .stats > div { min-width: 0; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }

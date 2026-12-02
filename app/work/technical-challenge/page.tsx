@@ -116,7 +116,7 @@ export default function Page() {
         <section className={styles.section} id="timelapse" aria-labelledby="timelapse-title">
           <p className={styles.eyebrow}>03 · The replay</p>
           <h2 id="timelapse-title">From the opening move to the deadline.</h2>
-          <ChallengeTimelapse />
+          <ChallengeTimelapse defaultEvidenceOpen />
         </section>
 
         <section className={styles.section} aria-labelledby="trace-title">

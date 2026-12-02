@@ -117,13 +117,14 @@ function MovePath({ move }: { move: Move }) {
 
 type ChessboardProps = {
   line: OpeningLine | undefined;
+  waiting?: boolean;
   awaitingApproval?: boolean;
   onApprovalReady?: () => void;
   onPly?: (ply: number) => void;
   onFinish?: () => void;
 };
 
-function OpeningBoard({ line, awaitingApproval, onApprovalReady, onPly, onFinish }: ChessboardProps) {
+function OpeningBoard({ line, waiting = false, awaitingApproval, onApprovalReady, onPly, onFinish }: ChessboardProps) {
   const moves = line ? OPENINGS[line] : NO_MOVES;
   const isEndgame = line === "fallback";
   const hasApprovalGate = line === "chat";
@@ -205,6 +206,8 @@ function OpeningBoard({ line, awaitingApproval, onApprovalReady, onPly, onFinish
           {boardPosition(played, isEndgame ? ENDGAME_PIECES : STARTING_PIECES).map(({ id, square, glyph, side, agent, rank, column, captured }) => {
             const travelX = (FILES.indexOf(square[0]) - column) * 100;
             const travelY = (rank - Number(square[1])) * 100;
+            const puzzled = waiting && !line && id === "d1";
+            const pieceGlyph = `${glyph}\uFE0E`;
             return (
               <span
                 key={id}
@@ -212,6 +215,7 @@ function OpeningBoard({ line, awaitingApproval, onApprovalReady, onPly, onFinish
                 data-side={side}
                 data-active={(!captured && last?.to === square) || undefined}
                 data-captured={captured || undefined}
+                data-puzzled={puzzled || undefined}
                 style={{
                   gridArea: `${9 - rank} / ${column + 1}`,
                   "--travel-x": `${travelX}%`,
@@ -221,9 +225,14 @@ function OpeningBoard({ line, awaitingApproval, onApprovalReady, onPly, onFinish
                 {agent ? (
                   <span className={styles.agentPiece} data-agent={agent} title={AGENTS[agent].label}>
                     <img src={`/images/ai-logos/${AGENTS[agent].logo}.svg`} width={24} height={24} alt="" />
-                    <span className={styles.agentType}>{glyph}{"\uFE0E"}</span>
+                    <span className={styles.agentType}>{pieceGlyph}</span>
                   </span>
-                ) : `${glyph}\uFE0E`}
+                ) : puzzled ? (
+                  <>
+                    <span className={styles.puzzledQueen}>{pieceGlyph}</span>
+                    <span className={styles.queenQuestions} aria-hidden="true"><span>?</span><span>?</span><span>?</span></span>
+                  </>
+                ) : pieceGlyph}
               </span>
             );
           })}
