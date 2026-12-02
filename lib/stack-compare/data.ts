@@ -35,8 +35,6 @@ export const effort = {
   },
 } as const;
 
-export const carried = ["37 product requirements", "Acceptance criteria", "API + data contracts", "Security requirements"] as const;
-
 export const LINKS = {
   caseStudy: "/work/ionic-vs-react-native/",
   ionic: "https://symply-budget-ionic.pages.dev/auth/login?portfolioDemo=1",

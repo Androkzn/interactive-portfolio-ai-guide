@@ -3,7 +3,7 @@ import Link from "next/link";
 import { GitCompareArrows } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import { ionicAdditions, productScale } from "@/lib/ionic-comparison/content";
-import { carried, effort, LINKS } from "@/lib/stack-compare/data";
+import { effort, LINKS } from "@/lib/stack-compare/data";
 import styles from "./stack-compare.module.css";
 
 /** `decorative` hides a mark from assistive tech where the text beside it already names the stack. */
@@ -145,21 +145,13 @@ export function StackCompareTeaser() {
             </ul>
           </div>
 
-          <div className={styles.split}>
-            <div className={styles.panel}>
-              <h4 className={styles.panelTitle}>Preserved from the product contract</h4>
-              <ul className={`${styles.tags} ${styles.tagsKept}`} role="list">
-                {carried.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-            </div>
-            <div className={styles.panel}>
-              <h4 className={styles.panelTitle}>What the new implementation added</h4>
-              <ul className={styles.additions} role="list">
-                {ionicAdditions.map((item) => (
-                  <li key={item.title}><b>{item.title}</b><small>{item.detail}</small></li>
-                ))}
-              </ul>
-            </div>
+          <div className={styles.panel}>
+            <h4 className={styles.panelTitle}>What the new implementation added</h4>
+            <ul className={styles.additions} role="list">
+              {ionicAdditions.map((item) => (
+                <li key={item.title}><b>{item.title}</b><small>{item.detail}</small></li>
+              ))}
+            </ul>
           </div>
         </section>
       </div>

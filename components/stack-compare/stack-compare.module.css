@@ -86,10 +86,6 @@
 .barIonic { left: 91.44%; min-width: 4px; background: #b9aeff; }
 .months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin: 0 0 10px 6ch; padding-left: 8px; color: #a7aa9f; font: 600 var(--text-micro)/1 var(--font-code); }
 
-.tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.tags li { padding: 6px 8px; color: #d2d4cc; border: 1px solid #363933; border-radius: 6px; background: #21231f; font: 600 var(--text-small)/1.35 var(--font-code); }
-.tagsKept li { color: #d4ff76; border-color: #3d4a26; background: #1d2415; }
 .additions { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
 .additions li { display: grid; gap: 2px; padding-bottom: 9px; border-bottom: 1px solid #34372f; }
 .additions li:last-child { padding-bottom: 0; border-bottom: 0; }
@@ -117,7 +113,7 @@
   .productScale li:nth-child(n + 3) { border-top: 1px solid #3d394c; }
 }
 @media (max-width: 470px) {
-  .scoreboard, .split, .parity, .appLinks, .productScale ul { grid-template-columns: 1fr; }
+  .scoreboard, .parity, .appLinks, .productScale ul { grid-template-columns: 1fr; }
   .parity { gap: 8px; }
   .productScale li + li { border-top: 1px solid #3d394c; border-left: 0; }
 }
