@@ -2,10 +2,10 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AnimationEvent, ComponentType, CSSProperties } from "react";
-import { ArrowRight, Check, GitCompareArrows } from "lucide-react";
+import { ArrowRight, GitCompareArrows } from "lucide-react";
 import { projects } from "@/lib/content";
 import type { Project } from "@/lib/content";
-import { AngularLogo, AstroLogo, ClaudeLogo, CodexLogo, CursorLogo, GaugeIcon, IonicLogo, NextLogo, PhoneIcon, ReactLogo, SpringLogo, StopwatchIcon } from "./hero-explore-art";
+import { AngularLogo, AstroLogo, ChallengeBoard, ClaudeLogo, CodexLogo, CursorLogo, GaugeIcon, GeminiLogo, IonicLogo, NextLogo, PhoneIcon, ReactLogo, SpringLogo } from "./hero-explore-art";
 import styles from "./hero-explore.module.css";
 
 /** Rows in the order the spotlight visits them: stack compare, challenge, race, projects. */
@@ -142,10 +142,15 @@ export function HeroExplore({ onExplore, Logo, onTourCycle }: Props) {
         {clock(0)}
       </a>
       <a ref={(element) => { rowRefs.current[1] = element; }} href="#technical-challenge" className={styles.challenge} {...row(1)}>
-        <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<StopwatchIcon /><span className={styles.done}><Check size={10} strokeWidth={3.6} /></span></span>
+        <span className={`stat-symbol ${styles.symbol} ${styles.chessSymbol}`} aria-hidden="true">
+          {lift}<ChallengeBoard />
+        </span>
         <span><strong>Ship an AI product in one hour</strong><small>Choose an opening move and replay the decisions, tests and results.</small>
-          <span className={styles.stack} aria-label="Built with Claude Code, Codex and Cursor">
-            <span className={styles.chip}><ClaudeLogo />Claude Code</span><span className={styles.chip}><CodexLogo />Codex</span><span className={styles.chip}><CursorLogo />Cursor</span>
+          <span className={styles.stack}>
+            <span className={styles.chip}><ClaudeLogo />Claude Code</span>
+            <span className={styles.chip}><CodexLogo />Codex</span>
+            <span className={styles.chip}><CursorLogo />Cursor</span>
+            <span className={styles.chip}><GeminiLogo />Gemini</span>
           </span>
         </span>
         {clock(1)}

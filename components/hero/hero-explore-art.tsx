@@ -3,8 +3,7 @@ import styles from "./hero-explore.module.css";
 
 /*
  * Icons for the hero's "Explore my work" column, drawn for this site as small inline SVG.
- * At rest each one is the Lucide icon it replaced, line for line (24-unit box, 2-unit round
- * strokes), so the column looks as it did; the extra parts only show while a row plays.
+ * The outline icons use a 24-unit box and 2-unit round strokes.
  */
 
 const origin = (x: number, y: number) => ({ transformOrigin: `${x}px ${y}px` }) as CSSProperties;
@@ -36,6 +35,20 @@ export function StopwatchIcon() {
         <line className={styles.hand} style={origin(12, 14)} x1="12" x2="15" y1="14" y2="11" />
       </svg>
     </>
+  );
+}
+
+/** A cropped board showing a knight's opening move and a bishop's reply. */
+export function ChallengeBoard() {
+  return (
+    <span className={styles.chessboard} aria-hidden="true">
+      <span className={styles.knightLanding} />
+      <span className={styles.bishopLanding} />
+      <span className={`${styles.chessPiece} ${styles.knight}`}><CodexLogo /></span>
+      <span className={`${styles.chessPiece} ${styles.bishop}`}><ClaudeLogo /></span>
+      <span className={`${styles.chessPiece} ${styles.cursorPiece}`}><CursorLogo /></span>
+      <span className={`${styles.chessPiece} ${styles.geminiPiece}`}><GeminiLogo /></span>
+    </span>
   );
 }
 
@@ -174,4 +187,8 @@ export function CursorLogo() {
       <path d="M12 4.6 18.6 8.4 12 18.8z" fill="#fff" />
     </svg>
   );
+}
+
+export function GeminiLogo() {
+  return <span className={styles.geminiMark} aria-hidden="true" />;
 }
