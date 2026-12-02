@@ -46,8 +46,12 @@
 .introBubble { position: relative; margin: 0; padding: 14px 17px; border: 1px solid #79658f; border-radius: 5px 15px 15px; background: #322a40; box-shadow: 0 6px 22px #120d1c60; color: #f6f0ff; font-size: clamp(1.06rem, 1.65vw, 1.25rem); font-weight: 550; line-height: 1.4; }
 .introBubble::before { position: absolute; top: 12px; left: -6px; width: 10px; height: 10px; transform: rotate(45deg); border-bottom: 1px solid #79658f; border-left: 1px solid #79658f; background: #322a40; content: ""; }
 .introReminder { grid-column: 2; justify-self: start; width: fit-content; padding-block: 9px; color: #fcf5ff; visibility: hidden; }
-.introReminder[data-visible] { visibility: visible; animation: message-arrival .4s ease-out both; }
+.introReminder[data-visible] { visibility: visible; animation: message-arrival .4s ease-out both, reminder-glow 5s .4s ease-in-out infinite; }
 .introReminder::before { display: none; }
+@keyframes reminder-glow {
+  10%, 24% { border-color: #c7aaf9; box-shadow: 0 0 0 3px #b89af13b, 0 0 24px #b89af15c; }
+  38%, 100% { border-color: #79658f; box-shadow: 0 6px 22px #120d1c60; }
+}
 .introUntyped { visibility: hidden; }
 .introBubble [data-typing]::after { position: absolute; width: 2px; height: .97em; margin: .13em 0 0 2px; background: var(--spec); animation: blink .8s steps(2, start) infinite; content: ""; }
 .kicker { display: flex; align-items: center; gap: 9px; margin: 0; color: #d9d7ff; font: 700 var(--text-meta)/1.4 var(--font-code); letter-spacing: .08em; text-transform: uppercase; }
@@ -127,14 +131,18 @@
 .moves { display: grid; grid-column: 1; grid-row: 2; gap: 7px; }
 .movePrompt { display: flex; align-items: center; justify-self: start; gap: 8px; margin: 0 0 2px; padding: 5px 8px; border-radius: 7px; color: #d9cbff; font-size: var(--text-caption); font-weight: 700; }
 .movePrompt svg { flex: none; }
-.moves[data-guide] .movePrompt { animation: highlight-move-prompt 1.7s ease-in-out; }
-.moves[data-guide] .movePrompt svg { animation: point-to-moves .56s ease-in-out 3; }
+.moves[data-guide] .movePrompt { animation: highlight-move-prompt 5s ease-in-out infinite; }
+.moves[data-guide] .movePrompt svg { animation: point-to-moves 5s ease-in-out infinite; }
 .moves[data-guide] button { animation: outline-moves 1.7s ease-out; }
 @keyframes highlight-move-prompt {
-  18%, 58% { background: var(--hour1); color: #18210e; box-shadow: 0 0 0 4px #d4ff7638, 0 0 26px #d4ff7645; transform: translateY(-2px) scale(1.025); }
-  36%, 80% { background: #343d24; color: #eafece; box-shadow: 0 0 0 2px #d4ff7623; }
+  6%, 20% { background: var(--hour1); color: #18210e; box-shadow: 0 0 0 4px #d4ff7638, 0 0 26px #d4ff7645; transform: translateY(-2px) scale(1.025); }
+  12%, 27% { background: #343d24; color: #eafece; box-shadow: 0 0 0 2px #d4ff7623; }
+  34%, 100% { background: transparent; color: #d9cbff; box-shadow: none; transform: none; }
 }
-@keyframes point-to-moves { 50% { transform: translateY(5px) scale(1.18); } }
+@keyframes point-to-moves {
+  6%, 20% { transform: translateY(5px) scale(1.18); }
+  12%, 34%, 100% { transform: none; }
+}
 @keyframes outline-moves { 35% { border-color: var(--hour1); box-shadow: 0 0 0 2px #d4ff7640; } }
 .moves button { min-height: 44px; padding: 9px 12px; color: var(--ink); border: 1px solid #494558; border-radius: 10px; background: #23212a; text-align: left; font-weight: 700; }
 .moves button:is(:hover, [aria-pressed="true"]) { border-color: var(--spec); background: #302946; }

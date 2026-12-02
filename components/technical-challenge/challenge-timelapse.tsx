@@ -377,9 +377,8 @@ const OpeningIntroduction = memo(function OpeningIntroduction({ hidden, reminder
   );
 });
 
-function OpeningMove({ showCue, reminder, onReminderChange, onStart, onLoopChange }: {
+function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
   showCue: boolean;
-  reminder: boolean;
   onReminderChange: (visible: boolean) => void;
   onStart: () => void;
   onLoopChange: (clock: LoopClock) => void;
@@ -457,7 +456,7 @@ function OpeningMove({ showCue, reminder, onReminderChange, onStart, onLoopChang
         />
       </div>
       <div className={styles.moves} data-guide={(showCue && !move) || undefined} role="group" aria-label="Choose your opening move">
-        <p key={reminder ? "reminder" : "opening"} className={styles.movePrompt}><ArrowDown size={16} aria-hidden="true" />Choose an option to play your opening move.</p>
+        <p className={styles.movePrompt}><ArrowDown size={16} aria-hidden="true" />Choose an option to play your opening move.</p>
         {MOVES.map(({ line, label }, index) => (
           <button
             key={line}
@@ -699,7 +698,7 @@ export function ChallengeTimelapse() {
         </div>
       </header>
 
-      {opening ? <OpeningMove showCue={introTyped} reminder={introReminder} onReminderChange={setIntroReminder} onStart={startRound} onLoopChange={setLoopClock} /> : (
+      {opening ? <OpeningMove showCue={introTyped} onReminderChange={setIntroReminder} onStart={startRound} onLoopChange={setLoopClock} /> : (
         <>
           {atDeadline ? <DeadlineCard /> : atBonusResult ? <BonusCard /> : <DecisionResult key={chapter.id} chapter={chapter} run={chapterRun} />}
           <div className={styles.controls}>
