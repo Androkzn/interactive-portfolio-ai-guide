@@ -45,6 +45,9 @@
 .openingIntro img { display: block; border: 2px solid #a68ac7; border-radius: 50%; box-shadow: 0 0 0 3px #b79af02b; object-fit: cover; }
 .introBubble { position: relative; margin: 0; padding: 14px 17px; border: 1px solid #79658f; border-radius: 5px 15px 15px; background: #322a40; box-shadow: 0 6px 22px #120d1c60; color: #f6f0ff; font-size: clamp(1.06rem, 1.65vw, 1.25rem); font-weight: 550; line-height: 1.4; }
 .introBubble::before { position: absolute; top: 12px; left: -6px; width: 10px; height: 10px; transform: rotate(45deg); border-bottom: 1px solid #79658f; border-left: 1px solid #79658f; background: #322a40; content: ""; }
+.introReminder { grid-column: 2; justify-self: start; width: fit-content; padding-block: 9px; color: #fcf5ff; visibility: hidden; }
+.introReminder[data-visible] { visibility: visible; animation: message-arrival .4s ease-out both; }
+.introReminder::before { display: none; }
 .introUntyped { visibility: hidden; }
 .introBubble [data-typing]::after { position: absolute; width: 2px; height: .97em; margin: .13em 0 0 2px; background: var(--spec); animation: blink .8s steps(2, start) infinite; content: ""; }
 .kicker { display: flex; align-items: center; gap: 9px; margin: 0; color: #d9d7ff; font: 700 var(--text-meta)/1.4 var(--font-code); letter-spacing: .08em; text-transform: uppercase; }
@@ -119,20 +122,30 @@
 
 .opening { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; gap: 14px clamp(18px, 3.5vw, 44px); align-items: start; }
 .openingCopy { display: grid; gap: 14px; }
-.openingBoard { display: grid; align-self: center; grid-column: 2; grid-row: 1 / span 3; min-width: 0; }
+.openingBoard { display: grid; align-self: start; grid-column: 2; grid-row: 1 / span 3; min-width: 0; }
 .openingFeedback { grid-column: 1; grid-row: 3; }
 .openingFeedback:empty { margin-top: -14px; }
 .moves { display: grid; grid-column: 1; grid-row: 2; gap: 7px; }
-.movePrompt { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; color: #d9cbff; font-size: var(--text-caption); font-weight: 700; }
+.movePrompt { display: flex; align-items: center; justify-self: start; gap: 8px; margin: 0 0 2px; padding: 5px 8px; border-radius: 7px; color: #d9cbff; font-size: var(--text-caption); font-weight: 700; }
 .movePrompt svg { flex: none; }
-.moves[data-guide] .movePrompt svg { animation: point-to-moves .7s ease-in-out 2; }
-.moves[data-guide] button { animation: outline-moves 1.4s ease-out; }
-@keyframes point-to-moves { 50% { transform: translateY(4px); } }
-@keyframes outline-moves { 35% { border-color: #ad93f7; box-shadow: 0 0 0 2px #ac91ed40; } }
+.moves[data-guide] .movePrompt { animation: highlight-move-prompt 1.7s ease-in-out; }
+.moves[data-guide] .movePrompt svg { animation: point-to-moves .56s ease-in-out 3; }
+.moves[data-guide] button { animation: outline-moves 1.7s ease-out; }
+@keyframes highlight-move-prompt {
+  18%, 58% { background: var(--hour1); color: #18210e; box-shadow: 0 0 0 4px #d4ff7638, 0 0 26px #d4ff7645; transform: translateY(-2px) scale(1.025); }
+  36%, 80% { background: #343d24; color: #eafece; box-shadow: 0 0 0 2px #d4ff7623; }
+}
+@keyframes point-to-moves { 50% { transform: translateY(5px) scale(1.18); } }
+@keyframes outline-moves { 35% { border-color: var(--hour1); box-shadow: 0 0 0 2px #d4ff7640; } }
 .moves button { min-height: 44px; padding: 9px 12px; color: var(--ink); border: 1px solid #494558; border-radius: 10px; background: #23212a; text-align: left; font-weight: 700; }
 .moves button:is(:hover, [aria-pressed="true"]) { border-color: var(--spec); background: #302946; }
 .moves button[data-result="mate"] { border-color: #a36055; background: #392322; }
 .moves button[data-result="draw"] { border-color: #96743f; background: #362b1a; }
+.chatFeedback, .deploySlot { display: grid; }
+.chatFeedback > *, .deploySlot > * { grid-area: 1 / 1; }
+.chatFeedback > * { align-content: start; }
+.deploySlot { align-items: center; }
+.openingFeedback [data-pending] { visibility: hidden; }
 .promptTranscript { display: grid; gap: 7px; padding: 12px; border: 1px solid #46513a; border-radius: 12px; background: #171c15; color: #e1e8db; font-size: var(--text-caption); line-height: 1.4; }
 .promptTranscript p { margin: 0; }
 .transcriptLabel { color: #aebda4; font: 700 var(--text-micro)/1.4 var(--font-code); text-transform: uppercase; letter-spacing: .08em; }
@@ -140,7 +153,8 @@
 .transcriptMessage[data-agent] { background: #202a1c; }
 .transcriptMessage > b { color: #b8cab1; }
 .transcriptMessage ul { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
-.transcriptMessage li { display: flex; align-items: baseline; gap: 6px; }
+.transcriptMessage li { display: flex; align-items: baseline; gap: 6px; transition: opacity .2s ease, transform .2s ease; }
+.transcriptMessage li[data-pending] { opacity: 0; transform: translateY(3px); }
 .transcriptMessage li svg { align-self: center; flex: none; color: var(--pass); }
 .deployPrompt { grid-column: 2; color: var(--hour1); font-weight: 700; }
 .deployReply { display: inline-flex; align-items: center; justify-self: end; gap: 7px; min-height: 44px; padding: 7px 12px; border: 1px solid #819e52; border-radius: 8px; background: var(--hour1); color: #151c10; font-weight: 800; }
@@ -274,11 +288,12 @@
   .segmentLabel { padding: 4px 3px; text-align: center; white-space: normal; text-overflow: clip; place-content: center; height: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card, .tileBadge, .rec[data-on], .openingIntro[data-arriving], .stage[data-deadline] .clockFace[data-fallen]::before { animation: none; }
+  .card, .tileBadge, .rec[data-on], .openingIntro[data-arriving], .introReminder[data-visible], .stage[data-deadline] .clockFace[data-fallen]::before { animation: none; }
   .clockFace::before { transition: none; }
   .introUntyped { visibility: visible; }
   .introBubble [data-typing]::after { display: none; }
-  .moves[data-guide] :is(.movePrompt svg, button) { animation: none; }
+  .moves[data-guide] :is(.movePrompt, .movePrompt svg, button) { animation: none; }
+  .transcriptMessage li { transition: none; }
   .evidence:not([hidden]) { animation: none; }
 }
 

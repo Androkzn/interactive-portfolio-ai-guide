@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { board, challengeIntroduction, chapterStarts, chapters, REQUIRED_IDS, runs, screens, snapshot, TOTAL_SECONDS } from "@/lib/technical-challenge/story";
 import type { BoardItem, BrowserTab, Chapter, EvalRun, ItemTier, Screen, TileState, TileStatus } from "@/lib/technical-challenge/story";
-import { ChallengeChessboard } from "./challenge-chessboard";
+import { ChallengeChessboard, FALLBACK_OPENING_DURATION_MS } from "./challenge-chessboard";
 import type { OpeningLine } from "./challenge-chessboard";
 import styles from "./challenge-timelapse.module.css";
 
@@ -274,6 +274,42 @@ const ClockReadout = memo(function ClockReadout({ label, seconds, active, fallen
   );
 });
 
+const HOUR_SECONDS = 60 * 60;
+const FALLBACK_SECONDS = 3 * HOUR_SECONDS;
+
+function FallbackClock({ finished }: { finished: boolean }) {
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (finished) return;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? FALLBACK_OPENING_DURATION_MS.reduced : FALLBACK_OPENING_DURATION_MS.normal;
+    const startedAt = performance.now();
+    let frame = requestAnimationFrame(tick);
+    function tick(now: number) {
+      const progress = Math.min(1, Math.max(0, (now - startedAt) / duration));
+      setElapsed(Math.floor(progress * FALLBACK_SECONDS));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    }
+    return () => cancelAnimationFrame(frame);
+  }, [finished]);
+
+  const timeUsed = finished ? FALLBACK_SECONDS : elapsed;
+  const timeLeft = Math.max(0, HOUR_SECONDS - timeUsed);
+  return (
+    <>
+      <div className={styles.chessClock}>
+        <ClockReadout label="Time left" seconds={timeLeft} active={timeLeft > 0} fallen={timeLeft === 0} />
+        <ClockReadout label="What-if elapsed" seconds={timeUsed} active={!finished} />
+      </div>
+      <div className={styles.clockStatus}>
+        <span className={styles.hourChip}>{finished ? "Draw" : "Perpetual check"}</span>
+        <p className={styles.clockNote}>{finished ? "3 hours spent chasing answers" : "Time spent chasing answers"}</p>
+      </div>
+    </>
+  );
+}
+
 const MOVES: { line: OpeningLine; label: string }[] = [
   { line: "chat", label: "Paste the brief and ask AI to build it all" },
   { line: "fallback", label: "Test the model fallback" },
@@ -285,21 +321,31 @@ const CHAT_UPDATES = [
   "Ran the suite. All tests passed.",
   "Tried the chat in the browser. It works.",
 ];
-type LoopClock = { hours: number; finished: boolean };
-const LOOP_START: LoopClock = { hours: 0, finished: false };
+const OPENING_REMINDER_MS = 15_000;
+const OPENING_IDLE_MS = 30_000;
+const OPENING_REMINDER = "Hurry up. Pick a move before I play mine.";
+type LoopClock = "idle" | "running" | "finished";
 
-const OpeningIntroduction = memo(function OpeningIntroduction({ hidden, onTyped }: { hidden: boolean; onTyped: () => void }) {
+const OpeningIntroduction = memo(function OpeningIntroduction({ hidden, reminder, onTyped }: { hidden: boolean; reminder: boolean; onTyped: () => void }) {
   const bubble = useRef<HTMLDivElement>(null);
   const [characters, setCharacters] = useState(challengeIntroduction.length);
 
   useEffect(() => {
     const element = bubble.current;
-    if (!element || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!element) return;
+    if (typeof IntersectionObserver === "undefined") {
+      onTyped();
+      return;
+    }
 
     let timeout = 0;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry || entry.intersectionRatio < 0.5) return;
       observer.disconnect();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        onTyped();
+        return;
+      }
       let count = 0;
       setCharacters(count);
       const typeLetter = () => {
@@ -325,24 +371,52 @@ const OpeningIntroduction = memo(function OpeningIntroduction({ hidden, onTyped 
           <span className={styles.introUntyped}>{challengeIntroduction.slice(characters)}</span>
         </span>
       </p>
+      <p className={`${styles.introBubble} ${styles.introReminder}`} data-visible={reminder || undefined} aria-hidden="true">{OPENING_REMINDER}</p>
+      <span className="sr-only" role="status">{reminder ? OPENING_REMINDER : ""}</span>
     </div>
   );
 });
 
-function OpeningMove({ showCue, onStart, onLoopChange }: { showCue: boolean; onStart: () => void; onLoopChange: (clock: LoopClock) => void }) {
+function OpeningMove({ showCue, reminder, onReminderChange, onStart, onLoopChange }: {
+  showCue: boolean;
+  reminder: boolean;
+  onReminderChange: (visible: boolean) => void;
+  onStart: () => void;
+  onLoopChange: (clock: LoopClock) => void;
+}) {
   const [move, setMove] = useState<OpeningLine>();
   const [finished, setFinished] = useState(false);
   const [chatPly, setChatPly] = useState(0);
   const [chatReview, setChatReview] = useState<"building" | "ready" | "approved">("building");
   const firstMove = useRef<HTMLButtonElement>(null);
   const focusRetry = useRef(false);
+  const choseManually = useRef(false);
+
+  useEffect(() => {
+    if (!showCue || move || choseManually.current) return;
+    const reminderTimer = window.setTimeout(() => {
+      if (!choseManually.current) onReminderChange(true);
+    }, OPENING_REMINDER_MS);
+    const moveTimer = window.setTimeout(() => {
+      if (choseManually.current) return;
+      onReminderChange(false);
+      setMove((current) => current ?? "docs");
+    }, OPENING_IDLE_MS);
+    return () => {
+      window.clearTimeout(reminderTimer);
+      window.clearTimeout(moveTimer);
+    };
+  }, [move, onReminderChange, showCue]);
+
   const selectMove = (next?: OpeningLine) => {
     if (next === move) return;
+    if (next) choseManually.current = true;
+    onReminderChange(false);
     focusRetry.current = false;
     setFinished(false);
     setChatPly(0);
     setChatReview("building");
-    onLoopChange(LOOP_START);
+    onLoopChange(next === "fallback" ? "running" : "idle");
     setMove(next);
   };
   const retry = () => {
@@ -351,7 +425,6 @@ function OpeningMove({ showCue, onStart, onLoopChange }: { showCue: boolean; onS
   };
   const reportMove = (ply: number) => {
     if (move === "chat") setChatPly(ply);
-    if (move === "fallback") onLoopChange({ hours: Math.min(3, Math.ceil(ply / 2)), finished: false });
   };
   const askForApproval = useCallback(() => setChatReview("ready"), []);
   const retryControl = useCallback((button: HTMLButtonElement | null) => {
@@ -364,7 +437,7 @@ function OpeningMove({ showCue, onStart, onLoopChange }: { showCue: boolean; onS
       onStart();
       return;
     }
-    if (move === "fallback") onLoopChange({ hours: 3, finished: true });
+    if (move === "fallback") onLoopChange("finished");
     setFinished(true);
   }, [move, onLoopChange, onStart]);
   return (
@@ -384,7 +457,7 @@ function OpeningMove({ showCue, onStart, onLoopChange }: { showCue: boolean; onS
         />
       </div>
       <div className={styles.moves} data-guide={(showCue && !move) || undefined} role="group" aria-label="Choose your opening move">
-        <p className={styles.movePrompt}><ArrowDown size={16} aria-hidden="true" />Choose an option to play your opening move.</p>
+        <p key={reminder ? "reminder" : "opening"} className={styles.movePrompt}><ArrowDown size={16} aria-hidden="true" />Choose an option to play your opening move.</p>
         {MOVES.map(({ line, label }, index) => (
           <button
             key={line}
@@ -397,42 +470,42 @@ function OpeningMove({ showCue, onStart, onLoopChange }: { showCue: boolean; onS
         ))}
       </div>
       <div className={styles.openingFeedback} aria-live="polite">
-        {move === "chat" && !finished && <div className={styles.promptTranscript}>
-          <p className={styles.transcriptLabel}>Simulated agent chat</p>
-          <div className={styles.transcriptMessage}><b>You</b><p>Here’s the brief. Build everything it asks for.</p></div>
-          {chatPly > 1 && <div className={styles.transcriptMessage} data-agent>
-            <b>Agent</b>
-            <ul>
-              {CHAT_UPDATES.slice(0, chatPly - 1).map((update) => (
-                <li key={update}><Check size={14} aria-hidden="true" />{update}</li>
-              ))}
-            </ul>
-            {chatReview !== "building" && <p className={styles.deployPrompt}>Ready to deploy. Deploy?</p>}
-          </div>}
-          {chatReview === "ready" && (
-            <button type="button" className={styles.deployReply} onClick={(event) => {
-              focusRetry.current = event.currentTarget.matches(":focus-visible");
-              setChatReview("approved");
-            }}>Yes, deploy <ArrowRight size={15} aria-hidden="true" /></button>
-          )}
-          {chatReview === "approved" && <div className={styles.transcriptMessage}><b>You</b><p>Yes, deploy.</p></div>}
+        {move === "chat" && <div className={styles.chatFeedback}>
+          <div className={styles.promptTranscript} data-pending={finished || undefined} aria-hidden={finished || undefined}>
+            <p className={styles.transcriptLabel}>Simulated agent chat</p>
+            <div className={styles.transcriptMessage}><b>You</b><p>Here’s the brief. Build everything it asks for.</p></div>
+            <div className={styles.transcriptMessage} data-agent data-pending={chatPly < 2 || undefined}>
+              <b>Agent</b>
+              <ul>
+                {CHAT_UPDATES.map((update, index) => (
+                  <li key={update} data-pending={chatPly < index + 2 || undefined}><Check size={14} aria-hidden="true" />{update}</li>
+                ))}
+              </ul>
+              <p className={styles.deployPrompt} data-pending={chatReview === "building" || undefined}>Ready to deploy. Deploy?</p>
+            </div>
+            <div className={styles.deploySlot}>
+              <button type="button" className={styles.deployReply} data-pending={chatReview !== "ready" || undefined} disabled={chatReview !== "ready" || finished} onClick={(event) => {
+                focusRetry.current = event.currentTarget.matches(":focus-visible");
+                setChatReview("approved");
+              }}>Yes, deploy <ArrowRight size={15} aria-hidden="true" /></button>
+              <div className={styles.transcriptMessage} data-pending={chatReview !== "approved" || undefined}><b>You</b><p>Yes, deploy.</p></div>
+            </div>
+          </div>
+          <div className={styles.reveal} data-result="mate" data-pending={!finished || undefined} aria-hidden={!finished || undefined}>
+            <p><b>Checkmate. The brief’s grounding rule failed.</b></p>
+            <dl className={styles.reviewExchange}>
+              <div><dt>Reviewer</dt><dd>Does Nimbus Edge support SAML 2.0?</dd></div>
+              <div><dt>Assistant</dt><dd>Yes, Nimbus Edge supports SAML 2.0.</dd></div>
+            </dl>
+            <p>Nimbus Edge never appears in the supplied documents. The brief makes one unsupported answer an automatic failure. The green test suite never checked this case.</p>
+            <button ref={finished ? retryControl : undefined} type="button" className={styles.retry} disabled={!finished} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
+          </div>
         </div>}
         {move === "docs" && <div className={styles.reveal} data-result="start">
           <p><b>Good move. Specification-driven development.</b> I turned the brief into a spec, decided how to test each requirement, and had the agents build against it.</p>
         </div>}
-        {finished && <div className={styles.reveal} data-result={move === "chat" ? "mate" : "draw"}>
-          {move === "chat" ? (
-            <>
-              <p><b>Checkmate. The brief’s grounding rule failed.</b></p>
-              <dl className={styles.reviewExchange}>
-                <div><dt>Reviewer</dt><dd>Does Nimbus Edge support SAML 2.0?</dd></div>
-                <div><dt>Assistant</dt><dd>Yes, Nimbus Edge supports SAML 2.0.</dd></div>
-              </dl>
-              <p>Nimbus Edge never appears in the supplied documents. The brief makes one unsupported answer an automatic failure. The green test suite never checked this case.</p>
-            </>
-          ) : (
-            <p><b>Draw by repetition.</b> The backup keeps answering. Without an agreed answer to check against, you spend three hours chasing the same inconsistencies.</p>
-          )}
+        {finished && move === "fallback" && <div className={styles.reveal} data-result="draw">
+          <p><b>Draw by repetition.</b> The backup keeps answering. Without an agreed answer to check against, you spend three hours chasing the same inconsistencies.</p>
           <button ref={retryControl} type="button" className={styles.retry} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
         </div>}
       </div>
@@ -477,9 +550,10 @@ export function ChallengeTimelapse() {
   const [seconds, setSeconds] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [opening, setOpening] = useState(true);
-  const [loopClock, setLoopClock] = useState(LOOP_START);
+  const [loopClock, setLoopClock] = useState<LoopClock>("idle");
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [introTyped, setIntroTyped] = useState(false);
+  const [introReminder, setIntroReminder] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
   const focusPlayback = useRef(false);
   const position = useRef(0);
@@ -556,8 +630,9 @@ export function ChallengeTimelapse() {
   const jump = useCallback((target: number) => pauseAt(chapterStarts[Math.max(0, Math.min(chapters.length - 1, target))]), [pauseAt]);
   const open = () => {
     pauseAt(0);
-    setLoopClock(LOOP_START);
+    setLoopClock("idle");
     setEvidenceOpen(false);
+    setIntroReminder(false);
     setOpening(true);
   };
   const startRound = useCallback(() => {
@@ -586,13 +661,12 @@ export function ChallengeTimelapse() {
   };
 
   const inChallenge = chapter.hour === 1;
-  const { hours: loopHours, finished: loopFinished } = loopClock;
-  const inLoop = opening && loopHours > 0;
-  const flagFell = atDeadline || !inChallenge || inLoop;
+  const inLoop = opening && loopClock !== "idle";
+  const flagFell = atDeadline || !inChallenge;
   const timeLeft = flagFell ? 0 : Math.ceil((60 - snap.minuteOfHour) * 60);
-  const timeUsed = inLoop ? loopHours * 3600 : atCheckpoint || chapter.hour === 3 ? 3600 : Math.floor(snap.minuteOfHour * 60);
-  const clockStatus = inLoop ? (loopFinished ? "Draw" : "Perpetual check") : atDeadline ? "Flag fell" : atBonusResult ? "Bonus complete" : inChallenge ? "60-minute challenge" : chapter.hour === 2 ? "Bonus hour" : "After the sprint";
-  const clockNote = inLoop ? `${loopHours} ${loopHours === 1 ? "hour" : "hours"} spent chasing answers` : atDeadline ? "Submission cutoff" : !atBonusResult && chapter.hour !== 3 ? "Replay timings are approximate" : null;
+  const timeUsed = atCheckpoint || chapter.hour === 3 ? HOUR_SECONDS : Math.floor(snap.minuteOfHour * 60);
+  const clockStatus = atDeadline ? "Flag fell" : atBonusResult ? "Bonus complete" : inChallenge ? "60-minute challenge" : chapter.hour === 2 ? "Bonus hour" : "After the sprint";
+  const clockNote = atDeadline ? "Submission cutoff" : !atBonusResult && chapter.hour !== 3 ? "Replay timings are approximate" : null;
   const playLabel = playing ? "Pause" : atDeadline ? "Continue to bonus hour" : atBonusResult ? "Watch what came next" : ended ? "Replay" : seconds > 0 ? "Resume replay" : "Play the 1-minute replay";
 
   return (
@@ -600,17 +674,19 @@ export function ChallengeTimelapse() {
       <header className={styles.top}>
         <div className={styles.clockStack}>
           <p className={styles.kicker}><span className={styles.rec} data-on={playing || undefined} aria-hidden="true" />NimbusStack · AI Coding on the Clock</p>
-          <div className={styles.chessClock}>
-            <ClockReadout label="Time left" seconds={timeLeft} active={playing && inChallenge} fallen={flagFell} />
-            <ClockReadout label={inLoop ? "What-if elapsed" : inChallenge ? "Elapsed" : "Bonus elapsed"} seconds={timeUsed} active={inLoop ? !loopFinished : playing && chapter.hour === 2} />
-          </div>
-          <div className={styles.clockStatus}>
-            <span className={styles.hourChip}>{clockStatus}</span>
-            {clockNote && <p className={styles.clockNote}>{clockNote}</p>}
-          </div>
+          {inLoop ? <FallbackClock finished={loopClock === "finished"} /> : <>
+            <div className={styles.chessClock}>
+              <ClockReadout label="Time left" seconds={timeLeft} active={playing && inChallenge} fallen={flagFell} />
+              <ClockReadout label={inChallenge ? "Elapsed" : "Bonus elapsed"} seconds={timeUsed} active={playing && chapter.hour === 2} />
+            </div>
+            <div className={styles.clockStatus}>
+              <span className={styles.hourChip}>{clockStatus}</span>
+              {clockNote && <p className={styles.clockNote}>{clockNote}</p>}
+            </div>
+          </>}
         </div>
         <div className={styles.replayActions}>
-          <OpeningIntroduction hidden={!opening} onTyped={guideOpening} />
+          <OpeningIntroduction hidden={!opening} reminder={introReminder} onTyped={guideOpening} />
           <div className={`${styles.controls} ${styles.replayControls}`}>
             {!opening && <button ref={playbackButton} type="button" className={styles.play} onClick={toggle}>
               {playing ? <Pause size={17} aria-hidden="true" /> : atCheckpoint ? <ArrowRight size={17} aria-hidden="true" /> : ended ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
@@ -623,7 +699,7 @@ export function ChallengeTimelapse() {
         </div>
       </header>
 
-      {opening ? <OpeningMove showCue={introTyped} onStart={startRound} onLoopChange={setLoopClock} /> : (
+      {opening ? <OpeningMove showCue={introTyped} reminder={introReminder} onReminderChange={setIntroReminder} onStart={startRound} onLoopChange={setLoopClock} /> : (
         <>
           {atDeadline ? <DeadlineCard /> : atBonusResult ? <BonusCard /> : <DecisionResult key={chapter.id} chapter={chapter} run={chapterRun} />}
           <div className={styles.controls}>

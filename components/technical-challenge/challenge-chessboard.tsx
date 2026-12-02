@@ -55,6 +55,14 @@ const OPENINGS: Record<OpeningLine, readonly Move[]> = {
   ],
 };
 const NO_MOVES: readonly Move[] = [];
+const FIRST_MOVE_DELAY_MS = 170;
+const MOVE_INTERVAL_MS = 430;
+const SETTLE_MS = 520;
+const REDUCED_MOTION_SETTLE_MS = 820;
+export const FALLBACK_OPENING_DURATION_MS = {
+  normal: FIRST_MOVE_DELAY_MS + (OPENINGS.fallback.length - 1) * MOVE_INTERVAL_MS + SETTLE_MS,
+  reduced: REDUCED_MOTION_SETTLE_MS,
+};
 
 function pieceAt(square: string, glyph: string, side: "black" | "white", agent?: Agent) {
   return { id: square, square, glyph, side, agent, rank: Number(square[1]), column: FILES.indexOf(square[0]), captured: false };
@@ -136,16 +144,19 @@ function OpeningBoard({ line, awaitingApproval, onApprovalReady, onPly, onFinish
   useEffect(() => {
     if (moves.length === 0) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const moveInterval = line === "docs" ? 730 : MOVE_INTERVAL_MS;
+    const finalSettle = line === "docs" ? 1220 : SETTLE_MS;
+    const moveTime = (index: number) => FIRST_MOVE_DELAY_MS + index * moveInterval;
     const timers = reducedMotion
       ? [window.setTimeout(() => advance(firstPlies), 0)]
-      : Array.from({ length: firstPlies }, (_, index) => window.setTimeout(() => advance(index + 1), 170 + index * 430));
+      : Array.from({ length: firstPlies }, (_, index) => window.setTimeout(() => advance(index + 1), moveTime(index)));
     if (hasApprovalGate) {
-      timers.push(window.setTimeout(() => approvalReady(), reducedMotion ? 0 : 170 + (firstPlies - 1) * 430 + 350));
+      timers.push(window.setTimeout(() => approvalReady(), reducedMotion ? 0 : moveTime(firstPlies - 1) + 350));
     } else {
-      timers.push(window.setTimeout(() => finish(), reducedMotion ? 820 : 170 + (moves.length - 1) * 430 + 520));
+      timers.push(window.setTimeout(() => finish(), reducedMotion ? REDUCED_MOTION_SETTLE_MS : moveTime(moves.length - 1) + finalSettle));
     }
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [firstPlies, hasApprovalGate, moves]);
+  }, [firstPlies, hasApprovalGate, line, moves]);
 
   const playFinalMoves = hasApprovalGate && ply >= firstPlies && !awaitingApproval;
   const startsWithoutGate = awaitingApproval === undefined;
