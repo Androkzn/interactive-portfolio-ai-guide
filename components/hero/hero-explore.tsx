@@ -2,10 +2,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AnimationEvent, ComponentType, CSSProperties } from "react";
-import { ArrowRight, GitCompareArrows } from "lucide-react";
+import { ArrowRight, Check, GitCompareArrows } from "lucide-react";
 import { projects } from "@/lib/content";
 import type { Project } from "@/lib/content";
-import { AngularLogo, AstroLogo, ChallengeBoard, ClaudeLogo, CodexLogo, CursorLogo, GaugeIcon, GeminiLogo, IonicLogo, NextLogo, PhoneIcon, ReactLogo, SpringLogo } from "./hero-explore-art";
+import { ChallengeBoard, GaugeIcon, PhoneIcon, StopwatchIcon } from "./hero-explore-art";
+import { RaceScene } from "./hero-race-scene";
+import { StackScene } from "./hero-stack-scene";
 import styles from "./hero-explore.module.css";
 
 /** Rows in the order the spotlight visits them: stack compare, challenge, race, projects. */
@@ -24,7 +26,7 @@ type Props = {
 };
 
 /**
- * The hero's "Explore my work" column. Each link's icon plays a short scene about what is behind
+ * The hero's "Explore my work" column. Each link plays a short scene about what is behind
  * it; one row plays at a time, in order, and the spotlight moves on when that row's clock (a CSS
  * animation, `--skit` long) completes a lap. The row under the pointer or keyboard focus plays at
  * once and keeps playing until it is left. Scenes run only while the column is on screen and the
@@ -131,37 +133,24 @@ export function HeroExplore({ onExplore, Logo, onTourCycle }: Props) {
       <i className={styles.spotlight} aria-hidden="true" data-visible={spotlight.visible ? "" : undefined}
         style={{ height: `${spotlight.height}px`, transform: `translate3d(0, ${spotlight.top}px, 0)` }} />
       <span className="section-eyebrow"><ArrowRight size={15} aria-hidden="true" />Explore my work</span>
-      <a ref={(element) => { rowRefs.current[0] = element; }} href="#stack-compare" className={styles.compare} {...row(0)}>
+      <a ref={(element) => { rowRefs.current[0] = element; }} href="#stack-compare" className={`${styles.compare} ${styles.withScene}`} {...row(0)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<span className={styles.compareMark}><GitCompareArrows size={22} strokeWidth={2.2} /></span></span>
-        <span><strong>100% UI and functionality on a new stack in about 20 hours</strong><small>How one product specification let me direct AI agents and preserve the product exactly.</small>
-          <span className={styles.stack} aria-label="React Native to Ionic, Angular and Spring Boot">
-            <span className={styles.chip}><ReactLogo />React Native</span><span className={styles.to} aria-hidden="true">→</span>
-            <span className={styles.chip}><IonicLogo />Ionic</span><span className={styles.chip}><AngularLogo />Angular</span><span className={styles.chip}><SpringLogo />Spring Boot</span>
-          </span>
-        </span>
+        <span><strong>100% UI and functionality on a new stack in about 20 hours</strong><small>How one product specification let me direct AI agents and preserve the product exactly.</small></span>
+        <span className={styles.scene} aria-hidden="true"><StackScene /></span>
         {clock(0)}
       </a>
-      <a ref={(element) => { rowRefs.current[1] = element; }} href="#technical-challenge" className={styles.challenge} {...row(1)}>
-        <span className={`stat-symbol ${styles.symbol} ${styles.chessSymbol}`} aria-hidden="true">
-          {lift}<ChallengeBoard />
+      <a ref={(element) => { rowRefs.current[1] = element; }} href="#technical-challenge" className={`${styles.challenge} ${styles.withScene}`} {...row(1)}>
+        <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">
+          {lift}<StopwatchIcon /><span className={styles.done}><Check size={10} strokeWidth={3.6} /></span>
         </span>
-        <span><strong>Ship an AI product in one hour</strong><small>Choose an opening move and replay the decisions, tests and results.</small>
-          <span className={styles.stack}>
-            <span className={styles.chip}><ClaudeLogo />Claude Code</span>
-            <span className={styles.chip}><CodexLogo />Codex</span>
-            <span className={styles.chip}><CursorLogo />Cursor</span>
-            <span className={styles.chip}><GeminiLogo />Gemini</span>
-          </span>
-        </span>
+        <span><strong>Ship an AI product in one hour</strong><small>Choose an opening move and replay the decisions, tests and results.</small></span>
+        <span className={styles.scene} aria-hidden="true"><ChallengeBoard /></span>
         {clock(1)}
       </a>
-      <a ref={(element) => { rowRefs.current[2] = element; }} href="#performance-lab" className={styles.race} {...row(2)}>
+      <a ref={(element) => { rowRefs.current[2] = element; }} href="#performance-lab" className={`${styles.race} ${styles.withScene}`} {...row(2)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<GaugeIcon /></span>
-        <span><strong>Watch two performance challenges</strong><small>First diagnose and optimize an unexpectedly slow Astro product. Then make a faithful Next.js rebuild meet that result.</small>
-          <span className={styles.stack} aria-label="Astro to Next.js">
-            <span className={styles.chip}><AstroLogo />Astro</span><span className={styles.to} aria-hidden="true">→</span><span className={styles.chip}><NextLogo />Next.js</span>
-          </span>
-        </span>
+        <span><strong>Watch two performance challenges</strong><small>First diagnose and optimize an unexpectedly slow Astro product. Then make a faithful Next.js rebuild meet that result.</small></span>
+        <span className={styles.scene} aria-hidden="true"><RaceScene /></span>
         {clock(2)}
       </a>
       <button ref={(element) => { rowRefs.current[PROJECTS_ROW] = element; }} className={styles.projects} onClick={() => onExplore()} data-app={app ?? undefined} {...row(PROJECTS_ROW)}>

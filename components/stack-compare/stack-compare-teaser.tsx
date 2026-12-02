@@ -43,7 +43,7 @@ export function StackCompareTeaser() {
   return (
     <section className={styles.section} id="stack-compare" aria-labelledby="stack-compare-heading">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
-        <div className="section-eyebrow"><GitCompareArrows size={14} aria-hidden="true" />My work</div>
+        <div className="section-eyebrow section-eyebrow-prominent"><GitCompareArrows size={14} aria-hidden="true" />My work</div>
         <h2 id="stack-compare-heading">One specification, <em>two implementations.</em></h2>
         <p className="workspace-heading-note">I reused a mature product contract to preserve 100% of Symply Budget’s UI and functionality in a live Ionic implementation completed in about 20 elapsed hours.</p>
       </div>

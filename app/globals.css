@@ -1264,15 +1264,25 @@ button > svg,a > svg { flex-shrink:0; }
 .section-eyebrow > svg,
 .section-eyebrow > .brand-logo {
   display:block;
-  width:28px !important;
-  height:28px !important;
-  flex:0 0 28px;
+  width:var(--eyebrow-icon-size,28px) !important;
+  height:var(--eyebrow-icon-size,28px) !important;
+  flex:0 0 var(--eyebrow-icon-size,28px);
   padding:6px;
   color:var(--violet);
   border:1px solid #c9c0f1;
   border-radius:9px;
   background:#eeeafd;
   box-sizing:border-box;
+}
+.section-eyebrow.section-eyebrow-prominent {
+  --eyebrow-icon-size:34px;
+  gap:11px;
+  padding:4px 15px 4px 5px;
+  color:#403183;
+  border-color:#c7b9ed;
+  background:#f1ebff;
+  font-size:clamp(1rem,1.2vw,1.125rem);
+  letter-spacing:.055em;
 }
 .review-outcome .section-eyebrow {
   margin-bottom:10px;
@@ -2119,25 +2129,6 @@ button > svg,a > svg { flex-shrink:0; }
 @media (max-width:760px) { :root { --gutter:24px; } }
 .site-header,.site-footer,.case-study,.final-cta,.engineering-work-section { padding-inline:var(--gutter); }
 .intro,.workspace-section { width:auto; max-width:none; margin-inline:var(--gutter); padding-inline:0; }
-
-/* ── Hero: app marks beside "Explore projects" ────────────────────────────────
-   On desktop the stats column is a two-column grid so the three marks sit in
-   the right-hand slot of the "Explore projects" row; the eyebrow and the
-   engineering link keep the full measure. Once the column stacks, the marks
-   take a row of their own rather than squeezing the card copy.           ── */
-@media (min-width:1001px) {
-  .hero-stats { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:14px; }
-  .hero-stats > .section-eyebrow,.hero-stats > a,.hero-stats > p { grid-column:1/-1; }
-}
-/* Tablet portrait (an 11" iPad): two by two. The lab and challenge links fill the
-   first row in source order; "Explore projects" and the engineering link (the
-   last link) share the second, and the marks sit under "Explore projects".
-   Pinning every link to one cell, as this did when there was a single link,
-   stacked three cards on top of each other.                               ── */
-@media (min-width:761px) and (max-width:1000px) {
-  .hero-stats { grid-template-columns:minmax(0,1fr); gap:0; }
-  .hero-stats > button,.hero-stats > a:last-of-type,.hero-app-logos { grid-column:1; grid-row:auto; }
-}
 
 /* ── "People I’ve / worked with." ─────────────────────────────────────────────
    The heading is fixed at two lines on every screen: the break is explicit and

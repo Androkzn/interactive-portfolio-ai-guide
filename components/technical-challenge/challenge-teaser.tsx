@@ -9,7 +9,7 @@ export function ChallengeTeaser() {
       <div className={styles.inner}>
         <div className={`workspace-section-heading ${styles.heading}`}>
           <div>
-            <div className="section-eyebrow"><Timer size={14} aria-hidden="true" />Technical challenge</div>
+            <div className="section-eyebrow section-eyebrow-prominent"><Timer size={14} aria-hidden="true" />Technical challenge</div>
             <h2 id="challenge-heading">AI coding <em>on the clock.</em></h2>
             <p className="workspace-heading-note">
               The NimbusStack brief gave me 60 minutes to ship an assistant that answers from the client&apos;s documents and switches

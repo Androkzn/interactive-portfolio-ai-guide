@@ -40,14 +40,25 @@ export function StopwatchIcon() {
 
 /** A cropped board showing a knight's opening move and a bishop's reply. */
 export function ChallengeBoard() {
+  const tokens = [
+    { position: styles.knight, Mark: CodexLogo },
+    { position: styles.bishop, Mark: ClaudeLogo },
+    { position: styles.cursorPiece, Mark: CursorLogo },
+    { position: styles.geminiPiece, Mark: GeminiLogo },
+  ];
   return (
     <span className={styles.chessboard} aria-hidden="true">
+      <span className={styles.chessSurface}>
+        {Array.from({ length: 4 * 5 }, (_, square) => <span key={square} />)}
+      </span>
       <span className={styles.knightLanding} />
       <span className={styles.bishopLanding} />
-      <span className={`${styles.chessPiece} ${styles.knight}`}><CodexLogo /></span>
-      <span className={`${styles.chessPiece} ${styles.bishop}`}><ClaudeLogo /></span>
-      <span className={`${styles.chessPiece} ${styles.cursorPiece}`}><CursorLogo /></span>
-      <span className={`${styles.chessPiece} ${styles.geminiPiece}`}><GeminiLogo /></span>
+      <svg className={styles.chessTrail} viewBox="0 0 150 120" fill="none">
+        <path d="M75 104Q77 68 103 48M92 49l11-1-4 10" />
+      </svg>
+      {tokens.map(({ position, Mark }) => (
+        <span key={position} className={`${styles.chessToken} ${position}`}><Mark /></span>
+      ))}
     </span>
   );
 }

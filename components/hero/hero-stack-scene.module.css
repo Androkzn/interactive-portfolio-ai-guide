@@ -1,0 +1,260 @@
+.scene {
+  --brand-size: clamp(17px, 14cqw, 24px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(22px, .8fr) minmax(0, 1fr);
+  align-items: center;
+  row-gap: 3px;
+  width: 100%;
+  max-width: 192px;
+  container-type: inline-size;
+}
+
+.platform {
+  display: grid;
+  justify-items: center;
+}
+
+.phone {
+  display: grid;
+  width: clamp(32px, 32cqw, 58px);
+  height: clamp(42px, calc(37cqw - 5px), 59px);
+  grid-template-rows: 2px 8px minmax(0, 1fr) 5px;
+  gap: 2px;
+  padding: 3px;
+  border: 1.5px solid #463b53;
+  border-radius: 8px;
+  background: #f8faf7;
+  box-shadow: inset 0 0 0 1px #fff, 0 3px 5px #35284730;
+}
+
+.phone::before {
+  content: "";
+  justify-self: center;
+  width: 32%;
+  border-radius: 999px;
+  background: #9c9aa6;
+}
+
+.balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 2px;
+  border-radius: 3px;
+  background: #285943;
+}
+
+.balanceAmount {
+  width: 47%;
+  height: 2px;
+  border-radius: 999px;
+  background: #f3fff7;
+}
+
+.balanceIcon {
+  width: 5px;
+  height: 5px;
+  border: 1px solid #9ed4b2;
+  border-radius: 50%;
+  background: #497c61;
+}
+
+.chartArea {
+  position: relative;
+  min-height: 0;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: #e8f4eb;
+}
+
+.activity {
+  display: flex;
+  align-items: center;
+  gap: 1.5px;
+  padding-inline: 1px;
+  border-radius: 2px;
+  background: #eef2ed;
+}
+
+.activity::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #639375;
+}
+
+.activity i {
+  width: 35%;
+  height: 1.5px;
+  border-radius: 999px;
+  background: #9aa99d;
+}
+
+.activity i:last-child {
+  width: 20%;
+  margin-inline-start: auto;
+  background: #658673;
+}
+
+.brands {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline-start: calc(17.86% - var(--brand-size) / 2);
+}
+
+.destination {
+  display: flex;
+  align-items: center;
+  gap: clamp(2px, 3cqw, 5px);
+}
+
+.brand {
+  display: grid;
+  place-items: center;
+  width: var(--brand-size);
+  aspect-ratio: 1;
+  transform-origin: center bottom;
+}
+
+.destination .brand:not(:first-child) {
+  width: clamp(17px, 12cqw, 20px);
+}
+
+.brand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.transfer {
+  position: relative;
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+}
+
+.arrow {
+  width: 22px;
+  height: 22px;
+  color: #6c52bc;
+}
+
+.specification {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(50% + 14px);
+  display: grid;
+  justify-items: center;
+  color: #6448b6;
+  opacity: 0;
+}
+
+.specification svg {
+  width: clamp(16px, 12cqw, 20px);
+  height: clamp(16px, 12cqw, 20px);
+  padding: 2px;
+  border-radius: 4px;
+  background: #f9f6ff;
+  box-shadow: 0 1px 4px #6244b62b;
+}
+
+.rebuilt { position: relative; }
+
+.verified {
+  position: absolute;
+  right: -4px;
+  bottom: 3px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  color: white;
+  border: 1px solid white;
+  border-radius: 50%;
+  background: #2f8155;
+  opacity: 0;
+}
+
+.verified svg {
+  width: 11px;
+  height: 11px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rebuilt .chart, .rebuilt .activity { opacity: 0; }
+  .rebuilt .chartArea::after {
+    position: absolute;
+    inset: 1px 0;
+    border: 1px dashed #acb7ad;
+    border-radius: 2px;
+    content: "";
+  }
+
+  :global([data-playing]) .arrow { animation: handoff var(--skit) ease-in-out infinite; }
+  :global([data-playing]) .specification { animation: passSpecification var(--skit) ease-in-out infinite; }
+  :global([data-playing]) .rebuilt { animation: rebuild var(--skit) ease-in-out infinite; }
+  :global([data-playing]) .rebuilt .chartArea::after { animation: clearPlaceholder var(--skit) ease-in-out infinite; }
+  :global([data-playing]) .rebuilt .chart { animation: drawRebuiltChart var(--skit) ease-in-out infinite; }
+  :global([data-playing]) .rebuilt .activity { animation: showRebuiltActivity var(--skit) ease-in-out infinite; }
+  :global([data-playing]) .verified { animation: verify var(--skit) ease-in-out infinite; }
+  :global([data-playing]) .source { animation: sourceMark var(--skit) ease-in-out infinite; }
+  :global([data-playing]) .destination .brand { animation: destinationMark var(--skit) ease-in-out infinite; }
+  :global([data-playing]) .destination .brand:nth-child(2) { animation-delay: .14s; }
+  :global([data-playing]) .destination .brand:nth-child(3) { animation-delay: .28s; }
+}
+
+@keyframes handoff {
+  0%, 19%, 53%, 100% { transform: none; }
+  41% { transform: translateX(4px) scale(1.12); }
+}
+
+@keyframes passSpecification {
+  0%, 12% { transform: translateX(-34%); opacity: 0; }
+  21% { transform: translateX(-22%); opacity: 1; }
+  45% { transform: translateX(22%); opacity: 1; }
+  54%, 100% { transform: translateX(34%); opacity: 0; }
+}
+
+@keyframes rebuild {
+  0%, 53%, 66%, 100% { transform: none; }
+  58% { transform: translateY(-2px) scale(1.06); }
+}
+
+@keyframes clearPlaceholder {
+  0%, 54%, 100% { opacity: 1; }
+  62%, 91% { opacity: 0; }
+}
+
+@keyframes drawRebuiltChart {
+  0%, 54%, 100% { opacity: 0; transform: translateY(2px); }
+  62%, 91% { opacity: 1; transform: none; }
+}
+
+@keyframes showRebuiltActivity {
+  0%, 58%, 100% { opacity: 0; transform: translateY(2px); }
+  66%, 91% { opacity: 1; transform: none; }
+}
+
+@keyframes verify {
+  0%, 64%, 93%, 100% { transform: scale(.7); opacity: 0; }
+  69%, 86% { transform: none; opacity: 1; }
+}
+
+@keyframes sourceMark {
+  0%, 12%, 30%, 100% { transform: none; }
+  21% { transform: translateY(-3px) scale(1.15); }
+}
+
+@keyframes destinationMark {
+  0%, 48%, 68%, 100% { transform: none; }
+  58% { transform: translateY(-5px) scale(1.16); }
+  64% { transform: translateY(1px) scale(.96); }
+}

@@ -1,0 +1,186 @@
+.track {
+  --mark-size: 24px;
+  --car-start: calc(var(--mark-size) + 5px);
+  --exit-distance: 24px;
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(2, 1fr);
+  width: 100%;
+  height: 84px;
+  padding-top: 28px;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.lane {
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+
+.laneMark {
+  display: grid;
+  width: var(--mark-size);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #ded8ed;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.laneMark svg {
+  width: 16px;
+  height: 16px;
+}
+
+.astroMark svg {
+  width: 21px;
+  height: 21px;
+}
+
+.raceway {
+  position: absolute;
+  inset: 0 0 0 var(--car-start);
+  /* Keep speed lines off the badges and let the enclosing card clip the exit. */
+  clip-path: inset(0 -100% 0 0);
+}
+
+.racer {
+  --next-car-width: min(64cqi, 124px);
+  --car-width: var(--next-car-width);
+  --speed-color: #9580df;
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  width: calc(100% - var(--car-width));
+}
+
+.astro {
+  --car-width: calc(var(--next-car-width) * 206 / 236);
+  --speed-color: #cf639e;
+  transform: translateX(12%);
+}
+
+.car {
+  display: block;
+  width: var(--car-width);
+  height: auto;
+}
+
+.speedLines {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  display: grid;
+  width: 24px;
+  gap: 3px;
+  transform: translateY(-50%);
+  transform-origin: right center;
+  opacity: 0;
+}
+
+.speedLines i {
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--speed-color));
+}
+
+.speedLines i:nth-child(2) { margin-left: 7px; }
+.speedLines i:last-child { margin-left: 3px; }
+
+.flag {
+  position: absolute;
+  z-index: 1;
+  inset: 2px 4px auto auto;
+  width: 16px;
+  height: 21px;
+  opacity: .72;
+  transform: rotate(-12deg);
+  transform-origin: 1px bottom;
+}
+
+.flag::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1.5px;
+  border-radius: 1px;
+  background: #55495f;
+  content: "";
+}
+
+.flag::after {
+  position: absolute;
+  inset: 1px auto auto 1.5px;
+  width: 13px;
+  height: 9px;
+  border: 1px solid #55495f;
+  border-radius: 0 2px 2px 0;
+  background: conic-gradient(#39313f 25%, #fff 0 50%, #39313f 0 75%, #fff 0) 0 0 / 5px 5px;
+  transform-origin: left center;
+  content: "";
+}
+
+@media (max-width: 760px) {
+  .track { height: 82px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-playing]) .astro {
+    animation: astroLap var(--skit) linear infinite;
+  }
+
+  :global([data-playing]) .next {
+    animation: nextLap var(--skit) linear infinite;
+  }
+
+  :global([data-playing]) .speedLines {
+    animation: speedTrail var(--skit) linear infinite;
+  }
+
+  :global([data-playing]) .flag {
+    animation: flagWave var(--skit) ease-in-out infinite;
+  }
+
+  :global([data-playing]) .flag::after {
+    animation: flagFlutter var(--skit) ease-in-out infinite;
+  }
+}
+
+@keyframes astroLap {
+  0%, 28%, 100% { transform: translateX(12%); }
+  28% { animation-timing-function: ease-in; }
+  49% { transform: translateX(61%); }
+  63% { transform: translateX(100%); }
+  82% { transform: translateX(calc(100% + var(--car-width) + var(--exit-distance))); opacity: 1; }
+  86% { transform: translateX(calc(100% + var(--car-width) + var(--exit-distance))); opacity: 0; }
+  87% { transform: translateX(12%); opacity: 0; }
+}
+
+@keyframes nextLap {
+  0%, 32%, 100% { transform: translateX(0); }
+  32% { animation-timing-function: ease-in; }
+  49% { transform: translateX(42%); }
+  63% { transform: translateX(100%); }
+  82% { transform: translateX(calc(100% + var(--car-width) + var(--exit-distance))); opacity: 1; }
+  86% { transform: translateX(calc(100% + var(--car-width) + var(--exit-distance))); opacity: 0; }
+  87% { transform: translateX(0); opacity: 0; }
+}
+
+@keyframes speedTrail {
+  0%, 33%, 71%, 100% { transform: translateY(-50%) scaleX(.4); opacity: 0; }
+  43%, 61% { transform: translateY(-50%); opacity: .9; }
+}
+
+@keyframes flagWave {
+  0%, 4%, 25%, 100% { transform: rotate(-12deg); opacity: .72; }
+  9%, 19% { transform: rotate(13deg); opacity: 1; }
+  14% { transform: rotate(-24deg); opacity: 1; }
+}
+
+@keyframes flagFlutter {
+  0%, 4%, 25%, 100% { transform: none; }
+  9%, 19% { transform: skewY(-12deg) scaleX(.85); }
+  14% { transform: skewY(12deg); }
+}
