@@ -13,7 +13,7 @@ import { engineeringWorkCards } from "@/lib/engineering-work";
  */
 export function EngineeringWorkSection() {
   return (
-    <section className="engineering-work-section" id="engineering-work" aria-labelledby="engineering-work-title">
+    <section className="engineering-work-section" id="engineering-work" aria-labelledby="engineering-work-title" data-analytics-feature="engineering_work">
       <span className="anchor-alias" id="production-engineering" aria-hidden="true" />
       <span className="anchor-alias" id="ai-engineering" aria-hidden="true" />
       <div className="engineering-work-heading">
@@ -43,7 +43,7 @@ export function EngineeringWorkSection() {
               <span className="engineering-work-signal-label">{card.signal.label}</span>
               <span className="engineering-work-signal-value">{card.signal.value}</span>
             </p>
-            <Link className="engineering-work-cta" href={card.href}>
+            <Link className="engineering-work-cta" href={card.href} data-analytics-id={`open_case_study_${card.id.replaceAll("-", "_")}`}>
               <span>{card.cta}</span>
               <ArrowUpRight size={16} aria-hidden="true" />
               <span className="sr-only">: {card.title}</span>

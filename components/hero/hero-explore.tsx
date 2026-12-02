@@ -10,7 +10,7 @@ import { RaceScene } from "./hero-race-scene";
 import { StackScene } from "./hero-stack-scene";
 import styles from "./hero-explore.module.css";
 
-/** Rows in the order the spotlight visits them: stack compare, challenge, race, projects. */
+/** Rows in the order the spotlight visits them: challenge, race, stack compare, projects. */
 const ROWS = 4;
 const PROJECTS_ROW = 3;
 
@@ -129,31 +129,31 @@ export function HeroExplore({ onExplore, Logo, onTourCycle }: Props) {
   const lift = <i className={styles.lift} />;
 
   return (
-    <div ref={rootRef} className={`hero-stats ${styles.root}`} data-paused={paused ? "" : undefined} onAnimationIteration={onLap}>
+    <div ref={rootRef} className={`hero-stats ${styles.root}`} data-analytics-feature="hero" data-paused={paused ? "" : undefined} onAnimationIteration={onLap}>
       <i className={styles.spotlight} aria-hidden="true" data-visible={spotlight.visible ? "" : undefined}
         style={{ height: `${spotlight.height}px`, transform: `translate3d(0, ${spotlight.top}px, 0)` }} />
       <span className="section-eyebrow"><ArrowRight size={15} aria-hidden="true" />Explore my work</span>
-      <a ref={(element) => { rowRefs.current[0] = element; }} href="#stack-compare" className={`${styles.compare} ${styles.withScene}`} {...row(0)}>
-        <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<span className={styles.compareMark}><GitCompareArrows size={22} strokeWidth={2.2} /></span></span>
-        <span><strong>100% UI and functionality on a new stack in about 20 hours</strong><small>How one product specification let me direct AI agents and preserve the product exactly.</small></span>
-        <span className={styles.scene} aria-hidden="true"><StackScene /></span>
-        {clock(0)}
-      </a>
-      <a ref={(element) => { rowRefs.current[1] = element; }} href="#technical-challenge" className={`${styles.challenge} ${styles.withScene}`} {...row(1)}>
+      <a ref={(element) => { rowRefs.current[0] = element; }} href="#technical-challenge" data-analytics-id="explore_technical_challenge" className={`${styles.challenge} ${styles.withScene}`} {...row(0)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">
           {lift}<StopwatchIcon /><span className={styles.done}><Check size={10} strokeWidth={3.6} /></span>
         </span>
         <span><strong>Ship an AI product in one hour</strong><small>Choose an opening move and replay the decisions, tests and results.</small></span>
         <span className={styles.scene} aria-hidden="true"><ChallengeBoard /></span>
-        {clock(1)}
+        {clock(0)}
       </a>
-      <a ref={(element) => { rowRefs.current[2] = element; }} href="#performance-lab" className={`${styles.race} ${styles.withScene}`} {...row(2)}>
+      <a ref={(element) => { rowRefs.current[1] = element; }} href="#performance-lab" data-analytics-id="explore_performance_lab" className={`${styles.race} ${styles.withScene}`} {...row(1)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<GaugeIcon /></span>
         <span><strong>Watch two performance challenges</strong><small>First diagnose and optimize an unexpectedly slow Astro product. Then make a faithful Next.js rebuild meet that result.</small></span>
         <span className={styles.scene} aria-hidden="true"><RaceScene /></span>
+        {clock(1)}
+      </a>
+      <a ref={(element) => { rowRefs.current[2] = element; }} href="#stack-compare" data-analytics-id="explore_stack_compare" className={`${styles.compare} ${styles.withScene}`} {...row(2)}>
+        <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<span className={styles.compareMark}><GitCompareArrows size={22} strokeWidth={2.2} /></span></span>
+        <span><strong>100% UI and functionality on a new stack in about 20 hours</strong><small>How one product specification let me direct AI agents and preserve the product exactly.</small></span>
+        <span className={styles.scene} aria-hidden="true"><StackScene /></span>
         {clock(2)}
       </a>
-      <button ref={(element) => { rowRefs.current[PROJECTS_ROW] = element; }} className={styles.projects} onClick={() => onExplore()} data-app={app ?? undefined} {...row(PROJECTS_ROW)}>
+      <button ref={(element) => { rowRefs.current[PROJECTS_ROW] = element; }} className={styles.projects} onClick={() => onExplore()} data-analytics-id="explore_projects" data-app={app ?? undefined} {...row(PROJECTS_ROW)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">
           {lift}
           <span className={styles.phone}>
@@ -166,7 +166,7 @@ export function HeroExplore({ onExplore, Logo, onTourCycle }: Props) {
       </button>
       <nav className={`hero-app-logos ${styles.logos}`} aria-label="Open a project directly" data-playing={playing === PROJECTS_ROW && app === null ? "" : undefined} onPointerEnter={() => hold(PROJECTS_ROW)} onPointerLeave={() => release(PROJECTS_ROW)}>
         {projects.map((item, i) => (
-          <button key={item.id} className="hero-app-logo" title={item.name} aria-label={`Open ${item.name}`} style={vars({ "--n": i })} onClick={() => onExplore(item.id)}
+          <button key={item.id} className="hero-app-logo" title={item.name} aria-label={`Open ${item.name}`} data-analytics-id={`open_project_${item.id.replaceAll("-", "_")}`} style={vars({ "--n": i })} onClick={() => onExplore(item.id)}
             onPointerEnter={() => setApp(i)} onPointerLeave={() => setApp(null)} onFocus={() => { setApp(i); hold(PROJECTS_ROW); }} onBlur={() => { setApp(null); release(PROJECTS_ROW); }}>
             <Logo id={item.id} />
           </button>

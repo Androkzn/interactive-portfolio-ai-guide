@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import Script from "next/script";
+import { PortfolioAnalytics } from "@/components/portfolio-analytics";
+import { analyticsMeasurementId, portfolioOrigin } from "@/lib/portfolio-analytics";
 import "./globals.css";
-
-const portfolioOrigin = "https://andreitekhtelev.dev";
-const analyticsMeasurementId = "G-5M6WLDKTE7";
 
 /**
  * Manrope, self-hosted by next/font: built with the site, served from this domain, preloaded,
@@ -65,6 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             document.head.appendChild(tag);
           })();
         `}</Script>
+        <PortfolioAnalytics />
       </body>
     </html>
   );

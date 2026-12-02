@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, Check, Crown, Flag, Gauge, Monitor, Pause, Play, Smartphone, Swords, Timer, X } from "lucide-react";
+import { trackPortfolioEvent } from "@/lib/portfolio-analytics";
 import type { LaneId, MarkName, RaceCaps, RaceLink, RacePageId, RaceProfile } from "@/packages/contracts/src/site-race";
 import { CHALLENGER_LANE, LANE_PRESETS, RACE_PAGES, RACE_PRESETS } from "@/packages/contracts/src/site-race";
 import { frameAt, idleRace, lanesOf, pendingLanes, resultOf, useRace, verdictFinal, type LaneState, type RaceRequest, type RaceState } from "@/lib/site-race/use-race";
@@ -103,6 +104,30 @@ export type SiteRaceProps = {
   onProfile: (profile: RaceProfile) => void;
 };
 
+type RaceMode = "controlled" | "external";
+type RaceAnalyticsResult = "finished" | "failed" | "stopped";
+type RaceAttempt = {
+  mode: RaceMode;
+  page: RacePageId;
+  profile: RaceProfile;
+  source: "live" | "replay";
+  startedAt: number;
+  result: RaceAnalyticsResult | null;
+};
+
+function recordRaceResult(attempt: RaceAttempt | null, result: RaceAnalyticsResult) {
+  if (!attempt || attempt.result) return;
+  attempt.result = result;
+  trackPortfolioEvent("race_result", {
+    race_mode: attempt.mode,
+    race_page: attempt.page,
+    race_profile: attempt.profile,
+    race_source: attempt.source,
+    result,
+    duration_ms: Math.round(performance.now() - attempt.startedAt),
+  });
+}
+
 /** What a race between the builds loads: every seat's preset, by name (the Worker resolves it). */
 const DEFAULT_LANES = { a: LANE_PRESETS.a, b: LANE_PRESETS.b, c: LANE_PRESETS.c };
 /** Short names for the head-to-heads (placeholders until the page's copy names them). */
@@ -133,6 +158,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   const progressRef = useRef<HTMLDivElement>(null);
   const focusRaceOnStart = useRef(false);
   const stateRef = useRef(state);
+  const raceAttempt = useRef<RaceAttempt | null>(null);
   /** The scoreboard reveals round by round only for a race that is being watched as it happens. */
   const animateReveal = useRef(false);
   /** A race the visitor started offers its scoreboard with a floating pill (never scrolls by itself). */
@@ -200,6 +226,12 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   const progress = useVisualProgress(state);
 
   useEffect(() => { stateRef.current = state; }, [state]);
+
+  useEffect(() => {
+    const attempt = raceAttempt.current;
+    if (attempt?.source !== state.source) return;
+    if (state.status === "finished" || state.status === "failed") recordRaceResult(attempt, state.status);
+  }, [state.source, state.status]);
 
   // The comparison form sits below the arena. Once its run creates the progress UI, place that
   // UI at the top of the viewport so the progress and all three browser emulators are visible.
@@ -269,10 +301,16 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   useEffect(() => {
     if (!replaying) return;
     const t = Math.max(0, (now - replayStart.current) * speed);
-    if (t >= maxT) { setReplaying(false); setScrub(null); return; }
+    if (t >= maxT) {
+      trackPortfolioEvent("race_replay", { action: "complete", trigger: "playback" });
+      setReplaying(false);
+      setScrub(null);
+      return;
+    }
     setScrub(t);
   }, [now, maxT, replaying, speed]);
   const toggleReplay = () => {
+    trackPortfolioEvent("race_replay", { action: replaying ? "pause" : "start", trigger: "user" });
     if (replaying) { setReplaying(false); return; }
     const from = scrub !== null && scrub < maxT - 50 ? scrub : 0;
     replayStart.current = performance.now() - from / speed;
@@ -301,6 +339,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
     const opened = await openReport(id);
     const setup = opened ? setupOf(opened) : null;
     if (!setup) return;
+    trackPortfolioEvent("race_replay", { action: "open_report", trigger: "deep_link" });
     onPage(setup.page);
     onProfile(setup.profile);
   }, [openReport, onPage, onProfile]);
@@ -311,7 +350,10 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const start = async (sites: Omit<RaceRequest, "profile" | "page">) => {
+  const start = async (sites: Omit<RaceRequest, "profile" | "page">, mode: RaceMode) => {
+    const attempt: RaceAttempt = { mode, page, profile, source: "live", startedAt: performance.now(), result: null };
+    raceAttempt.current = attempt;
+    trackPortfolioEvent("race_start", { race_mode: mode, race_page: page, race_profile: profile, race_source: "live" });
     setNotice(null);
     setMatchup("challenge");
     setScrub(null);
@@ -323,18 +365,34 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
     // The first-visit hint about the start button has done its job.
     window.dispatchEvent(new Event("site-race:start"));
     const outcome = await runLive({ ...sites, profile, page });
+    if (raceAttempt.current !== attempt || attempt.result === "stopped" || "aborted" in outcome) return;
+    if (!outcome.ok) recordRaceResult(attempt, "failed");
     // A race of presets only (no visitor's site) has a recording to fall back on.
     const ours = Object.values(sites).every((site) => !site || site in RACE_PRESETS);
-    if (!outcome.ok && !("aborted" in outcome) && (outcome.status === 429 || outcome.status === 0 || outcome.status >= 500) && ours) {
+    if (!outcome.ok && (outcome.status === 429 || outcome.status === 0 || outcome.status >= 500) && ours) {
       setNotice(outcome.status === 429
         ? "The live browsers are busy cooling down, so here is a recorded race instead."
         : outcome.status === 503
           ? "Every live browser is in use right now, so here is a recorded race instead."
           : "The live race service is unreachable right now, so here is a recorded race instead.");
+      raceAttempt.current = { ...attempt, source: "replay", startedAt: performance.now(), result: null };
+      trackPortfolioEvent("race_replay", { action: "recorded_fallback", trigger: "automatic", race_mode: mode, race_page: page, race_profile: profile });
       await runReplay(recordingFor(page, profile));
     }
   };
-  const startRace = () => void start(DEFAULT_LANES);
+  const startRace = () => void start(DEFAULT_LANES, "controlled");
+  const stopRace = () => {
+    recordRaceResult(raceAttempt.current, "stopped");
+    stop();
+  };
+  const selectProfile = (next: RaceProfile) => {
+    if (next !== profile) trackPortfolioEvent("race_settings", { action: "select_profile", race_profile: next });
+    onProfile(next);
+  };
+  const selectMatchup = (next: Duel["id"]) => {
+    if (next !== matchup) trackPortfolioEvent("race_settings", { action: "select_matchup", matchup: next });
+    setMatchup(next);
+  };
 
   // The exploratory round compares both optimized builds with the visitor's site. The controlled
   // original → optimized experiment remains available from the main race above.
@@ -342,7 +400,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
     event.preventDefault();
     if (!challenge.trim()) return;
     focusRaceOnStart.current = true;
-    void start({ a: LANE_PRESETS.c, b: LANE_PRESETS.b, [CHALLENGER_LANE]: challenge.trim() });
+    void start({ a: LANE_PRESETS.c, b: LANE_PRESETS.b, [CHALLENGER_LANE]: challenge.trim() }, "external");
   };
 
   const tLabel = scrub === null ? null : `${(scrub / 1000).toFixed(2)} s`;
@@ -362,7 +420,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
     : stepNow?.doing;
 
   return (
-    <section ref={sectionRef} className={styles.race} aria-labelledby="site-race-title" id="race">
+    <section ref={sectionRef} data-analytics-feature="performance_race" className={styles.race} aria-labelledby="site-race-title" id="race">
       {/* The measured numbers live in the result block above (results.tsx); this head only says what the race does. */}
       <div className={styles.head}>
         <p className={styles.kicker}><Gauge size={14} aria-hidden="true" /> Live race · real Chrome on Cloudflare&apos;s edge</p>
@@ -378,21 +436,21 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
 
       <div className={styles.controls}>
           {racing ? (
-            <button type="button" className={styles.startButton} onClick={stop}>Stop race</button>
+            <button type="button" data-analytics-id="race-stop" className={styles.startButton} onClick={stopRace}>Stop race</button>
           ) : (
-            <button type="button" className={styles.startButton} onClick={startRace}>
+            <button type="button" data-analytics-id="race-start-controlled" className={styles.startButton} onClick={startRace}>
               <Play size={18} aria-hidden="true" /> {state.status === "idle" ? "Prove it in a live race" : "Race again"}
             </button>
           )}
           {/* The one choice before the start, next to it: switching swaps the devices in the arena at once. */}
           <div className={styles.segmented} role="radiogroup" aria-label="Device to race on">
-            <button type="button" role="radio" aria-checked={profile === "mobile"} className={profile === "mobile" ? styles.segOn : ""} onClick={() => onProfile("mobile")} disabled={racing}><Smartphone size={16} aria-hidden="true" /> Mobile <small>slow 4G</small></button>
-            <button type="button" role="radio" aria-checked={profile === "desktop"} className={profile === "desktop" ? styles.segOn : ""} onClick={() => onProfile("desktop")} disabled={racing}><Monitor size={16} aria-hidden="true" /> Desktop</button>
+            <button type="button" data-analytics-id="race-profile-mobile" role="radio" aria-checked={profile === "mobile"} className={profile === "mobile" ? styles.segOn : ""} onClick={() => selectProfile("mobile")} disabled={racing}><Smartphone size={16} aria-hidden="true" /> Mobile <small>slow 4G</small></button>
+            <button type="button" data-analytics-id="race-profile-desktop" role="radio" aria-checked={profile === "desktop"} className={profile === "desktop" ? styles.segOn : ""} onClick={() => selectProfile("desktop")} disabled={racing}><Monitor size={16} aria-hidden="true" /> Desktop</button>
           </div>
       </div>
 
       <details className={styles.settings}>
-        <summary>How the race stays fair</summary>
+        <summary data-analytics-id="race-fairness">How the race stays fair</summary>
         <p className={styles.fairNote}>{fairnessNote(state.caps)}</p>
       </details>
 
@@ -445,16 +503,16 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
           {/* The photo finish needs every frame, so it waits for the race to end. */}
           {state.status === "finished" && (
             <div className={styles.scrubber}>
-              <button type="button" className={styles.replayButton} onClick={toggleReplay} aria-pressed={replaying}>
+              <button type="button" data-analytics-id={replaying ? "race-replay-pause" : "race-replay-start"} className={styles.replayButton} onClick={toggleReplay} aria-pressed={replaying}>
                 {replaying ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />} {replaying ? "Pause" : "Replay side by side"}
               </button>
-              <input type="range" min={0} max={Math.round(maxT)} step={10} value={Math.round(scrub ?? maxT)} aria-label="Photo finish: moment to show on every screen"
+              <input type="range" data-analytics-id="race-replay-scrub" min={0} max={Math.round(maxT)} step={10} value={Math.round(scrub ?? maxT)} aria-label="Photo finish: moment to show on every screen"
                 onChange={(event) => { setReplaying(false); const value = Number(event.target.value); setScrub(value >= maxT ? null : value); }} />
               <span>{tLabel ? <><Timer size={14} aria-hidden="true" /> Every screen at <b>{tLabel}</b></> : "Drag to compare the screens at the same moment"}</span>
             </div>
           )}
           <RaceScorecard state={state} progress={progress} identity={identity} />
-          {result.duels.length > 1 && <MatchupPicker result={result} selected={duel.id} onSelect={setMatchup} identity={identity} line={duelLine} />}
+          {result.duels.length > 1 && <MatchupPicker result={result} selected={duel.id} onSelect={selectMatchup} identity={identity} line={duelLine} />}
           {/* The rounds of one head-to-head; its positional sides are mapped back to the race's lanes. */}
           <Scoreboard key={duel.id} verdict={verdict} identity={(side) => identity(laneOf(duel, side))} revealed={revealed} reduced={reduced} final={final} stopped={stopped} caps={state.caps} />
           {result.lanes.length > 2 && <Standings result={result} identity={identity} />}
@@ -470,7 +528,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
         </div>
         <div className={styles.challengeRow}>
           <input value={challenge} onChange={(event) => setChallenge(event.target.value)} placeholder="your-site.com" inputMode="url" autoComplete="url" aria-label="Website to race" maxLength={300} disabled={racing} />
-          <button type="submit" className={styles.startButton} disabled={racing || !challenge.trim()}><Flag size={16} aria-hidden="true" /> Run comparison</button>
+          <button type="submit" data-analytics-id="race-start-external" className={styles.startButton} disabled={racing || !challenge.trim()}><Flag size={16} aria-hidden="true" /> Run comparison</button>
         </div>
       </form>
       {offerScores && resultsOpen && result && !boardSeen && (() => {
@@ -484,7 +542,7 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
         return (
           <div className={styles.winnerBackdrop} onClick={(event) => { if (event.target === event.currentTarget) setBoardSeen(true); }}>
             <div className={styles.winnerCard} role="dialog" aria-modal="false" aria-labelledby="race-winner-title">
-              <button type="button" className={styles.winnerClose} onClick={() => setBoardSeen(true)} aria-label="Close"><X size={18} aria-hidden="true" /></button>
+              <button type="button" data-analytics-id="race-results-close" className={styles.winnerClose} onClick={() => setBoardSeen(true)} aria-label="Close"><X size={18} aria-hidden="true" /></button>
               <span className={styles.winnerCrown} aria-hidden="true"><Crown size={34} strokeWidth={2.2} /></span>
               <p className={styles.winnerEyebrow}>Race complete{others.length ? ` · ${matchupKicker(head, identity)}` : ""}</p>
               <h3 id="race-winner-title" className={styles.winnerTitle}>
@@ -496,10 +554,10 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
                   : <><b>{v.roundsWon.a}–{v.roundsWon.b}</b> on rounds between {name("a").label} and {name("b").label}</>}
               </p>
               {others.map((d) => <p key={d.id} className={styles.winnerScore}>{matchupKicker(d, identity)}: <b>{duelLine(d)}</b></p>)}
-              <button type="button" className={styles.winnerGo} onClick={showScores} autoFocus>
+              <button type="button" data-analytics-id="race-results-show" className={styles.winnerGo} onClick={showScores} autoFocus>
                 See the results <ArrowDown size={18} aria-hidden="true" />
               </button>
-              <button type="button" className={styles.winnerStay} onClick={() => setBoardSeen(true)}>Keep watching the lanes</button>
+              <button type="button" data-analytics-id="race-results-keep-watching" className={styles.winnerStay} onClick={() => setBoardSeen(true)}>Keep watching the lanes</button>
             </div>
           </div>
         );
@@ -839,7 +897,7 @@ function MatchupPicker({ result, selected, onSelect, identity, line }: { result:
   return (
     <div className={styles.matchups} role="tablist" aria-label="Head-to-head to show">
       {result.duels.map((d) => (
-        <button key={d.id} type="button" role="tab" aria-selected={d.id === selected} onClick={() => onSelect(d.id)}>
+        <button key={d.id} type="button" data-analytics-id={`race-matchup-${d.id}`} role="tab" aria-selected={d.id === selected} onClick={() => onSelect(d.id)}>
           <small>{matchupKicker(d, identity)}</small>
           <b>{identity(d.left).label} vs {identity(d.right).label}</b>
           <span>{d.verdict.pending ? "Still running" : line(d)}</span>

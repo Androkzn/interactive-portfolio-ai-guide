@@ -28,8 +28,8 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
     // contentinfo landmark roles — inside <main> they demote to generic.
     <div className="case-page" id="top">
       <a className="skip-link" href="#case-problem">Skip to the case study</a>
-      <header className="case-page-header">
-        <Link className="wordmark" href="/">
+      <header className="case-page-header" data-analytics-feature="site_header">
+        <Link className="wordmark" href="/" data-analytics-id="home_wordmark">
           <span className="wordmark-avatar">
             <img className="wordmark-photo" src="/images/andrei-tekhtelev-avatar-240.webp" alt="" aria-hidden="true" />
             <span className="wordmark-presence" />
@@ -37,18 +37,18 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
           <span className="wordmark-name">ANDREI<br /><b>TEKHTELEV</b></span>
         </Link>
         <nav className="header-contact" aria-label="Contact links">
-          <a href={contactUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><img className="brand-logo brand-logo-linkedin" src="/images/brand/linkedin.svg" alt="" aria-hidden="true" /><span>LinkedIn</span></a>
-          <a href={emailUrl} aria-label="Email Andrei" title="Email Andrei"><Mail size={20} strokeWidth={2.1} aria-hidden="true" /><span>Email</span></a>
-          <a href={phoneUrl} aria-label="Call Andrei" title="Call Andrei"><Phone size={20} strokeWidth={2.1} aria-hidden="true" /><span>Call</span></a>
-          <a href={githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><img className="brand-logo brand-logo-github" src="/images/brand/github.svg" alt="" aria-hidden="true" /><span>GitHub</span></a>
+          <a href={contactUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn" data-analytics-id="contact_linkedin"><img className="brand-logo brand-logo-linkedin" src="/images/brand/linkedin.svg" alt="" aria-hidden="true" /><span>LinkedIn</span></a>
+          <a href={emailUrl} aria-label="Email Andrei" title="Email Andrei" data-analytics-id="contact_email"><Mail size={20} strokeWidth={2.1} aria-hidden="true" /><span>Email</span></a>
+          <a href={phoneUrl} aria-label="Call Andrei" title="Call Andrei" data-analytics-id="contact_call"><Phone size={20} strokeWidth={2.1} aria-hidden="true" /><span>Call</span></a>
+          <a href={githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub" data-analytics-id="open_github"><img className="brand-logo brand-logo-github" src="/images/brand/github.svg" alt="" aria-hidden="true" /><span>GitHub</span></a>
         </nav>
         <PauseOffscreen />
       </header>
 
-      <main>
+      <main data-analytics-feature="engineering_case_study">
         <article className="case-article">
         <div className="case-intro">
-          <Link className="case-back-link" href={backHref}>
+          <Link className="case-back-link" href={backHref} data-analytics-id="back_to_engineering_work_intro">
             <ArrowLeft size={15} aria-hidden="true" />{backLabel}
           </Link>
           <span className="case-category">{study.category}</span>
@@ -132,9 +132,9 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
           <div className="case-prose">
             {study.howItWorks.narrative.map((paragraph) => <p key={paragraph.slice(0, 40)}>{paragraph}</p>)}
           </div>
-          {study.howItWorks.disclosures?.map((disclosure) => (
+          {study.howItWorks.disclosures?.map((disclosure, index) => (
             <details className="case-disclosure" key={disclosure.summary}>
-              <summary>{disclosure.summary}</summary>
+              <summary data-analytics-id={`case_disclosure_${index + 1}`}>{disclosure.summary}</summary>
               <div className="case-prose">
                 {disclosure.body.map((paragraph) => <p key={paragraph.slice(0, 40)}>{paragraph}</p>)}
               </div>
@@ -206,7 +206,7 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
           </ul>
           {citedClaims.length > 0 && (
             <details className="case-claims">
-              <summary>
+              <summary data-analytics-id="case_measurement_footnotes">
                 <ShieldQuestion size={15} aria-hidden="true" />
                 Every figure on this page, with what it measures and what it does not prove ({citedClaims.length})
               </summary>
@@ -230,11 +230,11 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
         </article>
       </main>
 
-      <footer className="case-page-footer">
-        <Link className="case-back-link" href={backHref}>
+      <footer className="case-page-footer" data-analytics-feature="case_footer">
+        <Link className="case-back-link" href={backHref} data-analytics-id="back_to_engineering_work_footer">
           <ArrowLeft size={15} aria-hidden="true" />{backLabel}
         </Link>
-        <a className="case-contact-link" href={emailUrl}>
+        <a className="case-contact-link" href={emailUrl} data-analytics-id="ask_about_this_work">
           <Mail size={17} aria-hidden="true" /><span>Ask me about this work</span><ArrowUpRight size={15} aria-hidden="true" />
         </a>
       </footer>

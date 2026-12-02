@@ -5,7 +5,7 @@ import styles from "./challenge-teaser.module.css";
 
 export function ChallengeTeaser() {
   return (
-    <section className={styles.section} id="technical-challenge" aria-labelledby="challenge-heading">
+    <section className={styles.section} id="technical-challenge" aria-labelledby="challenge-heading" data-analytics-feature="technical_challenge">
       <div className={styles.inner}>
         <div className={`workspace-section-heading ${styles.heading}`}>
           <div>
@@ -16,7 +16,7 @@ export function ChallengeTeaser() {
               providers if one fails. Replay the decisions I made under pressure and see which checks passed at the deadline and during the bonus hour.
             </p>
           </div>
-          <Link className={styles.caseLink} href="/work/technical-challenge/">
+          <Link className={styles.caseLink} href="/work/technical-challenge/" data-analytics-id="open_challenge_case_study">
             Read the full case study <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>

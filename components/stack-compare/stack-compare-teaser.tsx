@@ -41,7 +41,7 @@ export function StackCompareTeaser() {
   const ionicWidth = `${((effort.ionic.hours / 24) / 365) * 100}%`;
 
   return (
-    <section className={styles.section} id="stack-compare" aria-labelledby="stack-compare-heading">
+    <section className={styles.section} id="stack-compare" aria-labelledby="stack-compare-heading" data-analytics-feature="stack_compare">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
         <div className="section-eyebrow section-eyebrow-prominent"><GitCompareArrows size={14} aria-hidden="true" />My work</div>
         <h2 id="stack-compare-heading">One specification, <em>two implementations.</em></h2>
@@ -69,14 +69,14 @@ export function StackCompareTeaser() {
             debugging faster through direct browser inspection.
           </p>
           <div className={styles.ctas}>
-            <Link className={styles.cta} href={LINKS.caseStudy}>Explore the 20-hour spec-driven rebuild</Link>
+            <Link className={styles.cta} href={LINKS.caseStudy} data-analytics-id="open_stack_compare_case_study">Explore the 20-hour spec-driven rebuild</Link>
             <div className={styles.appLinks}>
-              <a className={styles.appCta} href={LINKS.ionic} target="_blank" rel="noreferrer">
+              <a className={styles.appCta} href={LINKS.ionic} target="_blank" rel="noreferrer" data-analytics-id="open_ionic_demo">
                 <IonicMark decorative />
                 <span>Try the Ionic build</span>
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
-              <a className={styles.appCta} href={LINKS.rn} target="_blank" rel="noreferrer">
+              <a className={styles.appCta} href={LINKS.rn} target="_blank" rel="noreferrer" data-analytics-id="open_react_native_demo">
                 <ReactMark decorative />
                 <span>Open the original app</span>
                 <span className="sr-only"> (opens in a new tab)</span>

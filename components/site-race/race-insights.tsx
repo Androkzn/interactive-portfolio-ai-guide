@@ -249,7 +249,7 @@ function ProgressChart({ progress: partial, lanes: all, identity }: { progress: 
           )}
         </div>
       )}
-      <button type="button" className={styles.tableToggle} onClick={() => setTable((value) => !value)} aria-pressed={table}>
+      <button type="button" data-analytics-id="race-progress-toggle-table" className={styles.tableToggle} onClick={() => setTable((value) => !value)} aria-pressed={table}>
         <Table2 size={14} aria-hidden="true" /> {table ? "Show chart" : "Show as table"}
       </button>
     </figure>
@@ -279,7 +279,7 @@ export function UnderTheHood({ state, identity, pending = {} }: { state: RaceSta
       </header>
       <div className={styles.tabs} role="tablist" aria-label="Race details">
         {tabs.map((item) => (
-          <button key={item.id} type="button" role="tab" id={`hood-tab-${item.id}`} aria-controls={`hood-panel-${item.id}`} aria-selected={tab === item.id}
+          <button key={item.id} type="button" role="tab" data-analytics-id={`race-details-${item.id}`} id={`hood-tab-${item.id}`} aria-controls={`hood-panel-${item.id}`} aria-selected={tab === item.id}
             className={tab === item.id ? styles.tabOn : ""} onClick={() => setTab(item.id)}>{item.label}</button>
         ))}
       </div>
@@ -456,7 +456,7 @@ function ImageBytes({ state, identity }: { state: RaceState; identity: (id: Lane
             ))}
           </div>
         )}
-        <button type="button" className={styles.tableToggle} onClick={() => setTable((value) => !value)} aria-pressed={table}>
+        <button type="button" data-analytics-id="race-image-bytes-toggle-table" className={styles.tableToggle} onClick={() => setTable((value) => !value)} aria-pressed={table}>
           <Table2 size={14} aria-hidden="true" /> {table ? "Show chart" : "Show as table"}
         </button>
       </figure>

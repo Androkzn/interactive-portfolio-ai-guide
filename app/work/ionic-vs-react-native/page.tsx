@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div className="case-page" id="top">
-      <header className="case-page-header">
-        <Link className="wordmark" href="/">
+      <header className="case-page-header" data-analytics-feature="site_header">
+        <Link className="wordmark" href="/" data-analytics-id="home_wordmark">
           <span className="wordmark-avatar">
             <img className="wordmark-photo" src="/images/andrei-tekhtelev-avatar-240.webp" alt="" aria-hidden="true" />
             <span className="wordmark-presence" />
@@ -31,16 +31,16 @@ export default function Page() {
           <span className="wordmark-name">ANDREI<br /><b>TEKHTELEV</b></span>
         </Link>
         <nav className="header-contact" aria-label="Contact links">
-          <a href={contactUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><img className="brand-logo brand-logo-linkedin" src="/images/brand/linkedin.svg" alt="" aria-hidden="true" /><span>LinkedIn</span></a>
-          <a href={emailUrl} aria-label="Email Andrei" title="Email Andrei"><Mail size={20} strokeWidth={2.1} aria-hidden="true" /><span>Email</span></a>
-          <a href={phoneUrl} aria-label="Call Andrei" title="Call Andrei"><Phone size={20} strokeWidth={2.1} aria-hidden="true" /><span>Call</span></a>
-          <a href={githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><img className="brand-logo brand-logo-github" src="/images/brand/github.svg" alt="" aria-hidden="true" /><span>GitHub</span></a>
+          <a href={contactUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn" data-analytics-id="contact_linkedin"><img className="brand-logo brand-logo-linkedin" src="/images/brand/linkedin.svg" alt="" aria-hidden="true" /><span>LinkedIn</span></a>
+          <a href={emailUrl} aria-label="Email Andrei" title="Email Andrei" data-analytics-id="contact_email"><Mail size={20} strokeWidth={2.1} aria-hidden="true" /><span>Email</span></a>
+          <a href={phoneUrl} aria-label="Call Andrei" title="Call Andrei" data-analytics-id="contact_call"><Phone size={20} strokeWidth={2.1} aria-hidden="true" /><span>Call</span></a>
+          <a href={githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub" data-analytics-id="open_github"><img className="brand-logo brand-logo-github" src="/images/brand/github.svg" alt="" aria-hidden="true" /><span>GitHub</span></a>
         </nav>
         <PauseOffscreen />
       </header>
 
-      <main className={styles.main}>
-        <Link className={styles.back} href="/#engineering-work"><ArrowLeft size={15} aria-hidden="true" /> Back to the portfolio</Link>
+      <main className={styles.main} data-analytics-feature="stack_compare">
+        <Link className={styles.back} href="/#engineering-work" data-analytics-id="back_to_portfolio"><ArrowLeft size={15} aria-hidden="true" /> Back to the portfolio</Link>
 
         <section className={styles.hero} aria-labelledby="ionic-title">
           <p className={styles.eyebrow}>Specification-driven development (SDD) · React Native to Ionic</p>
@@ -52,8 +52,8 @@ export default function Page() {
             preserved the same screens and functionality within the migration scope.
           </p>
           <div className={styles.links}>
-            <a className={styles.primary} href={IONIC_LIVE_URL} target="_blank" rel="noreferrer">Open the Ionic app <ArrowUpRight size={16} aria-hidden="true" /></a>
-            <a className={styles.secondary} href={RN_LIVE_URL} target="_blank" rel="noreferrer">Open the React Native version <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a className={styles.primary} href={IONIC_LIVE_URL} target="_blank" rel="noreferrer" data-analytics-id="open_ionic_demo_intro">Open the Ionic app <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a className={styles.secondary} href={RN_LIVE_URL} target="_blank" rel="noreferrer" data-analytics-id="open_react_native_demo">Open the React Native version <ArrowUpRight size={16} aria-hidden="true" /></a>
           </div>
         </section>
 
@@ -269,8 +269,8 @@ export default function Page() {
             {next.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.why}</p></li>)}
           </ul>
           <div className={styles.links}>
-            <a className={styles.primary} href={IONIC_LIVE_URL} target="_blank" rel="noreferrer">Try the Ionic app <ArrowUpRight size={16} aria-hidden="true" /></a>
-            <a className={styles.secondary} href={githubUrl} target="_blank" rel="noreferrer"><Github size={16} aria-hidden="true" /> GitHub</a>
+            <a className={styles.primary} href={IONIC_LIVE_URL} target="_blank" rel="noreferrer" data-analytics-id="open_ionic_demo_conclusion">Try the Ionic app <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a className={styles.secondary} href={githubUrl} target="_blank" rel="noreferrer" data-analytics-id="open_github_conclusion"><Github size={16} aria-hidden="true" /> GitHub</a>
           </div>
         </section>
       </main>

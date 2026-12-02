@@ -7,6 +7,7 @@ import {
   ArrowDown, ArrowRight, Check, ChevronLeft, ChevronRight, Clock3, FileCheck2, Flag, FlaskConical, Library, Lightbulb, Lock, MessageSquare, MousePointer2,
   Pause, Play, RotateCcw, ShieldAlert, ShieldCheck, TriangleAlert, X,
 } from "lucide-react";
+import { trackPortfolioEvent } from "@/lib/portfolio-analytics";
 import { board, challengeIntroduction, chapterStarts, chapters, REQUIRED_IDS, runs, screens, snapshot, TOTAL_SECONDS } from "@/lib/technical-challenge/story";
 import type { BoardItem, BrowserTab, Chapter, EvalRun, ItemTier, Screen, TileState, TileStatus } from "@/lib/technical-challenge/story";
 import { ChallengeChessboard, FALLBACK_OPENING_DURATION_MS } from "./challenge-chessboard";
@@ -48,6 +49,10 @@ const BONUS_RESULT = chapterStarts[chapters.findIndex(({ hour }) => hour === 3)]
 const CHECKPOINTS = [DEADLINE, BONUS_RESULT];
 const BONUS_CUE_MS = 4500;
 const BONUS_AUTOPLAY_MS = 15000;
+
+function trackChallengeEvent(event: "challenge_move" | "challenge_outcome" | "challenge_replay", params: Record<string, string | number>) {
+  trackPortfolioEvent(event, { feature: "technical_challenge", ...params });
+}
 
 function tileText(tile: TileState): string | null {
   if (tile.score) return `${tile.score[0]}/${tile.score[1]}`;
@@ -160,7 +165,7 @@ const ChapterEvidence = memo(function ChapterEvidence({ chapter, step, steps, de
       </div>
       {chapter.id === "build" ? (
         <details className={styles.artifact} open={defaultEvidenceOpen || undefined}>
-          <summary>First-commit test excerpt</summary>
+          <summary data-analytics-id="challenge-first-commit-excerpt">First-commit test excerpt</summary>
           <pre>{chapter.artifact.lines.join("\n")}</pre>
         </details>
       ) : (
@@ -185,6 +190,7 @@ const Segment = memo(function Segment({ item, i, state, fill, onJump }: { item: 
     <li style={{ "--grow": item.minutes || 1 } as CSSProperties}>
       <button
         type="button"
+        data-analytics-id={`challenge-chapter-${item.id}`}
         className={styles.segment}
         data-kind={item.kind}
         data-state={state}
@@ -333,6 +339,7 @@ const OPENING_IDLE_MS = 30_000;
 const REDUCED_MOTION_QUEEN_CUE_MS = 5_000;
 const OPENING_REMINDER = "Hurry up. Pick a move before I play mine.";
 type LoopClock = "idle" | "running" | "finished";
+type OpeningTrigger = "user" | "idle";
 
 const OpeningIntroduction = memo(function OpeningIntroduction({ hidden, reminder, onTyped }: { hidden: boolean; reminder: boolean; onTyped: () => void }) {
   const bubble = useRef<HTMLDivElement>(null);
@@ -388,7 +395,7 @@ const OpeningIntroduction = memo(function OpeningIntroduction({ hidden, reminder
 function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
   showCue: boolean;
   onReminderChange: (visible: boolean) => void;
-  onStart: () => void;
+  onStart: (trigger: OpeningTrigger) => void;
   onLoopChange: (clock: LoopClock) => void;
 }) {
   const [move, setMove] = useState<OpeningLine>();
@@ -399,6 +406,12 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
   const firstMove = useRef<HTMLButtonElement>(null);
   const focusRetry = useRef(false);
   const choseManually = useRef(false);
+  const attempt = useRef<{ scenario: OpeningLine; trigger: OpeningTrigger; startedAt: number } | null>(null);
+
+  const recordChoice = useCallback((scenario: OpeningLine, trigger: OpeningTrigger) => {
+    attempt.current = { scenario, trigger, startedAt: performance.now() };
+    trackChallengeEvent("challenge_move", { scenario, trigger });
+  }, []);
 
   useEffect(() => {
     if (!showCue || move || choseManually.current) return;
@@ -410,20 +423,24 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
       if (!choseManually.current) onReminderChange(true);
     }, OPENING_REMINDER_MS);
     const moveTimer = window.setTimeout(() => {
-      if (choseManually.current) return;
+      if (choseManually.current || attempt.current) return;
       onReminderChange(false);
-      setMove((current) => current ?? "docs");
+      recordChoice("docs", "idle");
+      setMove("docs");
     }, OPENING_IDLE_MS);
     return () => {
       window.clearTimeout(queenTimer);
       window.clearTimeout(reminderTimer);
       window.clearTimeout(moveTimer);
     };
-  }, [move, onReminderChange, showCue]);
+  }, [move, onReminderChange, recordChoice, showCue]);
 
   const selectMove = (next?: OpeningLine) => {
     if (next === move) return;
-    if (next) choseManually.current = true;
+    if (next) {
+      choseManually.current = true;
+      recordChoice(next, "user");
+    }
     setQueenWaiting(false);
     onReminderChange(false);
     focusRetry.current = false;
@@ -434,6 +451,7 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
     setMove(next);
   };
   const retry = () => {
+    trackChallengeEvent("challenge_replay", { action: "try_again", trigger: "user" });
     selectMove();
     firstMove.current?.focus({ preventScroll: true });
   };
@@ -447,8 +465,17 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
     button.focus({ preventScroll: true });
   }, []);
   const finishOpening = useCallback(() => {
+    const current = attempt.current;
+    if (!move || current?.scenario !== move) return;
+    attempt.current = null;
+    trackChallengeEvent("challenge_outcome", {
+      scenario: move,
+      trigger: current.trigger,
+      result: move === "docs" ? "accepted" : move === "chat" ? "checkmate" : "draw",
+      duration_ms: Math.round(performance.now() - current.startedAt),
+    });
     if (move === "docs") {
-      onStart();
+      onStart(current.trigger);
       return;
     }
     if (move === "fallback") onLoopChange("finished");
@@ -480,6 +507,7 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
             key={line}
             ref={index === 0 ? firstMove : undefined}
             type="button"
+            data-analytics-id={`challenge-move-${line}`}
             aria-pressed={move === line}
             data-result={finished && move === line ? (line === "chat" ? "mate" : "draw") : undefined}
             onClick={() => selectMove(line)}
@@ -501,8 +529,9 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
               <p className={styles.deployPrompt} data-pending={chatReview === "building" || undefined}>Ready to deploy. Deploy?</p>
             </div>
             <div className={styles.deploySlot}>
-              <button type="button" className={styles.deployReply} data-pending={chatReview !== "ready" || undefined} disabled={chatReview !== "ready" || finished} onClick={(event) => {
+              <button type="button" data-analytics-id="challenge-approve-deploy" className={styles.deployReply} data-pending={chatReview !== "ready" || undefined} disabled={chatReview !== "ready" || finished} onClick={(event) => {
                 focusRetry.current = event.currentTarget.matches(":focus-visible");
+                trackChallengeEvent("challenge_replay", { action: "approve_deploy", trigger: "user" });
                 setChatReview("approved");
               }}>Yes, deploy <ArrowRight size={15} aria-hidden="true" /></button>
               <div className={styles.transcriptMessage} data-pending={chatReview !== "approved" || undefined}><b>You</b><p>Yes, deploy.</p></div>
@@ -515,7 +544,7 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
               <div><dt>Assistant</dt><dd>Yes, Nimbus Edge supports SAML 2.0.</dd></div>
             </dl>
             <p>Nimbus Edge never appears in the supplied documents. The brief makes one unsupported answer an automatic failure. The green test suite never checked this case.</p>
-            <button ref={finished ? retryControl : undefined} type="button" className={styles.retry} disabled={!finished} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
+            <button ref={finished ? retryControl : undefined} type="button" data-analytics-id="challenge-retry-checkmate" className={styles.retry} disabled={!finished} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
           </div>
         </div>}
         {move === "docs" && <div className={styles.reveal} data-result="start">
@@ -523,7 +552,7 @@ function OpeningMove({ showCue, onReminderChange, onStart, onLoopChange }: {
         </div>}
         {finished && move === "fallback" && <div className={styles.reveal} data-result="draw">
           <p><b>Draw by repetition.</b> The backup keeps answering. Without an agreed answer to check against, you spend three hours chasing the same inconsistencies.</p>
-          <button ref={retryControl} type="button" className={styles.retry} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
+          <button ref={retryControl} type="button" data-analytics-id="challenge-retry-draw" className={styles.retry} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
         </div>}
       </div>
     </article>
@@ -578,6 +607,7 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
   const focusPlayback = useRef(false);
   const position = useRef(0);
   const preloaded = useRef(false);
+  const deepLinkRecorded = useRef(false);
 
   const seek = useCallback((next: number) => {
     position.current = Math.max(0, Math.min(TOTAL_SECONDS, next));
@@ -605,7 +635,14 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
       last = now;
       const checkpoint = CHECKPOINTS.find((stop) => position.current < stop && next >= stop);
       seek(checkpoint ?? next);
-      if (checkpoint !== undefined || next >= TOTAL_SECONDS) { finished = true; frame = 0; setPlaying(false); return; }
+      if (checkpoint !== undefined || next >= TOTAL_SECONDS) {
+        if (checkpoint === undefined) trackChallengeEvent("challenge_replay", { action: "complete", trigger: "playback" });
+        else trackChallengeEvent("challenge_replay", { action: "checkpoint", trigger: "playback", checkpoint: checkpoint === DEADLINE ? "deadline" : "bonus_result" });
+        finished = true;
+        frame = 0;
+        setPlaying(false);
+        return;
+      }
       frame = onScreen ? requestAnimationFrame(tick) : 0;
     };
     frame = requestAnimationFrame(tick);
@@ -628,11 +665,19 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
   useEffect(() => {
     const [id, fraction] = (new URLSearchParams(window.location.search).get("at") ?? "").split(":");
     if (id === "deadline" || id === "bonus-result") {
+      if (!deepLinkRecorded.current) {
+        deepLinkRecorded.current = true;
+        trackChallengeEvent("challenge_replay", { action: "checkpoint", trigger: "deep_link", checkpoint: id === "deadline" ? "deadline" : "bonus_result" });
+      }
       pauseAt(id === "deadline" ? DEADLINE : BONUS_RESULT);
       return;
     }
     const index = chapters.findIndex((chapter) => chapter.id === id);
     if (index < 0) return;
+    if (!deepLinkRecorded.current) {
+      deepLinkRecorded.current = true;
+      trackChallengeEvent("challenge_replay", { action: "chapter", trigger: "deep_link", chapter: chapters[index].id });
+    }
     const share = Number(fraction);
     pauseAt(chapterStarts[index] + chapters[index].seconds * (fraction && share >= 0 && share <= 1 ? share : 0.999));
   }, [pauseAt]);
@@ -669,7 +714,10 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
       if (active && active !== button && stage.contains(active) && active.matches(":focus-visible")) return;
       armed = true;
       cueTimer = window.setTimeout(() => setBonusCue(true), BONUS_CUE_MS);
-      playTimer = window.setTimeout(() => setPlaying(true), BONUS_AUTOPLAY_MS);
+      playTimer = window.setTimeout(() => {
+        trackChallengeEvent("challenge_replay", { action: "bonus_start", trigger: "idle" });
+        setPlaying(true);
+      }, BONUS_AUTOPLAY_MS);
     };
     const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((entries) => {
       const entry = entries.at(-1);
@@ -700,8 +748,13 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
   const step = inHour.indexOf(chapter) + 1;
   const chapterRun = chapter.effects.some(({ run }) => run === snap.lastRun) ? snap.lastRun : null;
 
-  const jump = useCallback((target: number) => pauseAt(chapterStarts[Math.max(0, Math.min(chapters.length - 1, target))]), [pauseAt]);
+  const jump = useCallback((target: number) => {
+    const next = Math.max(0, Math.min(chapters.length - 1, target));
+    trackChallengeEvent("challenge_replay", { action: "chapter", trigger: "user", chapter: chapters[next].id });
+    pauseAt(chapterStarts[next]);
+  }, [pauseAt]);
   const open = () => {
+    trackChallengeEvent("challenge_replay", { action: "opening", trigger: "user" });
     pauseAt(0);
     setLoopClock("idle");
     setEvidenceOpen(defaultEvidenceOpen);
@@ -709,10 +762,12 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
     setOpening(true);
   };
   const jumpToCheckpoint = (target: number) => {
+    trackChallengeEvent("challenge_replay", { action: "checkpoint", trigger: "user", checkpoint: target === DEADLINE ? "deadline" : "bonus_result" });
     pauseAt(target);
     rootRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
   };
-  const startRound = useCallback(() => {
+  const startRound = useCallback((trigger: OpeningTrigger) => {
+    trackChallengeEvent("challenge_replay", { action: "start", trigger });
     focusPlayback.current = Boolean(rootRef.current?.contains(document.activeElement));
     setOpening(false);
     setEvidenceOpen(true);
@@ -727,10 +782,13 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
     node.focus({ preventScroll: true });
   }, []);
   const toggle = () => {
+    const action = playing ? "pause" : atDeadline ? "bonus_start" : ended ? "restart" : "resume";
+    trackChallengeEvent("challenge_replay", { action, trigger: "user", chapter: chapter.id });
     if (!playing && ended) seek(0);
     setPlaying((value) => !value);
   };
   const toggleEvidence = () => {
+    trackChallengeEvent("challenge_replay", { action: evidenceOpen ? "hide_evidence" : "show_evidence", trigger: "user", chapter: chapter.id });
     if (!evidenceOpen) {
       setPlaying(false);
       preload();
@@ -747,7 +805,7 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
   const playLabel = playing ? "Pause" : atDeadline ? "See bonus-hour improvements" : atBonusResult ? "Watch what came next" : ended ? "Replay" : seconds > 0 ? "Resume replay" : "Play the 1-minute replay";
 
   return (
-    <section ref={rootRef} className={styles.stage} data-hour={chapter.hour} data-deadline={atDeadline || undefined} data-loop={inLoop || undefined} aria-label="AI Coding on the Clock replay">
+    <section ref={rootRef} className={styles.stage} data-analytics-feature="technical_challenge" data-hour={chapter.hour} data-deadline={atDeadline || undefined} data-loop={inLoop || undefined} aria-label="AI Coding on the Clock replay">
       <header className={styles.top}>
         <div className={styles.clockStack}>
           <p className={styles.kicker}><span className={styles.rec} data-on={playing || undefined} aria-hidden="true" />NimbusStack · AI Coding on the Clock</p>
@@ -764,7 +822,7 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
         </div>
         <div className={styles.replayActions} data-opening={opening || undefined}>
           <OpeningIntroduction hidden={!opening} reminder={introReminder} onTyped={guideOpening} />
-          {!opening && <button ref={playbackButton} type="button" className={styles.play} data-bonus-cue={(atDeadline && !playing && bonusCue) || undefined} onClick={toggle}>
+          {!opening && <button ref={playbackButton} type="button" data-analytics-id={playing ? "challenge-pause-replay" : atDeadline ? "challenge-start-bonus" : "challenge-play-replay"} className={styles.play} data-bonus-cue={(atDeadline && !playing && bonusCue) || undefined} onClick={toggle}>
             {playing ? <Pause size={17} aria-hidden="true" /> : atCheckpoint ? <ArrowRight size={17} aria-hidden="true" /> : ended ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
             {playLabel}
           </button>}
@@ -777,19 +835,19 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
         : <DecisionResult key={chapter.id} chapter={chapter} run={chapterRun} />}
 
       <div className={styles.replayFooter}>
-        {!opening && <button type="button" className={styles.ghost} aria-expanded={evidenceOpen} aria-controls="challenge-evidence" onClick={toggleEvidence}>
+        {!opening && <button type="button" data-analytics-id={evidenceOpen ? "challenge-hide-evidence" : "challenge-show-evidence"} className={styles.ghost} aria-expanded={evidenceOpen} aria-controls="challenge-evidence" onClick={toggleEvidence}>
           <FileCheck2 size={16} aria-hidden="true" />{evidenceOpen ? "Hide full evidence and steps" : "Show full evidence and steps"}
         </button>}
         {!atDeadline && <nav className={styles.replayShortcuts} aria-label="Replay shortcuts">
-          {!opening && <button type="button" className={styles.ghost} onClick={() => {
+          {!opening && <button type="button" data-analytics-id="challenge-opening" className={styles.ghost} onClick={() => {
             open();
             rootRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
           }}>Opening</button>}
-          <button type="button" className={styles.ghost} onClick={(event) => {
+          <button type="button" data-analytics-id="challenge-deadline" className={styles.ghost} onClick={(event) => {
             focusPlayback.current = event.currentTarget.matches(":focus-visible");
             jumpToCheckpoint(DEADLINE);
           }}><Flag size={15} aria-hidden="true" />At the deadline</button>
-          <button type="button" className={styles.ghost} aria-pressed={atBonusResult} onClick={() => jumpToCheckpoint(BONUS_RESULT)}>Bonus result</button>
+          <button type="button" data-analytics-id="challenge-bonus-result" className={styles.ghost} aria-pressed={atBonusResult} onClick={() => jumpToCheckpoint(BONUS_RESULT)}>Bonus result</button>
         </nav>}
       </div>
 
@@ -838,8 +896,8 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
             </nav>
 
             <div className={styles.controls}>
-              <button type="button" className={styles.ghost} onClick={() => jump(atCheckpoint ? index : index - 1)} disabled={index === 0}><ChevronLeft size={16} aria-hidden="true" />Previous step</button>
-              <button type="button" className={styles.ghost} onClick={() => jump(index + 1)} disabled={index === chapters.length - 1}>Next step<ChevronRight size={16} aria-hidden="true" /></button>
+              <button type="button" data-analytics-id="challenge-previous-step" className={styles.ghost} onClick={() => jump(atCheckpoint ? index : index - 1)} disabled={index === 0}><ChevronLeft size={16} aria-hidden="true" />Previous step</button>
+              <button type="button" data-analytics-id="challenge-next-step" className={styles.ghost} onClick={() => jump(index + 1)} disabled={index === chapters.length - 1}>Next step<ChevronRight size={16} aria-hidden="true" /></button>
             </div>
           </div>}
         </div>

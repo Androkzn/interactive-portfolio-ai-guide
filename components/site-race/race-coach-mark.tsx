@@ -73,13 +73,13 @@ export function RaceCoachMark() {
       </span>
       <div className={styles.card} role="dialog" aria-label="How to start the race" style={{ top: box.top + box.height + 18, left: box.left + Math.min(box.width / 2, 160) }}>
         <span className={styles.arrow} aria-hidden="true" />
-        <button type="button" className={styles.close} onClick={dismiss} aria-label="Close hint"><X size={16} /></button>
+        <button type="button" data-analytics-id="race-hint-close" className={styles.close} onClick={dismiss} aria-label="Close hint"><X size={16} /></button>
         <p className={styles.kicker}><MousePointerClick size={15} aria-hidden="true" /> Start here</p>
         <p className={styles.text}>
           Press the button: three real Chrome browsers on Cloudflare load the three builds at the same moment, and you watch them
           <b> live, side by side</b>, with every millisecond measured.
         </p>
-        <button type="button" className={styles.ok} onClick={dismiss}>Got it</button>
+        <button type="button" data-analytics-id="race-hint-got-it" className={styles.ok} onClick={dismiss}>Got it</button>
       </div>
     </div>
   );

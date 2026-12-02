@@ -6,6 +6,7 @@ import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bot, Braces, Check,
 import { DEFAULT_PROJECT_ID, DevicePreview, Project, projectById, projects } from "@/lib/content";
 import { guideQuestions, projectGuideAnswer, projectGuides, projectGuideTabs, type GuideAnswer, type GuideSection, type ProjectGuideTab } from "@/lib/project-guide";
 import { acceptsPreviewMessage, createPortfolioSessionId, deviceWidths, portfolioDemoMessageFor } from "@/lib/preview";
+import { trackPortfolioEvent } from "@/lib/portfolio-analytics";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import { DeviceStatusBar } from "@/components/device-preview/device-status-bar";
 import { HeroExplore } from "@/components/hero/hero-explore";
@@ -66,6 +67,7 @@ type Theme = "light" | "dark";
  * id alone.
  */
 type PreviewState = "idle" | "loading" | "loaded" | "confirmed";
+type PreviewAction = "frame_loaded" | "demo_confirmed" | "theme_changed" | "device_changed" | "surface_changed" | "open_full_web" | "reload";
 const previewStateCopy: Record<PreviewState, string> = {
   idle: "Preparing the demo session…",
   loading: "Loading the live app…",
@@ -341,6 +343,8 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
   onPreviewState: (state: PreviewState) => void;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  const reportedLoad = useRef<HTMLIFrameElement | null>(null);
+  const reportedConfirmation = useRef<HTMLIFrameElement | null>(null);
   const [portfolioSessionId, setPortfolioSessionId] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const loaded = useRef(false);
@@ -349,6 +353,9 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
   const nativeSurfaces = projectNativeSurfaces[project.id] ?? [];
   const themeRef = useRef(theme);
   themeRef.current = theme;
+  const trackPreview = useCallback((action: PreviewAction, mode?: DevicePreview | ProjectSurface | Theme) => {
+    trackPortfolioEvent("project_preview", { feature: "projects", project_id: project.id, action, ...(mode ? { mode } : {}) });
+  }, [project.id]);
   const demoMessage = portfolioDemoMessageFor(project.id);
   const hasDemoSession = demoMessage !== null;
   useEffect(() => {
@@ -397,7 +404,8 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
       if (++retries >= 45) window.clearInterval(handshake);
     }, 1000);
     const receive = (event: MessageEvent) => {
-      if (!acceptsPreviewMessage(event, frame.current?.contentWindow, origin)) return;
+      const currentFrame = frame.current;
+      if (!currentFrame || !acceptsPreviewMessage(event, currentFrame.contentWindow, origin)) return;
       if (event.data.type === "portfolio:theme-ready") {
         frame.current?.contentWindow?.postMessage({ type: "portfolio:theme", theme: themeRef.current }, origin);
       }
@@ -409,6 +417,10 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
         // The app itself confirmed it handled the demo hand-off. This is the only
         // signal that justifies telling the visitor the pre-fill happened.
         onPreviewState("confirmed");
+        if (reportedConfirmation.current !== currentFrame) {
+          reportedConfirmation.current = currentFrame;
+          trackPreview("demo_confirmed");
+        }
         requestDemo();
         requestTheme();
       }
@@ -417,21 +429,35 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
     requestTheme();
     requestDemo();
     return () => { window.removeEventListener("message", receive); window.clearInterval(handshake); };
-  }, [project.id, url, near, attempt, onPreviewState]);
+  }, [project.id, url, near, attempt, onPreviewState, trackPreview]);
   const changeTheme = (next: Theme) => {
+    trackPreview("theme_changed", next);
     setTheme(next);
     setAppliedTheme(next);
     if (url) frame.current?.contentWindow?.postMessage({ type: "portfolio:theme", theme: next }, new URL(url).origin);
+  };
+  const changeDevice = (next: DevicePreview) => {
+    trackPreview("device_changed", next);
+    onSurfaceChange("app");
+    onDeviceChange(next);
+  };
+  const changeSurface = (next: Exclude<ProjectSurface, "app">) => {
+    trackPreview("surface_changed", next);
+    onSurfaceChange(next);
   };
   if (!url) return <div className="preview-empty" role="note">
     <span className="preview-empty-icon" aria-hidden="true"><Smartphone size={22} /></span>
     <strong>Preparing the preview…</strong>
   </div>;
-  const liveFrame = !near ? <div className="connected-preview-frame" aria-hidden="true" /> : <iframe ref={frame} key={`${project.id}-${attempt}`} title={`${project.name} live Web app`} src={url} onLoad={() => {
+  const liveFrame = !near ? <div className="connected-preview-frame" aria-hidden="true" /> : <iframe ref={frame} key={`${project.id}-${attempt}`} title={`${project.name} live Web app`} src={url} onLoad={event => {
     // The load event proves the frame fetched something, nothing more. A demo
     // hand-off is only reported once the app itself acknowledges it.
     loaded.current = true;
     onPreviewState("loaded");
+    if (reportedLoad.current !== event.currentTarget) {
+      reportedLoad.current = event.currentTarget;
+      trackPreview("frame_loaded");
+    }
     const origin = new URL(url).origin;
     frame.current?.contentWindow?.postMessage({ type: "portfolio:theme", theme: themeRef.current }, origin);
     const demoMessage = portfolioDemoMessageFor(project.id);
@@ -443,16 +469,16 @@ const ConnectedSourcePreview = memo(function ConnectedSourcePreview({ project, d
     <div className="connected-preview-bar">
       <div className="preview-bar-actions">
         <div className="app-theme-controls" role="group" aria-label="Live app appearance">
-          <button aria-pressed={theme === "light"} onClick={() => changeTheme("light")}><Sun size={13} />Light</button>
-          <button aria-pressed={theme === "dark"} onClick={() => changeTheme("dark")}><Moon size={13} />Dark</button>
+          <button data-analytics-id="preview-theme-light" aria-pressed={theme === "light"} onClick={() => changeTheme("light")}><Sun size={13} />Light</button>
+          <button data-analytics-id="preview-theme-dark" aria-pressed={theme === "dark"} onClick={() => changeTheme("dark")}><Moon size={13} />Dark</button>
         </div>
         <div className="preview-device-row"><div className="viewport-switcher" role="group" aria-label="Preview device and native extensions">
-          {devices.map(value => <button className={`viewport-option viewport-option-${value}`} key={value} aria-pressed={surface === "app" && device === value} onClick={() => { onSurfaceChange("app"); onDeviceChange(value); }}><PreviewDeviceIcon device={value} />{deviceNames[value]}</button>)}
-          {nativeSurfaces.includes("widget") && <button className="viewport-option viewport-option-widget" aria-pressed={surface === "widget"} onClick={() => onSurfaceChange("widget")}><span className="preview-device-icon" aria-hidden="true"><LayoutDashboard size={16} /></span>Widget</button>}
-          {nativeSurfaces.includes("watch") && <button className="viewport-option viewport-option-watch" aria-pressed={surface === "watch"} onClick={() => onSurfaceChange("watch")}><span className="preview-device-icon" aria-hidden="true"><Watch size={16} /></span>Watch</button>}
-        </div><a className="preview-open-web viewport-option-desktop" href={url} target="_blank" rel="noreferrer" title={`Open the ${project.name} Web app in a new tab`}><PreviewDeviceIcon device="desktop" />{deviceNames.desktop}<ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span></a></div>
+          {devices.map(value => <button data-analytics-id={`preview-device-${value}`} className={`viewport-option viewport-option-${value}`} key={value} aria-pressed={surface === "app" && device === value} onClick={() => changeDevice(value)}><PreviewDeviceIcon device={value} />{deviceNames[value]}</button>)}
+          {nativeSurfaces.includes("widget") && <button data-analytics-id="preview-surface-widget" className="viewport-option viewport-option-widget" aria-pressed={surface === "widget"} onClick={() => changeSurface("widget")}><span className="preview-device-icon" aria-hidden="true"><LayoutDashboard size={16} /></span>Widget</button>}
+          {nativeSurfaces.includes("watch") && <button data-analytics-id="preview-surface-watch" className="viewport-option viewport-option-watch" aria-pressed={surface === "watch"} onClick={() => changeSurface("watch")}><span className="preview-device-icon" aria-hidden="true"><Watch size={16} /></span>Watch</button>}
+        </div><a data-analytics-id="preview-open-web" className="preview-open-web viewport-option-desktop" href={url} target="_blank" rel="noreferrer" title={`Open the ${project.name} Web app in a new tab`} onClick={() => trackPreview("open_full_web")}><PreviewDeviceIcon device="desktop" />{deviceNames.desktop}<ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span></a></div>
         <div className="preview-bar-tools">
-          {surface === "app" && <button className="preview-reload" onClick={() => setAttempt(value => value + 1)}><RotateCcw size={13} />Reload</button>}
+          {surface === "app" && <button data-analytics-id="preview-reload" className="preview-reload" onClick={() => { trackPreview("reload"); setAttempt(value => value + 1); }}><RotateCcw size={13} />Reload</button>}
         </div>
       </div>
     </div>
@@ -494,10 +520,21 @@ const GuidePanel = memo(function GuidePanel({ project, previewState }: { project
   const section = guide[guideMode];
   const answerLink = response?.tab ? guide[response.tab].link : undefined;
   const selectTab = (mode: ProjectGuideTab) => {
+    trackPortfolioEvent("project_guide", { feature: "project_guide", project_id: project.id, action: "select_tab", mode });
     setGuideMode(mode);
     setResponse(null);
   };
-  const ask = (question: string) => setResponse(projectGuideAnswer(project.id, question));
+  const ask = (question: string, mode: "suggested" | "typed") => {
+    const answer = projectGuideAnswer(project.id, question);
+    trackPortfolioEvent("project_guide", {
+      feature: "project_guide",
+      project_id: project.id,
+      action: "ask",
+      mode,
+      result: answer.topic ? "matched" : "unmatched",
+    });
+    setResponse(answer);
+  };
 
   return <aside className="guide-panel" id="guide" aria-label="AI project guide">
     <div className="guide-live-head"><Avatar active={false} /><div className="guide-live-copy"><strong>AI project guide</strong><span>Project walkthroughs and prepared answers</span></div></div>
@@ -516,7 +553,7 @@ const GuidePanel = memo(function GuidePanel({ project, previewState }: { project
       selectTab(tab.id);
       event.currentTarget.querySelector<HTMLButtonElement>(`#guide-tab-${tab.id}`)?.focus({ preventScroll: true });
     }}>
-      {projectGuideTabs.map(({ id, label }) => <button key={id} id={`guide-tab-${id}`} type="button" role="tab"
+      {projectGuideTabs.map(({ id, label }) => <button key={id} id={`guide-tab-${id}`} data-analytics-id={`guide-tab-${id}`} type="button" role="tab"
         aria-controls="guide-tab-panel" aria-selected={guideMode === id} tabIndex={guideMode === id ? 0 : -1}
         onClick={() => selectTab(id)}>{label}</button>)}
     </div>
@@ -526,23 +563,23 @@ const GuidePanel = memo(function GuidePanel({ project, previewState }: { project
         <p>{section.summary}</p>
         <GuideDetails details={section.details} ordered={guideMode === "architecture"} />
         {section.evidence && <p className="guide-source-note"><FileCheck2 size={15} aria-hidden="true" />{section.evidence}</p>}
-        {section.link && <p className="guide-evidence-link"><a href={section.link.href}>{section.link.label}</a></p>}
+        {section.link && <p className="guide-evidence-link"><a data-analytics-id={`guide-evidence-${guideMode}`} href={section.link.href}>{section.link.label}</a></p>}
       </section>
     </div>
     <section className="guide-interactive" aria-labelledby="guide-interactive-title">
       <div className="guide-interactive-heading"><strong id="guide-interactive-title">Ask the project guide</strong><span>Choose a question or type your own in English. The guide uses prepared answers about this project.</span></div>
       <div className="guide-actions" aria-label="Suggested questions">
-        {guideQuestions.map(({ id, label }) => <button key={id} type="button" aria-pressed={response?.topic === id}
-          className={response?.topic === id ? "active" : ""} onClick={() => ask(label)}>{label}</button>)}
+        {guideQuestions.map(({ id, label }) => <button key={id} data-analytics-id={`guide-suggested-${id}`} type="button" aria-pressed={response?.topic === id}
+          className={response?.topic === id ? "active" : ""} onClick={() => ask(label, "suggested")}>{label}</button>)}
       </div>
       <form className="chat-form" onSubmit={event => {
         event.preventDefault();
         if (!input.trim()) return;
-        ask(input.trim());
+        ask(input.trim(), "typed");
         setInput("");
       }}>
         <input value={input} maxLength={500} onChange={event => setInput(event.target.value)} placeholder="Ask about this project…" aria-label="Question for the project guide" />
-        <button disabled={!input.trim()} type="submit" aria-label="Send question"><Send size={16} /></button>
+        <button data-analytics-id="guide-send-question" disabled={!input.trim()} type="submit" aria-label="Send question"><Send size={16} /></button>
       </form>
       <div aria-live="polite" aria-atomic="true">
         {response && <div className="guide-context-card guide-answer-card">
@@ -551,7 +588,7 @@ const GuidePanel = memo(function GuidePanel({ project, previewState }: { project
             <p>{response.text}</p>
             {response.details && <GuideDetails details={response.details} ordered={response.topic === "data-flow"} />}
             {response.evidence && <p className="guide-source-note"><FileCheck2 size={15} aria-hidden="true" />{response.evidence}</p>}
-            {answerLink && <p className="guide-evidence-link"><a href={answerLink.href}>{answerLink.label}</a></p>}
+            {answerLink && <p className="guide-evidence-link"><a data-analytics-id="guide-answer-evidence" href={answerLink.href}>{answerLink.label}</a></p>}
           </div>
         </div>}
       </div>
@@ -1523,7 +1560,7 @@ function Architecture() {
 function FinalCallToAction() {
   return <section className="final-cta" aria-labelledby="final-cta-title">
     <div><div className="section-eyebrow"><ArrowUpRight size={14} />Let’s talk</div><h2 id="final-cta-title">Let’s build something <em>reliable.</em></h2><p>I’m interested in full-stack, applied AI, AI-enabled development and quality-focused engineering roles.</p></div>
-    <div className="final-cta-actions"><a className="final-cta-primary" href={emailUrl}><Mail size={19} /><span>Email me</span><ArrowUpRight size={17} /></a><div className="final-cta-secondary"><a href={contactUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14} /></a><a href={githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} /></a></div></div>
+    <div className="final-cta-actions"><a data-analytics-id="footer-contact-email" className="final-cta-primary" href={emailUrl}><Mail size={19} /><span>Email me</span><ArrowUpRight size={17} /></a><div className="final-cta-secondary"><a data-analytics-id="footer-contact-linkedin" href={contactUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14} /></a><a data-analytics-id="footer-contact-github" href={githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} /></a></div></div>
   </section>;
 }
 
@@ -1596,8 +1633,8 @@ function LinkedInReviewsCarousel() {
     <div className="linkedin-carousel-toolbar">
       <div><span className="linkedin-carousel-kicker"><BrandLogo brand="linkedin" />LinkedIn recommendations</span></div>
       <div className="linkedin-carousel-controls">
-        <button type="button" className="linkedin-carousel-button" onClick={() => move(-1)} aria-label="Previous recommendation"><ArrowLeft size={17} /></button>
-        <button type="button" className="linkedin-carousel-button" onClick={() => move(1)} aria-label="Next recommendation"><ArrowRight size={17} /></button>
+        <button data-analytics-id="recommendation-previous" type="button" className="linkedin-carousel-button" onClick={() => move(-1)} aria-label="Previous recommendation"><ArrowLeft size={17} /></button>
+        <button data-analytics-id="recommendation-next" type="button" className="linkedin-carousel-button" onClick={() => move(1)} aria-label="Next recommendation"><ArrowRight size={17} /></button>
       </div>
     </div>
     <div
@@ -1614,24 +1651,25 @@ function LinkedInReviewsCarousel() {
       <div className="linkedin-carousel-track">
         {extendedReviews.map((review, index) => {
           const isClone = index < reviewCount || index >= reviewCount * 2;
-          return <article className="linkedin-review-card" key={`${review.id}-${index}`} aria-hidden={isClone || undefined} aria-roledescription="slide" aria-label={`${(index % reviewCount) + 1} of ${reviewCount}`}>
+          const reviewNumber = index % reviewCount + 1;
+          return <article className="linkedin-review-card" key={`${review.id}-${index}`} aria-hidden={isClone || undefined} aria-roledescription="slide" aria-label={`${reviewNumber} of ${reviewCount}`}>
             <div className="linkedin-review-author">
-              <a href={review.href} target="_blank" rel="noreferrer" tabIndex={isClone ? -1 : undefined} aria-label={`Open ${review.name}'s LinkedIn profile`}>
+              <a data-analytics-id={`recommendation-profile-${reviewNumber}`} href={review.href} target="_blank" rel="noreferrer" tabIndex={isClone ? -1 : undefined} aria-label={`Open ${review.name}'s LinkedIn profile`}>
                 <img loading="lazy" decoding="async" className="linkedin-review-avatar" src={review.photo} alt={`${review.name}'s LinkedIn profile photo`} />
               </a>
               <div className="linkedin-review-author-copy">
-                <a className="linkedin-review-name" href={review.href} target="_blank" rel="noreferrer" tabIndex={isClone ? -1 : undefined}>{review.name}</a>
+                <a data-analytics-id={`recommendation-profile-name-${reviewNumber}`} className="linkedin-review-name" href={review.href} target="_blank" rel="noreferrer" tabIndex={isClone ? -1 : undefined}>{review.name}</a>
                 <span className="linkedin-review-role">{review.role}</span>
                 <span className="linkedin-review-meta">{review.date} · {review.relationship}</span>
               </div>
             </div>
             <p className="linkedin-review-quote">{review.excerpt}</p>
-            <a className="linkedin-review-more" href={recommendationsUrl} target="_blank" rel="noreferrer" tabIndex={isClone ? -1 : undefined} aria-label={`Read ${review.name}'s full recommendation on my LinkedIn profile`}>Read full recommendation <ArrowUpRight size={14} /></a>
+            <a data-analytics-id={`recommendation-read-full-${reviewNumber}`} className="linkedin-review-more" href={recommendationsUrl} target="_blank" rel="noreferrer" tabIndex={isClone ? -1 : undefined} aria-label={`Read ${review.name}'s full recommendation on my LinkedIn profile`}>Read full recommendation <ArrowUpRight size={14} /></a>
           </article>;
         })}
       </div>
     </div>
-    <div className="linkedin-carousel-footer"><div className="linkedin-carousel-dots" role="tablist" aria-label="Choose recommendation"><span className="sr-only">Choose recommendation</span>{linkedInReviews.map((review, index) => <button type="button" key={review.id} role="tab" aria-selected={activeIndex === index} aria-label={`Show recommendation ${index + 1}: ${review.name}`} onClick={() => { const viewport = viewportRef.current; const step = stepSize(); if (viewport && step) viewport.scrollTo({ left: (reviewCount + index) * step, behavior: "smooth" }); }}><span /></button>)}</div></div>
+    <div className="linkedin-carousel-footer"><div className="linkedin-carousel-dots" role="tablist" aria-label="Choose recommendation"><span className="sr-only">Choose recommendation</span>{linkedInReviews.map((review, index) => <button data-analytics-id={`recommendation-select-${index + 1}`} type="button" key={review.id} role="tab" aria-selected={activeIndex === index} aria-label={`Show recommendation ${index + 1}: ${review.name}`} onClick={() => { const viewport = viewportRef.current; const step = stepSize(); if (viewport && step) viewport.scrollTo({ left: (reviewCount + index) * step, behavior: "smooth" }); }}><span /></button>)}</div></div>
   </div>;
 }
 
@@ -1680,7 +1718,12 @@ export default function Home() {
     }, delay));
     return () => timers.forEach(timer => window.clearTimeout(timer));
   }, []);
-  const chooseProject = (id: Project["id"]) => {
+  const chooseProject = (id: Project["id"], mode: "project_rail" | "hero_project" | "hero_workspace") => {
+    trackPortfolioEvent(mode === "hero_workspace" ? "project_workspace_opened" : "project_selected", {
+      feature: "projects",
+      project_id: id,
+      mode,
+    });
     if (id !== activeId) {
       setSurface("app");
       setPreviewState("idle");
@@ -1688,11 +1731,14 @@ export default function Home() {
     setActiveId(id);
     try { sessionStorage.setItem("portfolio:project", id); } catch { /* private mode: selection just is not remembered */ }
   };
-  const explore = (id = activeId) => { chooseProject(id); document.getElementById("workspace")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); };
+  const explore = (id?: Project["id"]) => {
+    chooseProject(id ?? activeId, id ? "hero_project" : "hero_workspace");
+    document.getElementById("workspace")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  };
   return <div className="site-shell" id="top">
-    <a className="skip-link" href="#workspace">Skip to the live projects</a>
+    <a data-analytics-id="skip-to-projects" className="skip-link" href="#workspace">Skip to the live projects</a>
     <div className="reading-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
-    <header className="site-header"><a className="wordmark" href="#top"><span className="wordmark-avatar"><img className="wordmark-photo" src="/images/andrei-tekhtelev-avatar-240.webp" alt="" aria-hidden="true" /><span className="wordmark-presence" /></span><span className="wordmark-name">ANDREI<br /><b>TEKHTELEV</b></span></a><span className="header-role" aria-label="Full-stack engineer, agentic workflows, applied AI, quality engineering"><span className="header-role-item">FULL-STACK ENGINEER</span><span className="header-role-divider" aria-hidden="true" /><span className="header-role-item">AGENTIC WORKFLOWS</span><span className="header-role-divider" aria-hidden="true" /><span className="header-role-item">APPLIED AI</span><span className="header-role-divider" aria-hidden="true" /><span className="header-role-item">QUALITY ENGINEERING</span></span><nav className="header-contact" aria-label="Contact links"><a href={contactUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><BrandLogo brand="linkedin" /><span>LinkedIn</span></a><a href={emailUrl} aria-label="Email Andrei" title="Email Andrei"><Mail size={20} strokeWidth={2.1} aria-hidden="true" /><span>Email</span></a><a href={phoneUrl} aria-label="Call Andrei" title="Call Andrei"><Phone size={20} strokeWidth={2.1} aria-hidden="true" /><span>Call</span></a><a href={githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><BrandLogo brand="github" /><span>GitHub</span></a></nav><PauseOffscreen /></header>
+    <header className="site-header"><a data-analytics-id="header-back-to-top" className="wordmark" href="#top"><span className="wordmark-avatar"><img className="wordmark-photo" src="/images/andrei-tekhtelev-avatar-240.webp" alt="" aria-hidden="true" /><span className="wordmark-presence" /></span><span className="wordmark-name">ANDREI<br /><b>TEKHTELEV</b></span></a><span className="header-role" aria-label="Full-stack engineer, agentic workflows, applied AI, quality engineering"><span className="header-role-item">FULL-STACK ENGINEER</span><span className="header-role-divider" aria-hidden="true" /><span className="header-role-item">AGENTIC WORKFLOWS</span><span className="header-role-divider" aria-hidden="true" /><span className="header-role-item">APPLIED AI</span><span className="header-role-divider" aria-hidden="true" /><span className="header-role-item">QUALITY ENGINEERING</span></span><nav className="header-contact" aria-label="Contact links"><a data-analytics-id="header-contact-linkedin" href={contactUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><BrandLogo brand="linkedin" /><span>LinkedIn</span></a><a data-analytics-id="header-contact-email" href={emailUrl} aria-label="Email Andrei" title="Email Andrei"><Mail size={20} strokeWidth={2.1} aria-hidden="true" /><span>Email</span></a><a data-analytics-id="header-contact-phone" href={phoneUrl} aria-label="Call Andrei" title="Call Andrei"><Phone size={20} strokeWidth={2.1} aria-hidden="true" /><span>Call</span></a><a data-analytics-id="header-github" href={githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><BrandLogo brand="github" /><span>GitHub</span></a></nav><PauseOffscreen /></header>
     <main>
     <section className="intro" aria-labelledby="hero-title">
       <div className="intro-main">
@@ -1704,11 +1750,11 @@ export default function Home() {
       </div>
       <HeroExplore onExplore={explore} Logo={ProjectLogo} onTourCycle={() => setHeroAnimationCycle((cycle) => cycle + 1)} />
     </section>
-    <NearSection id="stack-compare" section={StackCompareTeaser} />
     <NearSection id="technical-challenge" section={ChallengeTeaser} />
     <NearSection id="performance-lab" section={PerformanceLabTeaser} />
+    <NearSection id="stack-compare" section={StackCompareTeaser} />
     <section className="workspace-section" id="workspace" aria-labelledby="lab-heading"><div className="workspace-section-heading"><div><div className="section-eyebrow section-eyebrow-prominent"><Layers3 size={14} aria-hidden="true" />Projects</div><h2 id="lab-heading">Explore my <em>projects.</em></h2><p className="workspace-heading-note">Products built for real users and teams—from the first workflow to a reliable production handoff.</p></div></div>
-      <nav className="project-rail" aria-label="Choose a live project">{projects.map(item => <button key={item.id} aria-pressed={activeId === item.id} onClick={() => chooseProject(item.id)}><ProjectLogo id={item.id} /><span className="project-copy"><strong>{item.name}</strong><small>{item.summary}</small></span></button>)}</nav>
+      <nav className="project-rail" aria-label="Choose a live project">{projects.map(item => <button key={item.id} data-analytics-id={`project-select-${item.id}`} aria-pressed={activeId === item.id} onClick={() => chooseProject(item.id, "project_rail")}><ProjectLogo id={item.id} /><span className="project-copy"><strong>{item.name}</strong><small>{item.summary}</small></span></button>)}</nav>
       <div className="workspace"><section className="workbench" aria-label="Live application preview"><ConnectedSourcePreview project={project} device={device} surface={surface} onDeviceChange={setDevice} onSurfaceChange={setSurface} onPreviewState={handlePreviewState} /></section><GuidePanel key={project.id} project={project} previewState={surface === "app" ? previewState : null} /></div>
     </section>
     {/* Temporarily hidden: AI with guardrails / Fun & magic sections. */}
