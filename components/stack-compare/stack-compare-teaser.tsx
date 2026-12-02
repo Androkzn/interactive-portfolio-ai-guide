@@ -128,8 +128,8 @@ export function StackCompareTeaser() {
           <div className={`${styles.panel} ${styles.parity}`}>
             <strong>100%</strong>
             <span>
-              <b>UI + functional parity</b>
-              <small>The same screens and product behavior were reproduced exactly within the defined migration scope.</small>
+              <b>UI and functional parity</b>
+              <small>Shared product and technical contracts defined what both apps had to preserve.</small>
             </span>
           </div>
 
