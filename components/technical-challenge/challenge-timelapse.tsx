@@ -628,6 +628,10 @@ export function ChallengeTimelapse() {
     const stage = rootRef.current;
     const button = playControl.current;
     if (!atDeadline || playing || !stage || !button) return;
+    if (focusPlayback.current) {
+      focusPlayback.current = false;
+      button.focus({ preventScroll: true });
+    }
 
     let armed = false;
     let cancelled = false;
@@ -745,9 +749,14 @@ export function ChallengeTimelapse() {
               {playing ? <Pause size={17} aria-hidden="true" /> : atCheckpoint ? <ArrowRight size={17} aria-hidden="true" /> : ended ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
               {playLabel}
             </button>}
-            <button type="button" className={styles.ghost} aria-pressed={opening} onClick={open} disabled={opening}>Opening</button>
-            <button type="button" className={styles.ghost} aria-pressed={atDeadline} onClick={() => pauseAt(DEADLINE)}><Flag size={15} aria-hidden="true" />At the deadline</button>
-            <button type="button" className={styles.ghost} aria-pressed={atBonusResult} onClick={() => pauseAt(BONUS_RESULT)}>Bonus result</button>
+            {!atDeadline && <>
+              <button type="button" className={styles.ghost} aria-pressed={opening} onClick={open} disabled={opening}>Opening</button>
+              <button type="button" className={styles.ghost} onClick={(event) => {
+                focusPlayback.current = event.currentTarget.matches(":focus-visible");
+                pauseAt(DEADLINE);
+              }}><Flag size={15} aria-hidden="true" />At the deadline</button>
+              <button type="button" className={styles.ghost} aria-pressed={atBonusResult} onClick={() => pauseAt(BONUS_RESULT)}>Bonus result</button>
+            </>}
           </div>
         </div>
       </header>
