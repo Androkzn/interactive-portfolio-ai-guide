@@ -55,7 +55,7 @@ export default function Page() {
 
         <section className={styles.hero} aria-labelledby="challenge-title">
           <p className={styles.eyebrow}>Technical challenge · AI Coding on the Clock</p>
-          <h1 id="challenge-title">One hour to ship an AI product. <em>Then a bonus hour to prove it.</em></h1>
+          <h1 id="challenge-title">One hour to ship an AI product. <em>A bonus hour to harden it.</em></h1>
           <p className={styles.lede}>
             A client brief, a folder of product documents, and not enough time to do all of it. Anyone can paste a brief like
             this into an AI and get a demo. This page shows what I did instead — step by step, with roughly how long each step

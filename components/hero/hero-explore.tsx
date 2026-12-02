@@ -8,7 +8,7 @@ import type { Project } from "@/lib/content";
 import { AngularLogo, AstroLogo, ClaudeLogo, CodexLogo, CursorLogo, GaugeIcon, IonicLogo, NextLogo, PhoneIcon, ReactLogo, SpringLogo, StopwatchIcon } from "./hero-explore-art";
 import styles from "./hero-explore.module.css";
 
-/** Rows in the order the spotlight visits them: stack compare, race, challenge, projects. */
+/** Rows in the order the spotlight visits them: stack compare, challenge, race, projects. */
 const ROWS = 4;
 const PROJECTS_ROW = 3;
 
@@ -141,20 +141,20 @@ export function HeroExplore({ onExplore, Logo, onTourCycle }: Props) {
         </span>
         {clock(0)}
       </a>
-      <a ref={(element) => { rowRefs.current[1] = element; }} href="#performance-lab" className={styles.race} {...row(1)}>
-        <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<GaugeIcon /></span>
-        <span><strong>Watch two performance challenges</strong><small>First diagnose and optimize an unexpectedly slow Astro product. Then make a faithful Next.js rebuild meet that result.</small>
-          <span className={styles.stack} aria-label="Astro to Next.js">
-            <span className={styles.chip}><AstroLogo />Astro</span><span className={styles.to} aria-hidden="true">→</span><span className={styles.chip}><NextLogo />Next.js</span>
-          </span>
-        </span>
-        {clock(1)}
-      </a>
-      <a ref={(element) => { rowRefs.current[2] = element; }} href="#technical-challenge" className={styles.challenge} {...row(2)}>
+      <a ref={(element) => { rowRefs.current[1] = element; }} href="#technical-challenge" className={styles.challenge} {...row(1)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<StopwatchIcon /><span className={styles.done}><Check size={10} strokeWidth={3.6} /></span></span>
         <span><strong>Ship an AI product in one hour</strong><small>Choose an opening move and replay the decisions, tests and results.</small>
           <span className={styles.stack} aria-label="Built with Claude Code, Codex and Cursor">
             <span className={styles.chip}><ClaudeLogo />Claude Code</span><span className={styles.chip}><CodexLogo />Codex</span><span className={styles.chip}><CursorLogo />Cursor</span>
+          </span>
+        </span>
+        {clock(1)}
+      </a>
+      <a ref={(element) => { rowRefs.current[2] = element; }} href="#performance-lab" className={styles.race} {...row(2)}>
+        <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<GaugeIcon /></span>
+        <span><strong>Watch two performance challenges</strong><small>First diagnose and optimize an unexpectedly slow Astro product. Then make a faithful Next.js rebuild meet that result.</small>
+          <span className={styles.stack} aria-label="Astro to Next.js">
+            <span className={styles.chip}><AstroLogo />Astro</span><span className={styles.to} aria-hidden="true">→</span><span className={styles.chip}><NextLogo />Next.js</span>
           </span>
         </span>
         {clock(2)}

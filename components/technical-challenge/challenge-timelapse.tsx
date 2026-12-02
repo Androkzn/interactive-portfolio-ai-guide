@@ -502,7 +502,7 @@ function OpeningMove({ showCue, reminder, onReminderChange, onStart, onLoopChang
           </div>
         </div>}
         {move === "docs" && <div className={styles.reveal} data-result="start">
-          <p><b>Good move. Specification-driven development.</b> I turned the brief into a spec, decided how to test each requirement, and had the agents build against it.</p>
+          <p><b>Good move. Challenge accepted.</b> I used specification-driven development. I planned the acceptance tests, then had the agents build against the spec.</p>
         </div>}
         {finished && move === "fallback" && <div className={styles.reveal} data-result="draw">
           <p><b>Draw by repetition.</b> The backup keeps answering. Without an agreed answer to check against, you spend three hours chasing the same inconsistencies.</p>
@@ -520,10 +520,11 @@ function DeadlineCard() {
   });
   return (
     <article className={`${styles.card} ${styles.deadlineCard}`}>
-      <p className={styles.cardMeta}><span className={styles.kind}>Deadline</span> Final full run before time ran out</p>
-      <h3 className={styles.cardTitle}>Time’s up</h3>
-      <p className={styles.score}>{runs.afterCommit.pass}<span> / {runs.afterCommit.total}</span></p>
-      <p className={styles.did}>I submitted the first commit with five minutes left. Three questions still varied by model.</p>
+      <p className={styles.cardMeta}><span className={styles.kind}>Timed submission</span> First commit · minute 55</p>
+      <h3 className={styles.cardTitle}>Core build submitted on time</h3>
+      <p className={styles.did}>I implemented and tested the core requirements, including document-backed chat, provider fallback and usage tracking. The first commit included 76 automated tests.</p>
+      <p className={styles.beatScore}><b>{runs.afterCommit.pass} / {runs.afterCommit.total}</b> Final live eval before the cutoff · three vendors</p>
+      <p className={styles.did}>The eval exposed a recurring edge case. Some models answered the literal question and skipped details the brief required.</p>
       <figure className={`${styles.artifact} ${styles.excerpt}`}>
         <figcaption><b>Evidence</b> <span>{runs.afterCommit.label} · Original eval across three vendors</span></figcaption>
         <pre>{remaining.join("\n")}</pre>
@@ -536,7 +537,7 @@ function BonusCard() {
   return (
     <article className={styles.card} data-kind="bonus">
       <p className={styles.cardMeta}><span className={styles.kind}>Bonus hour</span> Three vendors</p>
-      <h3 className={styles.cardTitle}>A fix, then a tougher test</h3>
+      <h3 className={styles.cardTitle}>Close gaps and cover edge cases</h3>
       <dl className={`${styles.stats} ${styles.bonusScores}`}>
         <div><dt>Original eval</dt><dd><b>{runs.allGreen.pass}</b>/{runs.allGreen.total}</dd></div>
         <div><dt>Stricter eval</dt><dd><b>{runs.final.pass}</b>/{runs.final.total}</dd></div>
@@ -662,12 +663,11 @@ export function ChallengeTimelapse() {
 
   const inChallenge = chapter.hour === 1;
   const inLoop = opening && loopClock !== "idle";
-  const flagFell = atDeadline || !inChallenge;
-  const timeLeft = flagFell ? 0 : Math.ceil((60 - snap.minuteOfHour) * 60);
+  const timeLeft = atDeadline || !inChallenge ? 0 : Math.ceil((60 - snap.minuteOfHour) * 60);
   const timeUsed = atCheckpoint || chapter.hour === 3 ? HOUR_SECONDS : Math.floor(snap.minuteOfHour * 60);
-  const clockStatus = atDeadline ? "Flag fell" : atBonusResult ? "Bonus complete" : inChallenge ? "60-minute challenge" : chapter.hour === 2 ? "Bonus hour" : "After the sprint";
+  const clockStatus = atDeadline ? "First hour complete" : atBonusResult ? "Bonus complete" : inChallenge ? "60-minute challenge" : chapter.hour === 2 ? "Bonus hour" : "After the sprint";
   const clockNote = atDeadline ? "Submission cutoff" : !atBonusResult && chapter.hour !== 3 ? "Replay timings are approximate" : null;
-  const playLabel = playing ? "Pause" : atDeadline ? "Continue to bonus hour" : atBonusResult ? "Watch what came next" : ended ? "Replay" : seconds > 0 ? "Resume replay" : "Play the 1-minute replay";
+  const playLabel = playing ? "Pause" : atDeadline ? "See bonus-hour improvements" : atBonusResult ? "Watch what came next" : ended ? "Replay" : seconds > 0 ? "Resume replay" : "Play the 1-minute replay";
 
   return (
     <section ref={rootRef} className={styles.stage} data-hour={chapter.hour} data-deadline={atDeadline || undefined} data-loop={inLoop || undefined} aria-label="AI Coding on the Clock replay">
@@ -676,7 +676,7 @@ export function ChallengeTimelapse() {
           <p className={styles.kicker}><span className={styles.rec} data-on={playing || undefined} aria-hidden="true" />NimbusStack · AI Coding on the Clock</p>
           {inLoop ? <FallbackClock finished={loopClock === "finished"} /> : <>
             <div className={styles.chessClock}>
-              <ClockReadout label="Time left" seconds={timeLeft} active={playing && inChallenge} fallen={flagFell} />
+              <ClockReadout label="Time left" seconds={timeLeft} active={playing && inChallenge} />
               <ClockReadout label={inChallenge ? "Elapsed" : "Bonus elapsed"} seconds={timeUsed} active={playing && chapter.hour === 2} />
             </div>
             <div className={styles.clockStatus}>
@@ -762,7 +762,7 @@ export function ChallengeTimelapse() {
         </div>
       )}
       <p className="sr-only" aria-live="polite">
-        {atDeadline ? `Deadline. ${runs.afterCommit.pass} of ${runs.afterCommit.total} eval checks passing.` : atBonusResult ? `Bonus hour complete. ${runs.final.pass} of ${runs.final.total} checks passing on the stricter eval.` : !opening ? `${chapter.title} Decision. ${chapter.decision} Result. ${chapter.result}` : ""}
+        {atDeadline ? `Core build submitted on time. ${runs.afterCommit.pass} of ${runs.afterCommit.total} eval checks passing.` : atBonusResult ? `Bonus hour complete. ${runs.final.pass} of ${runs.final.total} checks passing on the stricter eval.` : !opening ? `${chapter.title} Decision. ${chapter.decision} Result. ${chapter.result}` : ""}
       </p>
     </section>
   );
