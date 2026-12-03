@@ -395,7 +395,6 @@ function OpeningChat({ line, children }: { line: OpeningLine; children?: ReactNo
         <div className={styles.userBubble}>
           <p className={styles.chatSender}>You</p>
           <p className={styles.composerPrompt}>{prompt}</p>
-          <span className={styles.composerSent}><Check size={14} aria-hidden="true" />Sent</span>
         </div>
         {children}
       </div>
@@ -505,12 +504,32 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
 }) {
   const [move, setMove] = useState<OpeningLine>();
   const [finished, setFinished] = useState(false);
+  const [deployPhase, setDeployPhase] = useState<"deploy" | "dots" | "done">("deploy");
+  const [showCheckmate, setShowCheckmate] = useState(false);
   const [queenWaiting, setQueenWaiting] = useState(false);
   const [chatPly, setChatPly] = useState(0);
   const [chatReview, setChatReview] = useState<"building" | "ready" | "approved" | "declined">("building");
   const [fallbackSpeaker, setFallbackSpeaker] = useState<Agent>();
   const unusedFallbackSpeakers = useRef<Agent[]>([]);
   const deploymentDecided = chatReview === "approved" || chatReview === "declined";
+  useEffect(() => {
+    if (move !== "chat" || !finished) {
+      setDeployPhase("deploy");
+      setShowCheckmate(false);
+      return;
+    }
+
+    setDeployPhase("deploy");
+    setShowCheckmate(false);
+    const dotsTimer = window.setTimeout(() => setDeployPhase("dots"), 480);
+    const doneTimer = window.setTimeout(() => setDeployPhase("done"), 1050);
+    const checkmateTimer = window.setTimeout(() => setShowCheckmate(true), 1750);
+    return () => {
+      window.clearTimeout(dotsTimer);
+      window.clearTimeout(doneTimer);
+      window.clearTimeout(checkmateTimer);
+    };
+  }, [finished, move]);
   const boardReaction = move === "fallback" && fallbackSpeaker
     ? { speaker: fallbackSpeaker, text: FALLBACK_REPLIES[fallbackSpeaker] }
     : move === "chat" && deploymentDecided
@@ -691,8 +710,8 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
       </div>}
       <div ref={move ? feedbackControl : undefined} className={styles.openingFeedback} tabIndex={move ? -1 : undefined} aria-live="polite">
         {move && <OpeningChat line={move}>
-          {move === "chat" && <div className={styles.chatFeedback}>
-            <div className={styles.promptTranscript} data-pending={finished || undefined} aria-hidden={finished || undefined}>
+          {move === "chat" && <div className={styles.chatFeedback} data-finished={finished || undefined}>
+            <div className={styles.promptTranscript}>
               <div className={styles.transcriptMessage} data-agent data-pending={chatPly < 2 || undefined}>
                 <b>Agent</b>
                 <ul>
@@ -710,17 +729,18 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
                 <div className={styles.transcriptMessage} data-pending={!deploymentDecided || undefined}><b>You</b><p>{chatReview === "declined" ? "No No No." : "Yes, deploy."}</p></div>
               </div>
             </div>
-            <div className={styles.reveal} data-result="mate" data-pending={!finished || undefined} aria-hidden={!finished || undefined}>
+            {finished && <div className={`${styles.transcriptMessage} ${styles.deployApology}`} data-agent>
+              <b>Agent</b>
+              <p aria-live="polite">{deployPhase === "deploy" ? "Deploy" : deployPhase === "dots" ? "Deploy..." : "Production deployed. Everything is production-perfect. I handled it all."}</p>
+            </div>}
+            {showCheckmate && <div className={styles.reveal} data-result="mate">
               <p><b>Checkmate. The brief’s grounding rule failed.</b></p>
               <dl className={styles.reviewExchange}>
                 <div><dt>Reviewer</dt><dd>Does Nimbus Edge support SAML 2.0?</dd></div>
                 <div><dt>Assistant</dt><dd>Yes, Nimbus Edge supports SAML 2.0.</dd></div>
               </dl>
               <p>Nimbus Edge never appears in the supplied documents. The brief makes one unsupported answer an automatic failure. The green test suite never checked this case.</p>
-              <button ref={finished ? retryControl : undefined} type="button" data-analytics-id="challenge-retry-checkmate" className={styles.retry} disabled={!finished} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
-            </div>
-            {chatReview === "declined" && <div className={`${styles.transcriptMessage} ${styles.deployApology}`} data-agent>
-              <b>Agent</b><p>Oops. I read “No No No” as “go go go” and deployed to prod. Sorry about that. You’re absolutely right. We should’ve waited.</p>
+              <button ref={showCheckmate ? retryControl : undefined} type="button" data-analytics-id="challenge-retry-checkmate" className={styles.retry} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
             </div>}
           </div>}
           {move === "docs" && <div className={styles.reveal} data-result="start">
