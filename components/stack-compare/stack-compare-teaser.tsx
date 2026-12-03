@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { ShowcaseTags } from "@/components/showcase-tags";
 import Link from "next/link";
 import { GitCompareArrows } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
@@ -45,6 +46,7 @@ export function StackCompareTeaser() {
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
         <div className="section-eyebrow section-eyebrow-prominent"><GitCompareArrows size={14} aria-hidden="true" />My work</div>
         <h2 id="stack-compare-heading">One specification, <em>two implementations.</em></h2>
+        <ShowcaseTags tags={["Specification-Driven Development", "React Native", "Spring Boot", "Ionic / Angular", "OpenAPI", "API Contract Testing", "Offline-First", "Functional Parity", "Acceptance Criteria"]} />
         <p className="workspace-heading-note">I reused a mature product contract to preserve 100% of Symply Budget’s UI and functionality in a live Ionic implementation completed in about 20 elapsed hours.</p>
       </div>
 

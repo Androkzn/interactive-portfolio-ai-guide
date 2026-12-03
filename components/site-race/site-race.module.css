@@ -36,7 +36,7 @@
 .key { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--mark); vertical-align: 1px; }
 .star { color: var(--race-ink); }
 
-/* Just what the race does: the measured numbers are in the result block above it. */
+/* The live controls sit above the measured results. */
 .head { width: 100%; max-width: none; }
 .kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: #d9d7ff; font: 700 var(--text-meta)/1.4 var(--font-code); letter-spacing: .07em; text-transform: uppercase; }
 .title { margin: 12px 0 0; font-size: clamp(2.6rem, 5.6vw, 5.1rem); line-height: .95; letter-spacing: -.05em; }
@@ -312,6 +312,11 @@
 .challengeRow { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
 .challengeRow input { min-width: 0; min-height: 54px; padding: 0 16px; color: var(--race-ink); border: 1px solid #3c4a57; border-radius: 14px; background: #0c1013; font-size: 1rem; }
 .challengeRow input::placeholder { color: #6e7a83; }
+.challengeRow input[aria-invalid="true"] { border-color: #ff9d91; }
+.challengeCheck { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-height: 1.45em; margin-top: 8px; font-size: var(--text-small); }
+.challengeCheck p { line-height: 1.45; }
+.challengeCheck p[data-status="invalid"] { color: #ffb9ae; }
+.challengeCheck button { border: 0; background: none; color: var(--challenger); padding: 0; text-decoration: underline; cursor: pointer; font: inherit; }
 
 @media (max-width: 900px) {
   .challenge { grid-template-columns: 1fr; }

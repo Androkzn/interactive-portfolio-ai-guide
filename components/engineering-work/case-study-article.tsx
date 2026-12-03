@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowDown, ArrowLeft, ArrowUpRight, FileCheck2, Mail, Phone, Scale, ShieldQuestion } from "lucide-react";
+import { CaseBackLink } from "@/components/case-back-link";
+import { ArrowDown, ArrowLeft, ArrowUpRight, FileCheck2, Mail, Scale, ShieldQuestion } from "lucide-react";
 import {
   CaseStudy,
   checkStatusLabels,
@@ -9,8 +10,8 @@ import {
   sourceKindLabels,
   verificationStatusLabels,
 } from "@/lib/engineering-work";
-import { PauseOffscreen } from "@/components/pause-offscreen";
-import { contactUrl, emailUrl, githubUrl, phoneUrl } from "@/lib/site-links";
+import { PortfolioHeader } from "@/components/portfolio-header";
+import { emailUrl } from "@/lib/site-links";
 
 const backHref = "/#engineering-work";
 const backLabel = "Back to engineering work";
@@ -28,29 +29,12 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
     // contentinfo landmark roles — inside <main> they demote to generic.
     <div className="case-page" id="top">
       <a className="skip-link" href="#case-problem">Skip to the case study</a>
-      <header className="case-page-header" data-analytics-feature="site_header">
-        <Link className="wordmark" href="/" data-analytics-id="home_wordmark">
-          <span className="wordmark-avatar">
-            <img className="wordmark-photo" src="/images/andrei-tekhtelev-avatar-240.webp" alt="" aria-hidden="true" />
-            <span className="wordmark-presence" />
-          </span>
-          <span className="wordmark-name">ANDREI<br /><b>TEKHTELEV</b></span>
-        </Link>
-        <nav className="header-contact" aria-label="Contact links">
-          <a href={contactUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn" data-analytics-id="contact_linkedin"><img className="brand-logo brand-logo-linkedin" src="/images/brand/linkedin.svg" alt="" aria-hidden="true" /><span>LinkedIn</span></a>
-          <a href={emailUrl} aria-label="Email Andrei" title="Email Andrei" data-analytics-id="contact_email"><Mail size={20} strokeWidth={2.1} aria-hidden="true" /><span>Email</span></a>
-          <a href={phoneUrl} aria-label="Call Andrei" title="Call Andrei" data-analytics-id="contact_call"><Phone size={20} strokeWidth={2.1} aria-hidden="true" /><span>Call</span></a>
-          <a href={githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub" data-analytics-id="open_github"><img className="brand-logo brand-logo-github" src="/images/brand/github.svg" alt="" aria-hidden="true" /><span>GitHub</span></a>
-        </nav>
-        <PauseOffscreen />
-      </header>
+      <PortfolioHeader />
 
       <main data-analytics-feature="engineering_case_study">
         <article className="case-article">
         <div className="case-intro">
-          <Link className="case-back-link" href={backHref} data-analytics-id="back_to_engineering_work_intro">
-            <ArrowLeft size={15} aria-hidden="true" />{backLabel}
-          </Link>
+          <CaseBackLink href={backHref} analyticsId="back_to_engineering_work_intro" />
           <span className="case-category">{study.category}</span>
           <h1 className="case-title">{study.title}</h1>
           <p className="case-lede">{study.lede}</p>

@@ -2,19 +2,20 @@
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ComponentType } from "react";
-import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bot, Braces, Check, ClipboardCheck, Code2, CornerDownLeft, DatabaseZap, Download, FileCheck2, Layers3, LayoutDashboard, LockKeyhole, Mail, MonitorCog, Moon, Phone, Play, RotateCcw, SearchCheck, Send, ShieldCheck, Smartphone, Sparkles, Sun, TabletSmartphone, WandSparkles, Watch } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bot, Braces, Check, ClipboardCheck, Code2, CornerDownLeft, DatabaseZap, FileCheck2, Layers3, LayoutDashboard, LockKeyhole, Mail, MonitorCog, Moon, Play, RotateCcw, SearchCheck, Send, ShieldCheck, Smartphone, Sparkles, Sun, TabletSmartphone, WandSparkles, Watch } from "lucide-react";
 import { DEFAULT_PROJECT_ID, DevicePreview, Project, projectById, projects } from "@/lib/content";
 import { guideQuestions, projectGuideAnswer, projectGuides, projectGuideTabs, type GuideAnswer, type GuideSection, type ProjectGuideTab } from "@/lib/project-guide";
 import { acceptsPreviewMessage, createPortfolioSessionId, deviceWidths, portfolioDemoMessageFor } from "@/lib/preview";
 import { trackPortfolioEvent } from "@/lib/portfolio-analytics";
-import { PauseOffscreen } from "@/components/pause-offscreen";
+import { PortfolioHeader } from "@/components/portfolio-header";
 import { DeviceStatusBar } from "@/components/device-preview/device-status-bar";
 import { HeroExplore } from "@/components/hero/hero-explore";
 import { EngineeringWorkSection } from "@/components/engineering-work/engineering-work-section";
 import { PerformanceLabTeaser } from "@/components/site-race/performance-lab-teaser";
+import { queueChallengeInputCue } from "@/components/site-race/challenge-input-cue";
 import { StackCompareTeaser } from "@/components/stack-compare/stack-compare-teaser";
 import { ChallengeTeaser } from "@/components/technical-challenge/challenge-teaser";
-import { contactUrl, emailUrl, githubUrl, phoneUrl, recommendationsUrl } from "@/lib/site-links";
+import { contactUrl, emailUrl, githubUrl, recommendationsUrl } from "@/lib/site-links";
 
 const nearby = new Map<string, Promise<void>>();
 /** One promise per section id: settles once the element is within `margin` of the screen, or at once where that can't be watched. */
@@ -1683,6 +1684,18 @@ export default function Home() {
   const handlePreviewState = useCallback((state: PreviewState) => setPreviewState(state), []);
   const project = projectById(activeId);
   useEffect(() => {
+    // The prerendered CTA can be clicked before its section hydrates.
+    const handleChallengeLink = (event: MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target instanceof Element && event.target.closest("a[data-challenge-input-cue]")) {
+        queueChallengeInputCue();
+      }
+    };
+    document.addEventListener("click", handleChallengeLink, true);
+    return () => document.removeEventListener("click", handleChallengeLink, true);
+  }, []);
+
+  useEffect(() => {
     let frame = 0;
     const update = () => {
       cancelAnimationFrame(frame);
@@ -1738,7 +1751,7 @@ export default function Home() {
   return <div className="site-shell" id="top">
     <a data-analytics-id="skip-to-projects" className="skip-link" href="#workspace">Skip to the live projects</a>
     <div className="reading-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
-    <header className="site-header"><a data-analytics-id="header-back-to-top" className="wordmark" href="#top"><span className="wordmark-avatar"><img className="wordmark-photo" src="/images/andrei-tekhtelev-avatar-240.webp" alt="" aria-hidden="true" /><span className="wordmark-presence" /></span><span className="wordmark-name">ANDREI<br /><b>TEKHTELEV</b></span></a><span className="header-role" aria-label="Full-stack engineer, agentic workflows, applied AI, quality engineering"><span className="header-role-item">FULL-STACK ENGINEER</span><span className="header-role-divider" aria-hidden="true" /><span className="header-role-item">AGENTIC WORKFLOWS</span><span className="header-role-divider" aria-hidden="true" /><span className="header-role-item">APPLIED AI</span><span className="header-role-divider" aria-hidden="true" /><span className="header-role-item">QUALITY ENGINEERING</span></span><nav className="header-contact" aria-label="Contact links"><a data-analytics-id="header-contact-linkedin" href={contactUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><BrandLogo brand="linkedin" /><span>LinkedIn</span></a><a data-analytics-id="header-contact-email" href={emailUrl} aria-label="Email Andrei" title="Email Andrei"><Mail size={20} strokeWidth={2.1} aria-hidden="true" /><span>Email</span></a><a data-analytics-id="header-contact-phone" href={phoneUrl} aria-label="Call Andrei" title="Call Andrei"><Phone size={20} strokeWidth={2.1} aria-hidden="true" /><span>Call</span></a><a data-analytics-id="header-github" href={githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><BrandLogo brand="github" /><span>GitHub</span></a><a className="header-resume" data-analytics-id="header-download-resume" href="/resume.pdf" download="Andrei-Tekhtelev-Resume.pdf" aria-label="Download Resume (PDF)" title="Download Resume (PDF)"><Download size={18} aria-hidden="true" /><span className="resume-label">Download Resume</span><span className="resume-compact" aria-hidden="true">Resume</span></a></nav><PauseOffscreen /></header>
+    <PortfolioHeader home />
     <main>
     <section className="intro" aria-labelledby="hero-title">
       <div className="intro-main">
@@ -1753,7 +1766,12 @@ export default function Home() {
     <NearSection id="technical-challenge" section={ChallengeTeaser} />
     <NearSection id="performance-lab" section={PerformanceLabTeaser} />
     <NearSection id="stack-compare" section={StackCompareTeaser} />
-    <section className="workspace-section" id="workspace" aria-labelledby="lab-heading"><div className="workspace-section-heading"><div><div className="section-eyebrow section-eyebrow-prominent"><Layers3 size={14} aria-hidden="true" />Projects</div><h2 id="lab-heading">Explore my <em>projects.</em></h2><p className="workspace-heading-note">Products built for real users and teams—from the first workflow to a reliable production handoff.</p></div></div>
+    <section className="workspace-section" id="workspace" aria-labelledby="lab-heading">
+      <div className="workspace-section-heading">
+        <div className="section-eyebrow section-eyebrow-prominent"><Layers3 size={14} aria-hidden="true" />Projects</div>
+        <h2 id="lab-heading">Explore my <em>projects.</em></h2>
+        <p className="workspace-heading-note">Products built for real users and teams—from the first workflow to a reliable production handoff.</p>
+      </div>
       <nav className="project-rail" aria-label="Choose a live project">{projects.map(item => <button key={item.id} data-analytics-id={`project-select-${item.id}`} aria-pressed={activeId === item.id} onClick={() => chooseProject(item.id, "project_rail")}><ProjectLogo id={item.id} /><span className="project-copy"><strong>{item.name}</strong><small>{item.summary}</small></span></button>)}</nav>
       <div className="workspace"><section className="workbench" aria-label="Live application preview"><ConnectedSourcePreview project={project} device={device} surface={surface} onDeviceChange={setDevice} onSurfaceChange={setSurface} onPreviewState={handlePreviewState} /></section><GuidePanel key={project.id} project={project} previewState={surface === "app" ? previewState : null} /></div>
     </section>

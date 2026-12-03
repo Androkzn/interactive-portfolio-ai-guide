@@ -1,3 +1,5 @@
+import type { ShowcaseTagName } from "./showcase-tags";
+
 // Editorial source of truth for the "Selected engineering work" section and the
 // three case-study pages.
 //
@@ -393,6 +395,7 @@ export type EngineeringWorkCard = {
   category: string;
   title: string;
   description: string;
+  tags: readonly ShowcaseTagName[];
   contribution: string;
   decision: string;
   /**
@@ -469,6 +472,7 @@ export const engineeringWorkCards: EngineeringWorkCard[] = [
     title: "Building the social layer at Step.",
     description:
       "I helped build Circles and the Movement Feed, connecting mobile experiences with an event-driven backend for memberships, invitations, posts, comments, and reactions.",
+    tags: ["Event-Driven Architecture", "iOS", "Idempotency", "Access Control", "Feed Reconciliation", "Backfill"],
     contribution: "Product implementation across iOS and backend, with shared contracts and release planning.",
     decision:
       "Keep access rules on the backend and make feed updates resilient to duplicate or missed events.",
@@ -485,6 +489,7 @@ export const engineeringWorkCards: EngineeringWorkCard[] = [
     title: "AI coaching in production.",
     description:
       "I helped build AI coaching features with contextual retrieval, streaming responses, and tool use. One key change was moving retrieval out of conversations that did not need it.",
+    tags: ["LLM Tool Calling", "On-Demand Retrieval", "Streaming", "Output Validation", "Latency Optimization"],
     contribution: "AI integration, backend and client delivery, output validation, and performance investigation.",
     decision: "Use retrieval as a tool instead of an unconditional step on every message.",
     signal: {
@@ -500,6 +505,7 @@ export const engineeringWorkCards: EngineeringWorkCard[] = [
     title: "Testing the agents that review engineering plans.",
     description:
       "I built a structured review workflow and regression cases from real failures in AI-assisted planning. The goal was to check what the reviewers actually catch—not just whether they produce convincing feedback.",
+    tags: ["Agent Evals", "Regression Testing", "Review Rubrics", "Reusable Skills", "Test Fixtures"],
     contribution: "Review protocol, reusable skills, evaluation cases, and verification rules.",
     decision: "Turn recurring review failures into regression cases instead of adding untested prompt rules.",
     signal: {

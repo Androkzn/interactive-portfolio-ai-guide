@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Layers3 } from "lucide-react";
 import { engineeringWorkCards } from "@/lib/engineering-work";
+import { ShowcaseTags } from "@/components/showcase-tags";
 
 /**
  * "Selected engineering work" — the one section of concrete engineering work on
@@ -28,6 +29,7 @@ export function EngineeringWorkSection() {
           <article className="engineering-work-card" key={card.id} aria-labelledby={`engineering-work-${card.id}`}>
             <span className="engineering-work-category">{card.category}</span>
             <h3 className="engineering-work-card-title" id={`engineering-work-${card.id}`}>{card.title}</h3>
+            <ShowcaseTags tags={card.tags} dark />
             <p className="engineering-work-card-summary">{card.description}</p>
             <dl className="engineering-work-facts">
               <div className="engineering-work-fact">

@@ -6,12 +6,13 @@ import { trackPortfolioEvent } from "@/lib/portfolio-analytics";
 import type { LaneId, MarkName, RaceCaps, RaceLink, RacePageId, RaceProfile } from "@/packages/contracts/src/site-race";
 import { CHALLENGER_LANE, LANE_PRESETS, RACE_PAGES, RACE_PRESETS } from "@/packages/contracts/src/site-race";
 import { frameAt, idleRace, lanesOf, pendingLanes, resultOf, useRace, verdictFinal, type LaneState, type RaceRequest, type RaceState } from "@/lib/site-race/use-race";
-import { REPORT_ID, setupKey, setupOf } from "@/lib/site-race/reports";
+import { REPORT_ID, setupKey, setupOf, SITE_RACE_API } from "@/lib/site-race/reports";
 import { formatValue, kb, ms, weightCensored, type Round, type Side, type Verdict } from "@/lib/site-race/scoring";
 import { laneOf, leaderOf, type Duel, type RaceResult } from "@/lib/site-race/standings";
 import { RaceScorecard, UnderTheHood, useVisualProgress } from "./race-insights";
 import { capSeconds, FullPageLine, PatienceWhy } from "./patience";
 import { finishTime, isCapped, laneClock, laneIdentity, stoppedLoading, toneClass, useClock, usePrefersReducedMotion, type LaneIdentity } from "./race-shared";
+import { takeChallengeInputCue } from "./challenge-input-cue";
 import styles from "./site-race.module.css";
 
 const MARKS: { name: MarkName; label: string }[] = [
@@ -146,15 +147,24 @@ function matchupKicker(duel: Duel, identity: (id: LaneId) => LaneIdentity): stri
   return MATCHUP_TEXT[duel.id].kicker;
 }
 
+type ChallengeCheck = { input: string } & (
+  | { status: "ready"; url: string }
+  | { status: "invalid" | "unavailable"; message: string }
+);
+
 export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   const { state, runLive, runReplay, openReport, show, stop } = useRace();
   const reduced = usePrefersReducedMotion();
   const [challenge, setChallenge] = useState("");
+  const [challengeCheck, setChallengeCheck] = useState<ChallengeCheck | null>(null);
+  const [challengeCheckAttempt, setChallengeCheckAttempt] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [scrub, setScrub] = useState<number | null>(null);
   const [replaying, setReplaying] = useState(false);
   const [revealed, setRevealed] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
+  const challengeInputRef = useRef<HTMLInputElement>(null);
+  const challengeCueRequested = useRef(false);
   const progressRef = useRef<HTMLDivElement>(null);
   const focusRaceOnStart = useRef(false);
   const stateRef = useRef(state);
@@ -168,6 +178,13 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   const [matchup, setMatchup] = useState<Duel["id"]>("challenge");
 
   const racing = state.status === "connecting" || state.status === "racing";
+  const challengeInput = challenge.trim();
+  const currentChallengeCheck = challengeCheck?.input === challengeInput ? challengeCheck : null;
+  const readyChallenge = currentChallengeCheck?.status === "ready" ? currentChallengeCheck.url : null;
+  const challengeFeedback = !challengeInput ? ""
+    : !currentChallengeCheck ? "Checking the website…"
+    : currentChallengeCheck.status === "ready" ? "Ready to compare."
+    : currentChallengeCheck.message;
   const now = useClock(racing || replaying);
   const pending = pendingLanes(state);
   const final = verdictFinal(state);
@@ -226,6 +243,76 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   const progress = useVisualProgress(state);
 
   useEffect(() => { stateRef.current = state; }, [state]);
+
+  useEffect(() => {
+    if (!challengeInput) return;
+    const controller = new AbortController();
+    const query = new URLSearchParams({ url: challengeInput });
+    const unavailable = "The website check is unavailable right now. Try again.";
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch(`${SITE_RACE_API}/validate?${query}`, { signal: controller.signal, cache: "no-store" });
+        const result = await response.json() as { ok?: boolean; url?: string; message?: string } | null;
+        if (controller.signal.aborted) return;
+
+        if (response.ok && result?.ok === true && typeof result.url === "string" && result.url) {
+          setChallengeCheck({ input: challengeInput, status: "ready", url: result.url });
+        } else if (result?.ok === false && typeof result.message === "string" && result.message) {
+          const status = response.status === 429 || response.status >= 500 ? "unavailable" : "invalid";
+          setChallengeCheck({ input: challengeInput, status, message: result.message });
+        } else {
+          setChallengeCheck({ input: challengeInput, status: "unavailable", message: unavailable });
+        }
+      } catch {
+        if (!controller.signal.aborted) setChallengeCheck({ input: challengeInput, status: "unavailable", message: unavailable });
+      }
+    }, 300);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [challengeInput, challengeCheckAttempt]);
+
+  useEffect(() => {
+    const input = challengeInputRef.current;
+    if (!input) return;
+    challengeCueRequested.current ||= takeChallengeInputCue();
+    if (!challengeCueRequested.current || window.location.hash !== "#challenge-your-website") return;
+
+    let animation: Animation | undefined;
+    let observer: IntersectionObserver | undefined;
+    const highlight = () => {
+      observer?.disconnect();
+      challengeCueRequested.current = false;
+      const color = getComputedStyle(input).getPropertyValue("--challenger").trim();
+      const ring = `0 0 0 3px ${color}`;
+      const clear = `0 0 0 0 transparent`;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      animation = input.animate(
+        reduceMotion ? [{ boxShadow: ring }, { boxShadow: ring }]
+          : [{ boxShadow: clear }, { boxShadow: ring, offset: 0.25 }, { boxShadow: clear }],
+        { duration: 1700, easing: "ease-out" },
+      );
+    };
+    const frame = window.requestAnimationFrame(() => {
+      // The initial hash targets the form, whose field can sit below the fold on a short screen.
+      input.scrollIntoView({ behavior: "instant", block: "center" });
+      if (typeof IntersectionObserver === "undefined") {
+        highlight();
+        return;
+      }
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio >= 0.95) highlight();
+      }, { threshold: 0.95 });
+      observer.observe(input);
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      animation?.cancel();
+    };
+  }, []);
 
   useEffect(() => {
     const attempt = raceAttempt.current;
@@ -398,9 +485,9 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   // original → optimized experiment remains available from the main race above.
   const startChallenge = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!challenge.trim()) return;
+    if (racing || !readyChallenge) return;
     focusRaceOnStart.current = true;
-    void start({ a: LANE_PRESETS.c, b: LANE_PRESETS.b, [CHALLENGER_LANE]: challenge.trim() }, "external");
+    void start({ a: LANE_PRESETS.c, b: LANE_PRESETS.b, [CHALLENGER_LANE]: readyChallenge }, "external");
   };
 
   const tLabel = scrub === null ? null : `${(scrub / 1000).toFixed(2)} s`;
@@ -420,18 +507,13 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
     : stepNow?.doing;
 
   return (
-    <section ref={sectionRef} data-analytics-feature="performance_race" className={styles.race} aria-labelledby="site-race-title" id="race">
-      {/* The measured numbers live in the result block above (results.tsx); this head only says what the race does. */}
+    <section ref={sectionRef} data-analytics-feature="performance_race" className={styles.race} aria-labelledby="site-race-title" id="race" tabIndex={-1}>
       <div className={styles.head}>
         <p className={styles.kicker}><Gauge size={14} aria-hidden="true" /> Live race · real Chrome on Cloudflare&apos;s edge</p>
         <h2 id="site-race-title" className={styles.title}>
           Race it <span className={styles.toneNext}>yourself.</span>
         </h2>
-        <p className={styles.lede}>
-          Three Chrome sessions on Cloudflare open the three builds at the same moment, on the same device profile and
-          connection. A against B shows the optimization; C against B is a one-sample live head-to-head. The published
-          Challenge 2 gate is decided separately from repeated home/mobile medians and timing metrics only.
-        </p>
+        <p className={styles.lede}>Run all three builds side by side in cloud Chrome on the same device and connection.</p>
       </div>
 
       <div className={styles.controls}>
@@ -520,15 +602,44 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
         </>
       )}
 
-      <form id="challenge-your-website" className={styles.challenge} aria-labelledby="challenge-your-website-title" onSubmit={startChallenge}>
+      <form id="challenge-your-website" className={styles.challenge} aria-labelledby="challenge-your-website-title" onSubmit={startChallenge} tabIndex={-1}>
         <div>
           <p className={styles.kicker}><Swords size={14} aria-hidden="true" /> Exploratory round</p>
-          <h3 id="challenge-your-website-title">Bonus: test another public site</h3>
-          <p>This comparison is separate from the controlled experiment above because the content is no longer identical. It uses the same browser profile and scoring to race the optimized Next.js build, the optimized Astro build and the public site you enter.</p>
+          <h3 id="challenge-your-website-title">Compare your site</h3>
+          <p>Race your homepage against the optimized Astro and Next.js builds on the selected device.</p>
         </div>
-        <div className={styles.challengeRow}>
-          <input value={challenge} onChange={(event) => setChallenge(event.target.value)} placeholder="your-site.com" inputMode="url" autoComplete="url" aria-label="Website to race" maxLength={300} disabled={racing} />
-          <button type="submit" data-analytics-id="race-start-external" className={styles.startButton} disabled={racing || !challenge.trim()}><Flag size={16} aria-hidden="true" /> Run comparison</button>
+        <div>
+          <div className={styles.challengeRow}>
+            <input
+              ref={challengeInputRef}
+              value={challenge}
+              onChange={(event) => {
+                const input = event.currentTarget.value;
+                if (input.trim() !== challengeInput) setChallengeCheck(null);
+                setChallenge(input);
+              }}
+              placeholder="your-site.com"
+              inputMode="url"
+              autoComplete="url"
+              aria-label="Website to race"
+              aria-describedby="challenge-url-feedback"
+              aria-invalid={currentChallengeCheck?.status === "invalid" || undefined}
+              maxLength={300}
+              disabled={racing}
+            />
+            <button type="submit" data-analytics-id="race-start-external" className={styles.startButton} disabled={racing || !readyChallenge}><Flag size={16} aria-hidden="true" /> Run comparison</button>
+          </div>
+          <div className={styles.challengeCheck}>
+            <p id="challenge-url-feedback" role="status" data-status={currentChallengeCheck?.status}>
+              {challengeFeedback}
+            </p>
+            {currentChallengeCheck?.status === "unavailable" && (
+              <button type="button" disabled={racing} onClick={() => {
+                setChallengeCheck(null);
+                setChallengeCheckAttempt((attempt) => attempt + 1);
+              }}>Check again</button>
+            )}
+          </div>
         </div>
       </form>
       {offerScores && resultsOpen && result && !boardSeen && (() => {

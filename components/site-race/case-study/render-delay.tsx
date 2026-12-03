@@ -93,7 +93,6 @@ export function RenderDelay() {
       <p className={styles.featureKicker}><Crosshair size={14} aria-hidden="true" /> The main finding</p>
       <h3 id="render-delay-title">{RENDER_DELAY.title}</h3>
 
-      {/* Two beats, each text beside its own figure: the hints and the LCP phases, then the cause and the trace. */}
       <div className={styles.featureGrid}>
         <div className={styles.featureText}>
           <p>{hints.intro}</p>
@@ -103,22 +102,25 @@ export function RenderDelay() {
           <p>{hints.outro}</p>
         </div>
         <PhaseBar />
+      </div>
+
+      <div className={styles.traceBeat}>
         <div className={styles.featureText}>
           <p>{RENDER_DELAY.cause}</p>
           <p>{RENDER_DELAY.proof}</p>
         </div>
         <TraceChart />
-      </div>
 
-      <div className={styles.featureFix}>
-        <div>
-          <h4>Fix</h4>
-          <ul className={styles.ticks}>{RENDER_DELAY.fix.map((line) => <li key={line}>{line}</li>)}</ul>
-        </div>
-        <div>
-          <h4>Result</h4>
-          <div className={styles.results}>
-            {RENDER_DELAY.result.map((f) => <p key={f.label} className={styles.stat}><b>{f.value}</b> <span>{f.label}</span></p>)}
+        <div className={styles.featureFix}>
+          <div>
+            <h4>Fix</h4>
+            <ul className={styles.ticks}>{RENDER_DELAY.fix.map((line) => <li key={line}>{line}</li>)}</ul>
+          </div>
+          <div>
+            <h4>Result</h4>
+            <div className={styles.results}>
+              {RENDER_DELAY.result.map((f) => <p key={f.label} className={styles.stat}><b>{f.value}</b> <span>{f.label}</span></p>)}
+            </div>
           </div>
         </div>
       </div>

@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
-import type { CSSProperties } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent } from "react";
+import { PauseOffscreen } from "@/components/pause-offscreen";
 import styles from "./challenge-chessboard.module.css";
 
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const RANKS = [8, 7, 6, 5, 4, 3, 2, 1];
-const BACK_RANK = ["♜", "♞", "♝", "♛", "♚", "♝", "♞", "♜"];
-const PAWN_RANK = Array.from({ length: 8 }, () => "♟");
+const BACK_RANK = ["♜", "♞", "♝", "♛", "♚", "♝", "♞", "♜"] as const;
+const PAWN_RANK = Array.from({ length: 8 }, () => "♟" as const);
 const PIECE_ROWS = [
   { rank: 8, side: "black", pieces: BACK_RANK },
   { rank: 7, side: "black", pieces: PAWN_RANK },
@@ -19,12 +20,31 @@ export type OpeningLine = "chat" | "fallback" | "docs";
 type Move = { from: string; to: string; notation: string; capture?: boolean };
 
 const AGENTS = {
-  codex: { label: "Codex", logo: "openai" },
-  claude: { label: "Claude Code", logo: "anthropic" },
-  cursor: { label: "Cursor", logo: "cursor" },
+  codex: { label: "Codex", logo: "openai", reply: "Say the word. I’ve got a plan and a test for it." },
+  claude: { label: "Claude Code", logo: "claude", reply: "I’m ready. Want to write the winning spec?" },
+  copilot: { label: "Copilot", logo: "github-copilot", reply: "Waiting for your cue. We’ve got this." },
+  cursor: { label: "Cursor", logo: "cursor", reply: "Let’s win this. I already opened the repo." },
 } as const;
-type Agent = keyof typeof AGENTS;
-const AGENT_STARTS: Partial<Record<string, Agent>> = { c1: "codex", f1: "claude", g1: "cursor" };
+const PIECE_LINES = {
+  "♜": { kind: "rook", white: "I go in straight lines. Very little drama.", black: "Pick a file. I’ll block it." },
+  "♞": { kind: "knight", white: "Straight lines are a suggestion.", black: "Plot twist. I move in Ls." },
+  "♝": { kind: "bishop", white: "I like to look at things diagonally.", black: "I’m taking the scenic route." },
+  "♛": { kind: "queen", white: "Hey, what’s up? Need a second opinion?", black: "Hi. I’m the opinion you didn’t ask for." },
+  "♚": { kind: "king", white: "I’m calm. This is my calm face.", black: "Take your time. My queen won’t." },
+  "♟": { kind: "pawn", white: "Small pawn. Big promotion plans.", black: "Hey. The front line has perks, right?" },
+} as const;
+type PieceGlyph = keyof typeof PIECE_LINES;
+export type Agent = keyof typeof AGENTS;
+const AGENT_STARTS: Partial<Record<string, Agent>> = { b1: "copilot", c1: "codex", f1: "claude", g1: "cursor" };
+type BoardReaction = { speaker: Agent | "white-king"; text: string };
+type BoardResult = "mate" | "draw" | undefined;
+const PIECE_REPLY_MS = 4000;
+const ARROW_STEPS: Partial<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowDown: [0, -1],
+  ArrowUp: [0, 1],
+};
 
 const OPENINGS: Record<OpeningLine, readonly Move[]> = {
   chat: [
@@ -64,7 +84,7 @@ export const FALLBACK_OPENING_DURATION_MS = {
   reduced: REDUCED_MOTION_SETTLE_MS,
 };
 
-function pieceAt(square: string, glyph: string, side: "black" | "white", agent?: Agent) {
+function pieceAt(square: string, glyph: PieceGlyph, side: "black" | "white", agent?: Agent) {
   return { id: square, square, glyph, side, agent, rank: Number(square[1]), column: FILES.indexOf(square[0]), captured: false };
 }
 
@@ -78,9 +98,10 @@ const ENDGAME_PIECES = [
   pieceAt("e8", "♚", "black"), pieceAt("f2", "♛", "black"), pieceAt("g4", "♞", "black"),
   pieceAt("a6", "♟", "black"), pieceAt("g7", "♟", "black"),
   pieceAt("h1", "♚", "white"), pieceAt("b1", "♛", "white", "codex"),
-  pieceAt("a7", "♜", "white", "claude"), pieceAt("d1", "♜", "white", "cursor"),
-  pieceAt("a2", "♟", "white"), pieceAt("g2", "♟", "white"),
+  pieceAt("a7", "♜", "white", "claude"), pieceAt("d1", "♜", "white", "copilot"),
+  pieceAt("a2", "♟", "white", "cursor"), pieceAt("g2", "♟", "white"),
 ];
+export const FALLBACK_AGENTS = ENDGAME_PIECES.flatMap(({ agent }) => agent ? [agent] : []);
 
 function boardPosition(moves: readonly Move[], startingPieces: typeof STARTING_PIECES) {
   return moves.reduce((pieces, { from, to }) => pieces.map((piece) => {
@@ -91,46 +112,47 @@ function boardPosition(moves: readonly Move[], startingPieces: typeof STARTING_P
   }), startingPieces);
 }
 
-function MovePath({ move }: { move: Move }) {
-  const startX = FILES.indexOf(move.from[0]) + 0.5;
-  const startY = RANKS.indexOf(Number(move.from[1])) + 0.5;
-  const deltaX = FILES.indexOf(move.to[0]) + 0.5 - startX;
-  const deltaY = RANKS.indexOf(Number(move.to[1])) + 0.5 - startY;
-  const distance = Math.hypot(deltaX, deltaY);
-  const startInset = 0.08;
-  const endInset = 0.28;
-  const asPercentage = (squares: number) => `${squares / FILES.length * 100}%`;
+function moveTrail({ from, to }: Move) {
+  const startFile = FILES.indexOf(from[0]);
+  const startRank = Number(from[1]);
+  const fileDistance = FILES.indexOf(to[0]) - startFile;
+  const rankDistance = Number(to[1]) - startRank;
+  const files = Math.abs(fileDistance);
+  const ranks = Math.abs(rankDistance);
+  const knight = Math.min(files, ranks) === 1 && Math.max(files, ranks) === 2;
+  const steps = knight ? 3 : Math.max(files, ranks);
 
-  return (
-    <span
-      className={styles.movePath}
-      data-mate={move.notation.endsWith("#") || undefined}
-      style={{
-        left: asPercentage(startX + deltaX / distance * startInset),
-        top: asPercentage(startY + deltaY / distance * startInset),
-        width: asPercentage(distance - startInset - endInset),
-        "--move-angle": `${Math.atan2(deltaY, deltaX)}rad`,
-      } as CSSProperties}
-    />
-  );
+  return Array.from({ length: steps + 1 }, (_, step) => {
+    const fileStep = knight && files === 1 ? Number(step === steps) : Math.min(step, files);
+    const rankStep = knight && ranks === 1 ? Number(step === steps) : Math.min(step, ranks);
+    return `${FILES[startFile + Math.sign(fileDistance) * fileStep]}${startRank + Math.sign(rankDistance) * rankStep}`;
+  });
 }
 
 type ChessboardProps = {
   line: OpeningLine | undefined;
   waiting?: boolean;
+  paused?: boolean;
   awaitingApproval?: boolean;
+  reaction?: BoardReaction;
+  onPieceClick?: () => void;
   onApprovalReady?: () => void;
   onPly?: (ply: number) => void;
   onFinish?: () => void;
 };
 
-function OpeningBoard({ line, waiting = false, awaitingApproval, onApprovalReady, onPly, onFinish }: ChessboardProps) {
+function OpeningBoard({ line, waiting = false, paused = false, awaitingApproval, reaction, onPieceClick, onApprovalReady, onPly, onFinish }: ChessboardProps) {
   const moves = line ? OPENINGS[line] : NO_MOVES;
   const isEndgame = line === "fallback";
   const hasApprovalGate = line === "chat";
+  const waitingForMove = waiting && !line && !paused;
   const firstPlies = hasApprovalGate ? moves.length - 2 : moves.length;
   const [ply, setPly] = useState(0);
   const [settled, setSettled] = useState(false);
+  const [focusId, setFocusId] = useState<string>();
+  const [dialogue, setDialogue] = useState<{ id: string; result: BoardResult; announce: boolean; version: number }>();
+  const boardRef = useRef<HTMLDivElement>(null);
+  const helpId = useId();
   const advance = useEffectEvent((next: number) => {
     setPly(next);
     onPly?.(next);
@@ -143,7 +165,7 @@ function OpeningBoard({ line, waiting = false, awaitingApproval, onApprovalReady
     onFinish?.();
   });
   useEffect(() => {
-    if (moves.length === 0) return;
+    if (paused || moves.length === 0) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const moveInterval = line === "docs" ? 730 : MOVE_INTERVAL_MS;
     const finalSettle = line === "docs" ? 1220 : SETTLE_MS;
@@ -157,9 +179,9 @@ function OpeningBoard({ line, waiting = false, awaitingApproval, onApprovalReady
       timers.push(window.setTimeout(() => finish(), reducedMotion ? REDUCED_MOTION_SETTLE_MS : moveTime(moves.length - 1) + finalSettle));
     }
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [firstPlies, hasApprovalGate, line, moves]);
+  }, [firstPlies, hasApprovalGate, line, moves, paused]);
 
-  const playFinalMoves = hasApprovalGate && ply >= firstPlies && !awaitingApproval;
+  const playFinalMoves = !paused && hasApprovalGate && ply >= firstPlies && !awaitingApproval;
   const startsWithoutGate = awaitingApproval === undefined;
   useEffect(() => {
     if (!playFinalMoves) return;
@@ -176,51 +198,137 @@ function OpeningBoard({ line, waiting = false, awaitingApproval, onApprovalReady
 
   const played = moves.slice(0, ply);
   const last = played.at(-1);
-  const result = settled ? (line === "chat" ? "mate" : isEndgame ? "draw" : undefined) : undefined;
-  const caption = result === "mate" ? "Checkmate" : result === "draw" ? "Draw by repetition" : isEndgame ? "Perpetual check" : "Chess opening";
+  const trail = last ? moveTrail(last) : [];
+  const checkmate = hasApprovalGate && ply === moves.length;
+  const result: BoardResult = settled ? (checkmate ? "mate" : isEndgame ? "draw" : undefined) : undefined;
+  const pieces = boardPosition(played, isEndgame ? ENDGAME_PIECES : STARTING_PIECES);
+  const scriptedSpeaker = result && reaction && pieces.find((piece) => {
+    if (piece.captured) return false;
+    return reaction.speaker === "white-king"
+      ? piece.side === "white" && piece.glyph === "♚"
+      : piece.agent === reaction.speaker;
+  });
+  const manualSpeaker = dialogue && dialogue.result === result && pieces.find((piece) => piece.id === dialogue.id && !piece.captured);
+  const speaker = manualSpeaker || scriptedSpeaker;
+  const lines = speaker && PIECE_LINES[speaker.glyph];
+  const agent = speaker?.agent ? AGENTS[speaker.agent] : undefined;
+  const speech = speaker && lines ? {
+    speaker: speaker.agent ?? `${speaker.side}-${lines.kind}`,
+    side: speaker.side,
+    label: agent?.label ?? `${speaker.side === "white" ? "White" : "Black"} ${lines.kind}`,
+    text: manualSpeaker ? agent?.reply ?? lines[speaker.side] : reaction?.text,
+    column: FILES.indexOf(speaker.square[0]),
+    rank: Number(speaker.square[1]),
+  } : undefined;
+  const tabPiece = pieces.find((piece) => !piece.captured && piece.id === focusId)
+    ?? pieces.find((piece) => !piece.captured && piece.side === "white");
+
+  useEffect(() => {
+    if (!dialogue) return;
+    const timeout = window.setTimeout(() => setDialogue(undefined), PIECE_REPLY_MS);
+    const dismissOutside = (event: PointerEvent) => {
+      const target = event.target instanceof Element ? event.target.closest("button[data-square]") : null;
+      if (!target || !boardRef.current?.contains(target)) setDialogue(undefined);
+    };
+    document.addEventListener("pointerdown", dismissOutside, true);
+    return () => {
+      window.clearTimeout(timeout);
+      document.removeEventListener("pointerdown", dismissOutside, true);
+    };
+  }, [dialogue]);
+
+  const speak = (id: string, announce: boolean) => {
+    if (paused) return;
+    if (announce) onPieceClick?.();
+    setDialogue((current) => ({ id, result, announce, version: (current?.version ?? 0) + 1 }));
+  };
+
+  const moveFocus = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape" && manualSpeaker) {
+      setDialogue(undefined);
+      event.preventDefault();
+      return;
+    }
+    const step = ARROW_STEPS[event.key];
+    const square = event.target instanceof HTMLButtonElement ? event.target.dataset.square : undefined;
+    if (!step || !square) return;
+
+    event.preventDefault();
+    const column = FILES.indexOf(square[0]);
+    const rank = Number(square[1]);
+    const [dx, dy] = step;
+    const candidates = pieces.flatMap((piece) => {
+      if (piece.captured) return [];
+      const horizontal = FILES.indexOf(piece.square[0]) - column;
+      const vertical = Number(piece.square[1]) - rank;
+      const distance = horizontal * dx + vertical * dy;
+      const deviation = Math.abs(dx ? vertical : horizontal);
+      return distance > 0 ? [{ square: piece.square, distance, deviation }] : [];
+    });
+    candidates.sort((a, b) => a.deviation - b.deviation || a.distance - b.distance);
+    if (candidates[0]) event.currentTarget.querySelector<HTMLButtonElement>(`button[data-square="${candidates[0].square}"]`)?.focus({ preventScroll: true });
+  };
+
+  const caption = checkmate ? "Checkmate" : result === "draw" ? "Draw by repetition" : isEndgame ? "Perpetual check" : "Chess opening";
   const shownMoves = isEndgame ? played.slice(-2) : played;
   const notation = shownMoves.map(({ notation }) => notation).join(" ");
   return (
     <figure className={styles.figure} data-result={result}>
-      <div className={styles.frame} aria-hidden="true">
-        <div className={styles.board}>
+      <div className={styles.frame}>
+        <div ref={boardRef} className={styles.board} role="group" aria-label="Chess pieces" aria-describedby={helpId} onKeyDown={moveFocus}>
           {RANKS.flatMap((rank) => FILES.map((file, column) => {
             const square = `${file}${rank}`;
             const isTarget = last?.to === square;
             const danger = (result === "mate" && square === "e1") || (isTarget && last?.capture);
             const trace = danger ? "danger" : isTarget ? "target" : last?.from === square ? "origin" : undefined;
+            const trailStep = trail.indexOf(square);
+            const trailDelay = trailStep < 0 ? undefined : `${Math.round(260 * trailStep / (trail.length - 1))}ms`;
             return (
               <div
                 key={square}
                 className={styles.square}
+                aria-hidden="true"
                 data-dark={(rank + column) % 2 === 1 || undefined}
                 data-trace={trace}
-                style={{ gridArea: `${9 - rank} / ${column + 1}` }}
+                style={{ gridArea: `${9 - rank} / ${column + 1}`, "--landing-delay": isTarget ? trailDelay : undefined } as CSSProperties}
               >
-                {column === 0 && <span className={styles.rank}>{rank}</span>}
-                {rank === 1 && <span className={styles.file}>{file}</span>}
+                {trailDelay !== undefined && (
+                  <span key={ply} className={styles.trail} data-trail-step={trailStep} data-trail-square={square} data-trail-ply={ply} style={{ "--trail-delay": trailDelay } as CSSProperties} />
+                )}
               </div>
             );
           }))}
-          {last && <MovePath key={ply} move={last} />}
-          {boardPosition(played, isEndgame ? ENDGAME_PIECES : STARTING_PIECES).map(({ id, square, glyph, side, agent, rank, column, captured }) => {
+          {pieces.map(({ id, square, glyph, side, agent, rank, column, captured }) => {
             const travelX = (FILES.indexOf(square[0]) - column) * 100;
             const travelY = (rank - Number(square[1])) * 100;
-            const puzzled = waiting && !line && id === "d1";
+            const puzzled = waitingForMove && id === "d1";
+            const speaking = speaker?.id === id;
+            const panicked = scriptedSpeaker?.id === id && reaction?.speaker === "white-king";
             const pieceGlyph = `${glyph}\uFE0E`;
+            const name = `${side === "white" ? "White" : "Black"} ${PIECE_LINES[glyph].kind}`;
             return (
-              <span
+              <button
                 key={id}
+                type="button"
                 className={styles.piece}
+                aria-label={agent ? `${AGENTS[agent].label}, ${name.toLowerCase()} on ${square}` : `${name} on ${square}`}
+                aria-hidden={captured || undefined}
+                disabled={captured || paused}
+                tabIndex={tabPiece?.id === id ? 0 : -1}
+                data-square={captured ? undefined : square}
                 data-side={side}
                 data-active={(!captured && last?.to === square) || undefined}
                 data-captured={captured || undefined}
                 data-puzzled={puzzled || undefined}
+                data-speaking={speaking || undefined}
                 style={{
                   gridArea: `${9 - rank} / ${column + 1}`,
                   "--travel-x": `${travelX}%`,
                   "--travel-y": `${travelY}%`,
                 } as CSSProperties}
+                onFocus={() => setFocusId(id)}
+                onPointerEnter={(event) => { if (event.pointerType === "mouse") speak(id, false); }}
+                onClick={() => speak(id, true)}
               >
                 {agent ? (
                   <span className={styles.agentPiece} data-agent={agent} title={AGENTS[agent].label}>
@@ -228,21 +336,48 @@ function OpeningBoard({ line, waiting = false, awaitingApproval, onApprovalReady
                     <span className={styles.agentType}>{pieceGlyph}</span>
                   </span>
                 ) : puzzled ? (
-                  <>
-                    <span className={styles.puzzledQueen}>{pieceGlyph}</span>
-                    <span className={styles.queenQuestions} aria-hidden="true"><span>?</span><span>?</span><span>?</span></span>
-                  </>
-                ) : pieceGlyph}
-              </span>
+                  <span className={styles.puzzledQueen}>{pieceGlyph}</span>
+                ) : panicked ? <span className={styles.panickedKing}>{pieceGlyph}</span> : pieceGlyph}
+              </button>
             );
           })}
+          {waitingForMove && <>
+            <span className={styles.queenQuestions} aria-hidden="true"><span>?</span><span>?</span><span>?</span></span>
+            <PauseOffscreen />
+          </>}
+          {speech?.text && <p
+            key={manualSpeaker ? `piece-${dialogue?.version}` : "script"}
+            className={styles.reactionBubble}
+            aria-hidden="true"
+            data-speaker={speech.speaker}
+            data-side={speech.side}
+            data-interactive={manualSpeaker ? true : undefined}
+            data-align={speech.column < 3 ? "start" : speech.column > 4 ? "end" : undefined}
+            data-placement={speech.rank > 4 ? "below" : "above"}
+            style={{
+              "--speaker-position": (speech.column + 0.5) / FILES.length * 100,
+              "--speaker-edge": `${(speech.rank > 4 ? 9 - speech.rank : speech.rank) / RANKS.length * 100}%`,
+              "--piece-reply-time": manualSpeaker ? `${PIECE_REPLY_MS}ms` : undefined,
+            } as CSSProperties}
+          >
+            <span className={styles.reactionSpeaker}>{speech.label}</span>
+            <span>{speech.text}</span>
+          </p>}
+        </div>
+        <div className={styles.boardRanks} aria-hidden="true">
+          {RANKS.map((rank) => <span key={rank}>{rank}</span>)}
+        </div>
+        <div className={styles.boardFiles} aria-hidden="true">
+          {FILES.map((file) => <span key={file}>{file}</span>)}
         </div>
       </div>
       <figcaption className={styles.caption}>
         <span>{caption}</span>
         <b>{notation || (isEndgame ? "Black to move" : "White to move")}</b>
         {last && <span className="sr-only">Latest move from {last.from} to {last.to}.</span>}
-        <span className="sr-only">White pieces with AI logos represent Codex, Claude Code, and Cursor.</span>
+        <span className="sr-only">White pieces with AI logos represent Codex, Claude Code, Copilot, and Cursor.</span>
+        <span id={helpId} className="sr-only">Use the arrow keys to focus a piece and press Enter to hear it.</span>
+        <span className="sr-only" role="status">{speech?.text && (!manualSpeaker || dialogue?.announce) ? `${speech.label}: ${speech.text}` : ""}</span>
       </figcaption>
     </figure>
   );

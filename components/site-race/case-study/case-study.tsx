@@ -1,5 +1,7 @@
-import { Layers, ListChecks, Microscope, Stethoscope, Timer } from "lucide-react";
+import { Layers, Microscope, Timer } from "lucide-react";
 import { ALSO_FIXED, CACHING, CONTEXT, DIAGNOSIS, RESULT_TABLE, SECOND_ORDER, type Figure } from "@/lib/site-race/case-study";
+import { Disclosure } from "./disclosure";
+import { LabHeadlineMetrics } from "./lab-intro";
 import { RenderDelay } from "./render-delay";
 import styles from "./case-study.module.css";
 
@@ -25,13 +27,13 @@ function Stat({ figure }: { figure: Figure }) {
  */
 export function CaseStudy() {
   return (
-    <section className={styles.section} id="case-study" aria-labelledby="case-study-title">
+    <section className={styles.section} id="case-study" aria-labelledby="case-study-title" tabIndex={-1}>
       <p className={styles.eyebrow}><Microscope size={14} aria-hidden="true" /> Challenge 1 · Diagnose + optimize · A → B</p>
       <h2 id="case-study-title">Astro shipped little client JavaScript. The product was still slow.</h2>
       <p className={styles.lede}>{CONTEXT}</p>
+      <LabHeadlineMetrics />
 
-      <div className={styles.block}>
-        <h3 className={styles.subhead}><Stethoscope size={18} aria-hidden="true" /> Diagnosis before any fix</h3>
+      <Disclosure label="Diagnosis before any fix">
         <ol className={styles.diagnosis}>
           {DIAGNOSIS.map(({ title, body }, index) => (
             <li key={title}>
@@ -43,7 +45,7 @@ export function CaseStudy() {
             </li>
           ))}
         </ol>
-      </div>
+      </Disclosure>
 
       <RenderDelay />
 
@@ -51,34 +53,36 @@ export function CaseStudy() {
         <p className={styles.featureKicker}><Timer size={14} aria-hidden="true" /> Round 2</p>
         <h3 id="second-order-title">{SECOND_ORDER.title}</h3>
         <p className={styles.chapterLede}>{SECOND_ORDER.body}</p>
-        <ol className={styles.found}>
-          {SECOND_ORDER.found.map(({ title, body, figure }) => (
-            <li key={title}>
-              <h4>{title}</h4>
-              <p>{body}</p>
-              <Stat figure={figure} />
-            </li>
-          ))}
-        </ol>
         <p className={styles.outcome}><b>{SECOND_ORDER.result.value}</b> {SECOND_ORDER.result.label}</p>
+        <Disclosure label="What changed in round 2">
+          <ol className={styles.found}>
+            {SECOND_ORDER.found.map(({ title, body, figure }) => (
+              <li key={title}>
+                <h4>{title}</h4>
+                <p>{body}</p>
+                <Stat figure={figure} />
+              </li>
+            ))}
+          </ol>
+        </Disclosure>
       </article>
 
       <article className={styles.chapter} aria-labelledby="caching-title">
         <p className={styles.featureKicker}><Layers size={14} aria-hidden="true" /> Caching</p>
         <h3 id="caching-title">{CACHING.title}</h3>
         <p className={styles.chapterLede}><b className={styles.inlineFigure}>{CACHING.symptom.value}</b> {CACHING.symptom.label}.</p>
-        <ol className={styles.found}>
-          {CACHING.points.map(({ title, body }) => (
-            <li key={title}><h4>{title}</h4><p>{body}</p></li>
-          ))}
-        </ol>
         <p className={styles.outcome}><b>{CACHING.result.value}</b> {CACHING.result.label}</p>
-        <p className={styles.note}>{CACHING.note}</p>
+        <Disclosure label="How image caching works">
+          <ol className={styles.found}>
+            {CACHING.points.map(({ title, body }) => (
+              <li key={title}><h4>{title}</h4><p>{body}</p></li>
+            ))}
+          </ol>
+          <p className={styles.note}>{CACHING.note}</p>
+        </Disclosure>
       </article>
 
-      <article className={styles.chapter} aria-labelledby="also-fixed-title">
-        <p className={styles.featureKicker}><ListChecks size={14} aria-hidden="true" /> Also fixed</p>
-        <h3 id="also-fixed-title">The rest of the list</h3>
+      <Disclosure label="Other performance fixes" id="also-fixed-title">
         <ul className={styles.also}>
           {ALSO_FIXED.map(({ title, body, figure }) => (
             <li key={title}>
@@ -90,10 +94,9 @@ export function CaseStudy() {
             </li>
           ))}
         </ul>
-      </article>
+      </Disclosure>
 
-      <div className={styles.block}>
-        <h3 className={styles.subhead}>Before and after, mobile</h3>
+      <Disclosure label="Before and after on mobile">
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <caption>Lighthouse 13.6 mobile preset · baseline: PageSpeed · final: local run</caption>
@@ -113,7 +116,7 @@ export function CaseStudy() {
           </table>
         </div>
         <p className={styles.note}>{RESULT_TABLE.note}</p>
-      </div>
+      </Disclosure>
     </section>
   );
 }

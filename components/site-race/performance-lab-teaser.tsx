@@ -5,6 +5,7 @@ import { challengeVerdict } from "@/lib/site-race/case-study";
 import { medianOf, resultCell, RESULTS_CAP_MS, censoredOf, storyPairs } from "@/lib/site-race/results";
 import { compare, drawRuleOf } from "@/lib/site-race/scoring";
 import { PauseOffscreen } from "@/components/pause-offscreen";
+import { ShowcaseTags } from "@/components/showcase-tags";
 import styles from "./performance-lab-teaser.module.css";
 import { F1Car, Hatchback, PrototypeCar } from "./race-cars";
 import { SparklineDraw } from "./sparkline-draw";
@@ -95,6 +96,7 @@ export function PerformanceLabTeaser() {
     <section className={styles.section} id="performance-lab" aria-labelledby="my-work-heading">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
         <h2 id="my-work-heading">Two optimization challenges. <em>One measured bar.</em></h2>
+        <ShowcaseTags tags={["Core Web Vitals", "Next.js", "Lighthouse", "Performance Regression Testing", "Browser Traces", "Astro", "Slow 4G Benchmarks"]} />
         {/* Figures in the copy: HR repo content/reports/pagespeed/2026-11-27-baseline.md and -after-optimization.md (round 2); lib/site-race/case-study.ts keeps the sources. */}
         <p className="workspace-heading-note">First, diagnose and optimize an unexpectedly slow Astro product. Then make a faithful Next.js rebuild no slower than the optimized result.</p>
       </div>
@@ -117,9 +119,9 @@ export function PerformanceLabTeaser() {
             <Link className={styles.cta} href="/lab/site-race/#race"><CrossedFlags />Don’t take my word for it. Run the race.</Link>
             <span className={styles.ctaOr} aria-hidden="true">or</span>
             <Link className={styles.ctaSecondary} href="/lab/site-race/#challenge">Explore the challenge <ArrowRight size={17} /></Link>
-            <Link className={styles.ctaSecondary} data-analytics-id="challenge_your_website" href="/lab/site-race/#challenge-your-website">
+            <a className={styles.ctaSecondary} data-analytics-id="challenge_your_website" data-challenge-input-cue href="/lab/site-race/#challenge-your-website">
               Challenge your website <ArrowRight size={17} aria-hidden="true" />
-            </Link>
+            </a>
           </div>
         </div>
 

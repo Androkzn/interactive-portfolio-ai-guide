@@ -1,12 +1,11 @@
 /* The technical-challenge page around the timelapse. Numbered sections so the story reads in
-   order: rules → contrast → the two hours → traceability → stack → quality → extras → results.
+   order: the two hours → rules → contrast → traceability → stack → quality → extras → results.
    "Paste the PDF" is muted orange, "what I did" violet — the same before/after marks as the race lab. */
-.main { max-width: 1480px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 56px) clamp(60px, 8vw, 110px); }
-.back { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-bottom: 14px; color: #5142b7; font-size: var(--text-caption); font-weight: 700; }
-.back:hover { color: #32249d; }
+.main { max-width: 1480px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 56px) calc(clamp(76px, 8vw, 110px) + env(safe-area-inset-bottom)); }
 .eyebrow { margin: 0 0 14px; color: var(--muted); font: 700 var(--text-meta)/1.4 var(--font-code); letter-spacing: .07em; text-transform: uppercase; }
 .lede { max-width: 72ch; margin: -6px 0 22px; color: var(--muted); }
 .section { margin: clamp(64px, 8vw, 110px) 0 0; scroll-margin-top: 24px; }
+.replaySection { margin-top: clamp(28px, 4vw, 54px); }
 .section h2 { max-width: 26ch; margin: 0 0 22px; font-size: var(--text-title); line-height: 1.04; letter-spacing: -.04em; text-wrap: balance; }
 .fine { margin: 12px 0 0; color: var(--muted); font-size: var(--text-caption); }
 .subhead { margin: clamp(36px, 4vw, 52px) 0 14px; font-size: var(--text-lead); letter-spacing: -.01em; }

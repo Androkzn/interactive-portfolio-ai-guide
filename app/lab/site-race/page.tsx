@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { CaseBackLink } from "@/components/case-back-link";
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowLeft, Braces, ChevronDown, Dices, EyeOff, Gauge, Hand, House, Info, Mail, Phone,
+  Braces, ChevronDown, Dices, EyeOff, Gauge, Hand, House, Info,
   RotateCcw, Scale, Snowflake, Swords, Timer, Trophy, Type, Users,
 } from "lucide-react";
-import { PauseOffscreen } from "@/components/pause-offscreen";
+import { PortfolioHeader } from "@/components/portfolio-header";
 import { LabExperience } from "@/components/site-race/lab-experience";
 import { CaseStudy } from "@/components/site-race/case-study/case-study";
 import { Challenge } from "@/components/site-race/case-study/challenge";
-import { LabIntro } from "@/components/site-race/case-study/lab-intro";
+import { Disclosure } from "@/components/site-race/case-study/disclosure";
+import { LabBuilds, LabIntro } from "@/components/site-race/case-study/lab-intro";
 import { MethodBox } from "@/components/site-race/case-study/method-box";
 import { Migration } from "@/components/site-race/case-study/migration";
+import { RaceContents } from "@/components/site-race/race-contents";
+import { RaceResults } from "@/components/site-race/results";
 import type { PairResult } from "@/lib/site-race/case-study";
 import { pageWeightOf, resultCell, storyPairs } from "@/lib/site-race/results";
-import { contactUrl, emailUrl, githubUrl, phoneUrl } from "@/lib/site-links";
 import styles from "@/components/site-race/lab-page.module.css";
 
 // The three-lane race's medians (lib/site-race/results.ts reads results-data.json): one pair per
@@ -95,106 +97,106 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div className="case-page" id="top">
-      <header className="case-page-header">
-        <Link className="wordmark" href="/">
-          <span className="wordmark-avatar">
-            <img className="wordmark-photo" src="/images/andrei-tekhtelev-avatar-240.webp" alt="" aria-hidden="true" />
-            <span className="wordmark-presence" />
-          </span>
-          <span className="wordmark-name">ANDREI<br /><b>TEKHTELEV</b></span>
-        </Link>
-        <nav className="header-contact" aria-label="Contact links">
-          <a href={contactUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><img className="brand-logo brand-logo-linkedin" src="/images/brand/linkedin.svg" alt="" aria-hidden="true" /><span>LinkedIn</span></a>
-          <a href={emailUrl} aria-label="Email Andrei" title="Email Andrei"><Mail size={20} strokeWidth={2.1} aria-hidden="true" /><span>Email</span></a>
-          <a href={phoneUrl} aria-label="Call Andrei" title="Call Andrei"><Phone size={20} strokeWidth={2.1} aria-hidden="true" /><span>Call</span></a>
-          <a href={githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><img className="brand-logo brand-logo-github" src="/images/brand/github.svg" alt="" aria-hidden="true" /><span>GitHub</span></a>
-        </nav>
-        <PauseOffscreen />
-      </header>
+      <PortfolioHeader />
 
       <main className={styles.main}>
-        <Link className={styles.back} href="/#performance-lab"><ArrowLeft size={15} aria-hidden="true" /> Back to the portfolio</Link>
+        <CaseBackLink href="/#performance-lab" />
 
         <LabIntro />
 
         <LabExperience />
 
-        <CaseStudy />
-
-        <Migration />
-
-        <Challenge result={liveChallenge} />
-
-        <section className={styles.section} aria-labelledby="lab-visit">
-          <h2 id="lab-visit">How the race is measured, and what it does not prove.</h2>
-          <div className={styles.visit}>
-            <h3 className={styles.subhead}>One press, one visit: four measured steps, the same for all three lanes</h3>
-            <ol className={styles.steps}>
-              {visit.map(({ icon: Icon, title: name, who, scored, limit }, index) => (
-                <li key={name} className={styles.step}>
-                  <span className={styles.stepNo} aria-hidden="true">{index + 1}</span>
-                  <div className={styles.stepBody}>
-                    <p className={styles.stepTitle}><Icon size={16} aria-hidden="true" /> {name}</p>
-                    <p className={styles.stepWho}>{who}</p>
-                    {scored ? (
-                      <div className={styles.stepScored}>
-                        <span className={styles.label}>Scored in</span>
-                        <ul className={styles.chips}>{scored.map((round) => <li key={round}><b>{round}</b></li>)}</ul>
-                      </div>
-                    ) : (
-                      <p className={styles.unscored}>Shown, not scored</p>
-                    )}
-                    <p className={styles.stepLimit}><Timer size={13} aria-hidden="true" /> {limit}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p className={styles.stepNote}>
-              <Info size={15} aria-hidden="true" />
-              <span>The cache stays on after the first page, as in a real browser. Before each step the previous page may finish downloading, so every step measures only itself.</span>
-            </p>
+        <div className={styles.breakdown}>
+          <RaceContents />
+          <div className={styles.chapters}>
+            <RaceResults />
+            <LabBuilds />
+            <CaseStudy />
+            <Migration />
+            <Challenge result={liveChallenge} />
+            <RaceMethod />
           </div>
-
-          <MethodBox />
-          <div className={styles.panel}>
-            <h3>Who wins</h3>
-            <ul className={styles.points}>
-              {verdict.map(({ icon: Icon, text }) => <li key={text}><Icon size={17} aria-hidden="true" /><span>{text}</span></li>)}
-            </ul>
-          </div>
-
-          {/* The method's wording (the race lane's short version is PatienceWhy in components/site-race/patience.tsx), plus lane A's full load. */}
-          <p className={styles.parity}>
-            <Timer size={18} aria-hidden="true" />
-            <span>
-              <b>The page must become usable within {capSeconds(RACE_CAPS.firstPageMs)}.</b>{" "}
-              A lane still loading at the 10-second cut-off is recorded as &ldquo;&gt; {capSeconds(RACE_CAPS.firstPageMs)}&rdquo;.
-              If load completes in time, the runner may observe up to five more seconds only to confirm the quiet window; any TTI used for scoring must still begin by 10 seconds.
-              {" "}Ten seconds is about the limit for keeping a user&apos;s attention (<Source source={PATIENCE_SOURCES.limits} />), and a 10-second delay will often make users leave a site (<Source source={PATIENCE_SOURCES.website} />).
-              {" "}On phones, 53% of visits are likely to be abandoned if pages take longer than 3 seconds to load (<Source source={PATIENCE_SOURCES.mobile} />).
-              {originalHomeKiB !== null && fullLoadSeconds !== null && <>{" "}In the current recorded race snapshot, lane A&apos;s home page weighs {(originalHomeKiB / 1024).toFixed(2)} MB; the bytes alone need about {fullLoadSeconds} seconds at 1.6 Mbps.</>}
-            </span>
-          </p>
-
-          <div className={styles.caveats}>
-            <h3><Info size={18} aria-hidden="true" /> What one race does not prove</h3>
-            <ul>
-              {caveats.map(({ icon: Icon, text }, index) => <li key={index}><Icon size={17} aria-hidden="true" /><span>{text}</span></li>)}
-            </ul>
-          </div>
-
-          <details className={styles.fullMethod}>
-            <summary>
-              <span>The full method</span>
-              <small>Timings, finish lines, bytes and taps</small>
-              <ChevronDown size={18} aria-hidden="true" />
-            </summary>
-            <ul className={styles.list}>
-              {fullMethod.map((item, index) => <li key={index}>{item}</li>)}
-            </ul>
-          </details>
-        </section>
+        </div>
       </main>
     </div>
+  );
+}
+
+function RaceMethod() {
+  return (
+    <section className={styles.section} id="lab-visit" aria-labelledby="lab-visit-title" tabIndex={-1}>
+      <h2 id="lab-visit-title">How the race is measured</h2>
+      <p className={styles.methodIntro}>
+        All three builds run the same visit in cloud Chrome. The published numbers are medians of repeated races.
+        The comparison with your site is a separate exploratory round.
+      </p>
+      <Disclosure label="Race steps, scoring and limitations">
+        <div className={styles.visit}>
+          <h3 className={styles.subhead}>One press, one visit: four measured steps, the same for all three lanes</h3>
+          <ol className={styles.steps}>
+            {visit.map(({ icon: Icon, title: name, who, scored, limit }, index) => (
+              <li key={name} className={styles.step}>
+                <span className={styles.stepNo} aria-hidden="true">{index + 1}</span>
+                <div className={styles.stepBody}>
+                  <p className={styles.stepTitle}><Icon size={16} aria-hidden="true" /> {name}</p>
+                  <p className={styles.stepWho}>{who}</p>
+                  {scored ? (
+                    <div className={styles.stepScored}>
+                      <span className={styles.label}>Scored in</span>
+                      <ul className={styles.chips}>{scored.map((round) => <li key={round}><b>{round}</b></li>)}</ul>
+                    </div>
+                  ) : (
+                    <p className={styles.unscored}>Shown, not scored</p>
+                  )}
+                  <p className={styles.stepLimit}><Timer size={13} aria-hidden="true" /> {limit}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className={styles.stepNote}>
+            <Info size={15} aria-hidden="true" />
+            <span>The cache stays on after the first page, as in a real browser. Before each step the previous page may finish downloading, so every step measures only itself.</span>
+          </p>
+        </div>
+
+        <MethodBox />
+        <div className={styles.panel}>
+          <h3>Who wins</h3>
+          <ul className={styles.points}>
+            {verdict.map(({ icon: Icon, text }) => <li key={text}><Icon size={17} aria-hidden="true" /><span>{text}</span></li>)}
+          </ul>
+        </div>
+
+        {/* The method's wording (the race lane's short version is PatienceWhy in components/site-race/patience.tsx), plus lane A's full load. */}
+        <p className={styles.parity}>
+          <Timer size={18} aria-hidden="true" />
+          <span>
+            <b>The page must become usable within {capSeconds(RACE_CAPS.firstPageMs)}.</b>{" "}
+            A lane still loading at the 10-second cut-off is recorded as &ldquo;&gt; {capSeconds(RACE_CAPS.firstPageMs)}&rdquo;.
+            If load completes in time, the runner may observe up to five more seconds only to confirm the quiet window; any TTI used for scoring must still begin by 10 seconds.
+            {" "}Ten seconds is about the limit for keeping a user&apos;s attention (<Source source={PATIENCE_SOURCES.limits} />), and a 10-second delay will often make users leave a site (<Source source={PATIENCE_SOURCES.website} />).
+            {" "}On phones, 53% of visits are likely to be abandoned if pages take longer than 3 seconds to load (<Source source={PATIENCE_SOURCES.mobile} />).
+            {originalHomeKiB !== null && fullLoadSeconds !== null && <>{" "}In the current recorded race snapshot, lane A&apos;s home page weighs {(originalHomeKiB / 1024).toFixed(2)} MB; the bytes alone need about {fullLoadSeconds} seconds at 1.6 Mbps.</>}
+          </span>
+        </p>
+
+        <div className={styles.caveats}>
+          <h3><Info size={18} aria-hidden="true" /> What one race does not prove</h3>
+          <ul>
+            {caveats.map(({ icon: Icon, text }, index) => <li key={index}><Icon size={17} aria-hidden="true" /><span>{text}</span></li>)}
+          </ul>
+        </div>
+      </Disclosure>
+      <details className={styles.fullMethod}>
+        <summary>
+          <span>The full method</span>
+          <small>Timings, finish lines, bytes and taps</small>
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
+        <ul className={styles.list}>
+          {fullMethod.map((item, index) => <li key={index}>{item}</li>)}
+        </ul>
+      </details>
+    </section>
   );
 }

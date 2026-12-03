@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { ArrowDown } from "lucide-react";
+import { ArrowUp, ChevronDown } from "lucide-react";
 import { RACE_PRESETS, LANE_PRESETS, type LaneId } from "@/packages/contracts/src/site-race";
 import { pairResult, racesBehind, resultCell, RESULTS_CAP_MS, type PairMetric, type ResultCell } from "@/lib/site-race/results";
 import { PauseOffscreen } from "@/components/pause-offscreen";
@@ -82,12 +82,26 @@ const GROUPS = [
   ] },
 ].map((group) => ({ ...group, rows: group.rows.filter((item): item is Row => item !== null) })).filter((group) => group.rows.length > 0);
 
+const firstLoads = GROUPS.filter(({ id }) => id === "home" || id === "product");
+const overview = (firstLoads.length ? firstLoads : GROUPS.slice(0, 1)).map((group) => ({
+  ...group,
+  rows: [group.rows.find((item) => item.hero) ?? group.rows[0]],
+}));
+const detailedGroups = GROUPS.map((group) => {
+  const featured = overview.find(({ id }) => id === group.id);
+  return {
+    ...group,
+    id: featured ? `${group.id}-details` : group.id,
+    rows: group.rows.filter((item) => !featured?.rows.includes(item)),
+  };
+}).filter((group) => group.rows.length > 0);
+
 const anyCapped = GROUPS.some((group) => group.rows.some((r) => Object.values(r.values).some((v) => v?.capped)));
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
 export function RaceResults() {
   return (
-    <section className={styles.results} aria-labelledby="race-results-title">
+    <section id="race-results" className={styles.results} aria-labelledby="race-results-title" tabIndex={-1}>
       <div className={styles.glow} aria-hidden="true" />
       <div className={styles.top}>
         <div>
@@ -102,7 +116,7 @@ export function RaceResults() {
         </div>
         <p className={styles.ctaWrap}>
           <span>Don&apos;t take my word for it.</span>
-          <a className={styles.cta} href="#race"><span className={styles.ctaGlow} aria-hidden="true" /><span className={styles.ctaLift} aria-hidden="true" /><span className={styles.ctaRing} aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></span><span className={styles.ctaFace} aria-hidden="true" />Race it yourself <ArrowDown size={18} aria-hidden="true" /></a>
+          <a className={styles.cta} href="#race"><span className={styles.ctaGlow} aria-hidden="true" /><span className={styles.ctaLift} aria-hidden="true" /><span className={styles.ctaRing} aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></span><span className={styles.ctaFace} aria-hidden="true" />Race it yourself <ArrowUp size={18} aria-hidden="true" /></a>
         </p>
         <PauseOffscreen />
       </div>
@@ -117,20 +131,28 @@ export function RaceResults() {
             </p>
             <span className={cx(styles.colLabel, styles.colGain)}>A → B · C vs B</span>
           </div>
-          {GROUPS.map((group) => <Group key={group.id} {...group} />)}
+          {overview.map((group) => <Group key={group.id} {...group} />)}
+          {detailedGroups.length > 0 && (
+            <details className={styles.details}>
+              <summary>Detailed race metrics <ChevronDown size={18} aria-hidden="true" /></summary>
+              <div className={styles.detailGroups}>
+                {detailedGroups.map((group) => <Group key={group.id} {...group} />)}
+              </div>
+            </details>
+          )}
         </div>
       ) : (
         // No three-lane medians yet (the snapshots are re-measured after each re-freeze): say so, never fail.
         <p className={styles.pending} role="status">
           The frozen builds are being re-measured in repeated three-lane races. No numbers are shown here until the medians are
-          in; the live race below already runs all three.
+          in; the live race above already runs all three.
         </p>
       )}
 
       {RACES !== null && (
         <footer className={styles.foot}>
           <ul className={styles.facts}>
-            <li>Medians of {RACES} three-lane races per page, in the same cloud Chrome as the race below.</li>
+            <li>Medians of {RACES} three-lane races per page, in the same cloud Chrome as the race above.</li>
             <li>&ldquo;≈&rdquo; means the gap is within what two runs of the same build differ by: the race calls it a draw.</li>
           </ul>
         </footer>

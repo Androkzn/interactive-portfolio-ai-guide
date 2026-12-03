@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AnimationEvent, ComponentType, CSSProperties } from "react";
 import { ArrowRight, Check, GitCompareArrows } from "lucide-react";
+import { ShowcaseTags } from "@/components/showcase-tags";
 import { projects } from "@/lib/content";
 import type { Project } from "@/lib/content";
 import { ChallengeBoard, GaugeIcon, PhoneIcon, StopwatchIcon } from "./hero-explore-art";
@@ -133,27 +134,39 @@ export function HeroExplore({ onExplore, Logo, onTourCycle }: Props) {
       <i className={styles.spotlight} aria-hidden="true" data-visible={spotlight.visible ? "" : undefined}
         style={{ height: `${spotlight.height}px`, transform: `translate3d(0, ${spotlight.top}px, 0)` }} />
       <span className="section-eyebrow"><ArrowRight size={15} aria-hidden="true" />Explore my work</span>
-      <a ref={(element) => { rowRefs.current[0] = element; }} href="#technical-challenge" data-analytics-id="explore_technical_challenge" className={`${styles.challenge} ${styles.withScene}`} {...row(0)}>
+      <div ref={(element) => { rowRefs.current[0] = element; }} className={`hero-card ${styles.challenge} ${styles.withScene}`} {...row(0)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">
           {lift}<StopwatchIcon /><span className={styles.done}><Check size={10} strokeWidth={3.6} /></span>
         </span>
-        <span><strong>Ship an AI product in one hour</strong><small>Choose an opening move and replay the decisions, tests and results.</small></span>
+        <div>
+          <a className={styles.action} href="#technical-challenge" data-analytics-id="explore_technical_challenge"><strong>Can you ship an AI assistant in 60 minutes?</strong></a>
+          <ShowcaseTags compact tags={["RAG", "LLM Evals", "AI Coding Agents"]} />
+          <small>It must answer from the client’s docs. One made-up answer and you lose. What’s your opening move?</small>
+        </div>
         <span className={styles.scene} aria-hidden="true"><ChallengeBoard /></span>
         {clock(0)}
-      </a>
-      <a ref={(element) => { rowRefs.current[1] = element; }} href="#performance-lab" data-analytics-id="explore_performance_lab" className={`${styles.race} ${styles.withScene}`} {...row(1)}>
+      </div>
+      <div ref={(element) => { rowRefs.current[1] = element; }} className={`hero-card ${styles.race} ${styles.withScene}`} {...row(1)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<GaugeIcon /></span>
-        <span><strong>Watch two performance challenges</strong><small>First diagnose and optimize an unexpectedly slow Astro product. Then make a faithful Next.js rebuild meet that result.</small></span>
+        <div>
+          <a className={styles.action} href="#performance-lab" data-analytics-id="explore_performance_lab"><strong>Watch two performance challenges</strong></a>
+          <ShowcaseTags compact tags={["Core Web Vitals", "Next.js", "Lighthouse"]} />
+          <small>First diagnose and optimize an unexpectedly slow Astro product. Then make a faithful Next.js rebuild meet that result.</small>
+        </div>
         <span className={styles.scene} aria-hidden="true"><RaceScene /></span>
         {clock(1)}
-      </a>
-      <a ref={(element) => { rowRefs.current[2] = element; }} href="#stack-compare" data-analytics-id="explore_stack_compare" className={`${styles.compare} ${styles.withScene}`} {...row(2)}>
+      </div>
+      <div ref={(element) => { rowRefs.current[2] = element; }} className={`hero-card ${styles.compare} ${styles.withScene}`} {...row(2)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">{lift}<span className={styles.compareMark}><GitCompareArrows size={22} strokeWidth={2.2} /></span></span>
-        <span><strong>100% UI and functionality on a new stack in about 20 hours</strong><small>How one product specification let me direct AI agents and preserve the product exactly.</small></span>
+        <div>
+          <a className={styles.action} href="#stack-compare" data-analytics-id="explore_stack_compare"><strong>100% UI and functionality on a new stack in about 20 hours</strong></a>
+          <ShowcaseTags compact tags={["Spec-Driven Development", "React Native", "Spring Boot"]} />
+          <small>How I used one specification to guide AI agents through the rebuild of a mature product.</small>
+        </div>
         <span className={styles.scene} aria-hidden="true"><StackScene /></span>
         {clock(2)}
-      </a>
-      <button ref={(element) => { rowRefs.current[PROJECTS_ROW] = element; }} className={styles.projects} onClick={() => onExplore()} data-analytics-id="explore_projects" data-app={app ?? undefined} {...row(PROJECTS_ROW)}>
+      </div>
+      <div ref={(element) => { rowRefs.current[PROJECTS_ROW] = element; }} className={`hero-card ${styles.projects}`} data-app={app ?? undefined} {...row(PROJECTS_ROW)}>
         <span className={`stat-symbol ${styles.symbol}`} aria-hidden="true">
           {lift}
           <span className={styles.phone}>
@@ -161,9 +174,12 @@ export function HeroExplore({ onExplore, Logo, onTourCycle }: Props) {
             <span className={styles.screen}>{projects.map((item, i) => <span key={item.id} className={styles.app} data-shown={app === i ? "" : undefined} style={vars({ "--n": i })}><Logo id={item.id} /></span>)}</span>
           </span>
         </span>
-        <span><strong>Explore my personal projects</strong><small>See the products and engineering decisions behind them.</small></span>
+        <div>
+          <button type="button" className={styles.action} onClick={() => onExplore()} data-analytics-id="explore_projects"><strong>Explore my personal projects</strong></button>
+          <small>See the products and engineering decisions behind them.</small>
+        </div>
         {clock(PROJECTS_ROW)}
-      </button>
+      </div>
       <nav className={`hero-app-logos ${styles.logos}`} aria-label="Open a project directly" data-playing={playing === PROJECTS_ROW && app === null ? "" : undefined} onPointerEnter={() => hold(PROJECTS_ROW)} onPointerLeave={() => release(PROJECTS_ROW)}>
         {projects.map((item, i) => (
           <button key={item.id} className="hero-app-logo" title={item.name} aria-label={`Open ${item.name}`} data-analytics-id={`open_project_${item.id.replaceAll("-", "_")}`} style={vars({ "--n": i })} onClick={() => onExplore(item.id)}

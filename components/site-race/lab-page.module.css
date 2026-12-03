@@ -1,13 +1,79 @@
 /* The lab page's frame and its method section. The story (intro, case study, migration, challenge)
    lives in case-study/case-study.module.css. Built for scanning: one idea per row, an icon as the
    anchor of each, the scoreboard's own round names as chips, the full method behind a disclosure. */
-.main { max-width: 1480px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 56px) clamp(60px, 8vw, 110px); }
-.back { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-bottom: 14px; color: #5142b7; font-size: var(--text-caption); font-weight: 700; }
-.back:hover { color: #32249d; }
+.main { max-width: 1480px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 56px) calc(clamp(76px, 8vw, 110px) + env(safe-area-inset-bottom)); }
 
-/* Full width of .main, like the result block and the race above: every block shares one edge. */
 .section { margin: clamp(56px, 7vw, 96px) 0 0; }
 .section h2 { max-width: 26ch; margin: 0 0 22px; font-size: var(--text-title); line-height: 1.04; letter-spacing: -.04em; text-wrap: balance; }
+.methodIntro { max-width: 66ch; margin: 0 0 18px; color: #43453f; font-size: var(--text-lead); line-height: 1.55; }
+
+.breakdown {
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 2.6vw, 36px);
+  margin-top: clamp(24px, 4vw, 48px);
+}
+.chapters { min-width: 0; }
+.chapters > section[id] { scroll-margin-top: 20px; }
+.contents {
+  position: sticky;
+  top: max(12px, env(safe-area-inset-top));
+  z-index: 5;
+  min-width: 0;
+}
+.contentsSidebar, .contentsMenu > summary, .contentsMenu > nav {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fbfaf6;
+  box-shadow: 0 4px 12px #2320180d;
+}
+.contentsSidebar, .contentsMenu > nav {
+  overscroll-behavior-y: contain;
+  overflow-y: auto;
+}
+.contentsSidebar { max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + 12px)); padding: 8px; }
+.contentsTitle { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--muted); font-size: var(--text-meta); font-weight: 800; }
+.contentsTitle svg, .contentsChevron { flex: none; color: #5142b7; }
+.contentsSidebar .contentsTitle { padding: 9px 8px 8px; }
+.contentsLinks { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.contentsLinks a {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 650;
+  line-height: 1.25;
+}
+.contentsLinks a:hover { background: #efede7; }
+.contentsLinks a[aria-current] { background: #ece9ff; color: #3b2c9f; font-weight: 800; }
+.contentsLinks a:focus-visible, .contentsMenu summary:focus-visible { outline: 2px solid #5142b7; outline-offset: -2px; }
+.contentsMenu { display: none; }
+
+@media (max-width: 1239px) {
+  .breakdown { --race-trace-top: calc(max(12px, env(safe-area-inset-top)) + 60px); grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .chapters > section[id] { scroll-margin-top: 50px; }
+  .contentsSidebar { display: none; }
+  .contentsMenu { display: block; }
+  .contentsMenu > summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 50px;
+    padding: 8px 12px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .contentsMenu > summary::-webkit-details-marker { display: none; }
+  .contentsMenu .contentsTitle { flex: none; }
+  .contentsCurrent { min-width: 0; margin-left: auto; overflow: hidden; color: #3b2c9f; font-size: var(--text-small); font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+  .contentsMenu[open] .contentsChevron { transform: rotate(180deg); }
+  .contentsMenu > nav { position: absolute; inset: calc(100% + 6px) 0 auto; max-height: min(55dvh, 350px); padding: 6px; }
+  .contentsMenu .contentsLinks a { min-height: 44px; padding-inline: 10px; }
+}
 
 /* ── Shared pieces ── */
 .label { color: var(--muted); font: 700 var(--text-micro)/1.3 var(--font-code); letter-spacing: .08em; text-transform: uppercase; }

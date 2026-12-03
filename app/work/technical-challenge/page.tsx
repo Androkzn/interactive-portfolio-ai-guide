@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Ban, BookCheck, Bot, Github, Hourglass, Mail, Phone, Rocket } from "lucide-react";
-import { PauseOffscreen } from "@/components/pause-offscreen";
+import { CaseBackLink } from "@/components/case-back-link";
+import { ArrowRight, ArrowUpRight, Ban, BookCheck, Bot, Github, Hourglass, Rocket } from "lucide-react";
+import { PortfolioHeader } from "@/components/portfolio-header";
 import { ChallengeTimelapse } from "@/components/technical-challenge/challenge-timelapse";
 import { afterwards, contrast, defects, extras, ladder, layout, LIVE_URL, moreExtras, stack, trace } from "@/lib/technical-challenge/content";
-import { contactUrl, emailUrl, githubUrl, phoneUrl } from "@/lib/site-links";
 import styles from "@/components/technical-challenge/challenge-page.module.css";
 
 const title = "AI Coding on the Clock — NimbusStack technical challenge";
@@ -33,25 +32,10 @@ const deliverables = [
 export default function Page() {
   return (
     <div className="case-page" id="top">
-      <header className="case-page-header" data-analytics-feature="site_header">
-        <Link className="wordmark" href="/" data-analytics-id="home_wordmark">
-          <span className="wordmark-avatar">
-            <img className="wordmark-photo" src="/images/andrei-tekhtelev-avatar-240.webp" alt="" aria-hidden="true" />
-            <span className="wordmark-presence" />
-          </span>
-          <span className="wordmark-name">ANDREI<br /><b>TEKHTELEV</b></span>
-        </Link>
-        <nav className="header-contact" aria-label="Contact links">
-          <a href={contactUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn" data-analytics-id="contact_linkedin"><img className="brand-logo brand-logo-linkedin" src="/images/brand/linkedin.svg" alt="" aria-hidden="true" /><span>LinkedIn</span></a>
-          <a href={emailUrl} aria-label="Email Andrei" title="Email Andrei" data-analytics-id="contact_email"><Mail size={20} strokeWidth={2.1} aria-hidden="true" /><span>Email</span></a>
-          <a href={phoneUrl} aria-label="Call Andrei" title="Call Andrei" data-analytics-id="contact_call"><Phone size={20} strokeWidth={2.1} aria-hidden="true" /><span>Call</span></a>
-          <a href={githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub" data-analytics-id="open_github"><img className="brand-logo brand-logo-github" src="/images/brand/github.svg" alt="" aria-hidden="true" /><span>GitHub</span></a>
-        </nav>
-        <PauseOffscreen />
-      </header>
+      <PortfolioHeader />
 
       <main className={styles.main} data-analytics-feature="technical_challenge">
-        <Link className={styles.back} href="/#engineering-work" data-analytics-id="back_to_portfolio"><ArrowLeft size={15} aria-hidden="true" /> Back to the portfolio</Link>
+        <CaseBackLink href="/#engineering-work" />
 
         <section className={styles.hero} aria-labelledby="challenge-title">
           <p className={styles.eyebrow}>Technical challenge · AI Coding on the Clock</p>
@@ -67,8 +51,14 @@ export default function Page() {
           </div>
         </section>
 
+        <section className={`${styles.section} ${styles.replaySection}`} id="timelapse" aria-labelledby="timelapse-title">
+          <p className={styles.eyebrow}>01 · The replay</p>
+          <h2 id="timelapse-title">From the opening move to the deadline.</h2>
+          <ChallengeTimelapse defaultEvidenceOpen />
+        </section>
+
         <section className={styles.section} aria-labelledby="rules-title">
-          <p className={styles.eyebrow}>01 · The rules of the game</p>
+          <p className={styles.eyebrow}>02 · The rules of the game</p>
           <h2 id="rules-title">Strict rules, a hard clock, and two ways to fail instantly.</h2>
           <ul className={styles.rules}>
             {rules.map(({ icon: Icon, value, label }) => (
@@ -95,7 +85,7 @@ export default function Page() {
         </section>
 
         <section className={styles.section} aria-labelledby="contrast-title">
-          <p className={styles.eyebrow}>02 · Same brief, same AI</p>
+          <p className={styles.eyebrow}>03 · Same brief, same AI</p>
           <h2 id="contrast-title">The difference is the process, not the tools.</h2>
           <div className={styles.contrast} role="table" aria-label="Pasting the brief into AI compared with my approach">
             <div className={styles.contrastHead} role="row">
@@ -111,12 +101,6 @@ export default function Page() {
               </div>
             ))}
           </div>
-        </section>
-
-        <section className={styles.section} id="timelapse" aria-labelledby="timelapse-title">
-          <p className={styles.eyebrow}>03 · The replay</p>
-          <h2 id="timelapse-title">From the opening move to the deadline.</h2>
-          <ChallengeTimelapse defaultEvidenceOpen />
         </section>
 
         <section className={styles.section} aria-labelledby="trace-title">

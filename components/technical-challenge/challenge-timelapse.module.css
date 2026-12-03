@@ -18,6 +18,7 @@
   --after: #5fd4c8;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: clamp(16px, 2vw, 24px);
   padding: clamp(16px, 3vw, 34px);
   color: var(--ink);
@@ -34,13 +35,27 @@
 .stage[data-hour="3"] { --accent: var(--after); }
 .stage:is([data-deadline], [data-loop]) { --accent: #ffd166; }
 .stage :focus-visible { outline: 3px solid #cfc8ff; outline-offset: 3px; }
+:global(html):has(.stage[data-replay-handoff], .stage [data-replay-resizing]) { overflow-anchor: none; }
 
 /* ── Chess clock and replay counters ── */
-.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 28px; }
-.clockStack { flex: 0 1 min(100%, 414px); min-width: 0; }
-.replayActions { display: grid; align-self: center; justify-items: end; max-width: min(100%, 560px); min-width: 0; }
+.top {
+  --clock-width: 464px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--clock-width)) minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: 16px clamp(14px, 2.2vw, 28px);
+}
+.clockContext { min-width: 0; }
+.clockStack { align-self: start; justify-self: center; width: min(100%, var(--clock-width)); min-width: 0; }
+.replayActions { display: grid; align-self: center; justify-items: end; row-gap: 10px; max-width: min(100%, 560px); min-width: 0; }
 .replayActions[data-opening] { align-self: start; }
+.top:not([data-opening]) .replayActions { inline-size: min(100%, 16rem); justify-self: end; }
+.top:not([data-opening]) .play { inline-size: 100%; min-block-size: 60px; padding-inline: 12px; justify-content: center; text-align: center; line-height: 1.2; }
+.top:not([data-opening]) .play svg { flex: none; }
 .openingIntro:not([hidden]) { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: start; gap: 15px; width: 100%; }
+.openingIntro[data-answer-pending] > .introBubble:not(.introReminder) { grid-area: 1 / 2; }
+.introPlaceholder { visibility: hidden; }
 .openingIntro[data-arriving] { animation: message-arrival .4s ease-out both; }
 @keyframes message-arrival { from { opacity: .35; transform: translate(7px, 5px) scale(.98); } }
 .openingIntro img { display: block; border: 2px solid #a68ac7; border-radius: 50%; box-shadow: 0 0 0 3px #b79af02b; object-fit: cover; }
@@ -59,32 +74,322 @@
 .rec { width: 9px; height: 9px; flex: none; border-radius: 50%; background: #55584f; }
 .rec[data-on] { background: #ff5a4f; box-shadow: 0 0 0 4px #ff5a4f2e; animation: blink 1.2s steps(2, start) infinite; }
 @keyframes blink { to { opacity: .25; } }
-.chessClock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 18px; padding: 8px; border: 1px solid #4e5045; border-radius: 13px; background: linear-gradient(#3b3d35, #25261f 35%, #1f211b); box-shadow: 0 6px 0 #11120f, 0 12px 18px #0005, inset 0 1px #ffffff22; }
-.clockFace { --lcd: #b7c49f; position: relative; display: grid; justify-items: center; gap: 6px; min-width: 0; padding: 6px 5px 9px; border: 1px solid #42483a; border-radius: 8px; background: #111710; color: var(--lcd); box-shadow: inset 0 2px 7px #000c; }
-.clockFace::before { position: absolute; inset: -15px 24% auto; height: 6px; border: 1px solid #5b5e50; border-radius: 5px 5px 1px 1px; background: #42443c; box-shadow: inset 0 1px #ffffff20; content: ""; transition: transform .18s ease, background .18s ease; }
-.clockFace[data-active] { --lcd: var(--accent); border-color: color-mix(in srgb, var(--lcd) 42%, #34382f); }
-.clockFace[data-active]::before { transform: translateY(4px); background: var(--accent); }
-.clockFace[data-fallen] { --lcd: #ff9b87; border-color: #795047; background: #1a1411; }
-.clockLabel { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 1.1rem; font: 700 var(--text-micro)/1.25 var(--font-code); text-align: center; text-transform: uppercase; letter-spacing: .08em; }
-.clockDigits { display: inline-flex; align-items: stretch; gap: 3px; height: clamp(23px, 5.5vw, 36px); max-width: 100%; }
-.digit { position: relative; width: clamp(13px, 3vw, 21px); }
-.digit i { position: absolute; background: currentColor; opacity: .1; }
-.digit i[data-lit] { opacity: 1; }
-.digit :is([data-segment="a"], [data-segment="d"], [data-segment="g"]) { left: 11%; right: 11%; height: 10%; clip-path: polygon(0 50%, 13% 0, 87% 0, 100% 50%, 87% 100%, 13% 100%); }
-.digit [data-segment="a"] { top: 0; }
-.digit [data-segment="d"] { bottom: 0; }
-.digit [data-segment="g"] { top: 45%; }
-.digit :is([data-segment="b"], [data-segment="c"], [data-segment="e"], [data-segment="f"]) { width: 17%; height: 41%; clip-path: polygon(50% 0, 100% 15%, 100% 85%, 50% 100%, 0 85%, 0 15%); }
-.digit :is([data-segment="b"], [data-segment="f"]) { top: 4.5%; }
-.digit :is([data-segment="c"], [data-segment="e"]) { bottom: 4.5%; }
-.digit :is([data-segment="b"], [data-segment="c"]) { right: 0; }
-.digit :is([data-segment="e"], [data-segment="f"]) { left: 0; }
-.colon { display: grid; align-content: space-evenly; width: 6px; }
-.colon::before, .colon::after { width: 4px; aspect-ratio: 1; justify-self: center; border-radius: 1px; background: currentColor; content: ""; }
+.chessClock {
+  --clock-photo: url("/images/technical-challenge/chess-clock-photo.webp");
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2;
+  container-type: inline-size;
+  background: var(--clock-photo) center / contain no-repeat;
+  filter: drop-shadow(0 7px 8px #0008);
+}
+.clockFace {
+  /* The overlays line up with the plates and the four tube centers in each half of the photo. */
+  --plate-x: 54.7%;
+  --colon-x: 54.4%;
+  --rook-x: 12.1cqi;
+  --knight-x: 22.2cqi;
+  --bishop-x: 32.15cqi;
+  --king-x: 42.05cqi;
+  position: absolute;
+  inset: 0 50% 0 0;
+}
+.clockFace + .clockFace {
+  --plate-x: 45.2%;
+  --colon-x: 46.1%;
+  --rook-x: 8.05cqi;
+  --knight-x: 18.05cqi;
+  --bishop-x: 28cqi;
+  --king-x: 37.95cqi;
+  --bank-photo-x: 50cqi;
+  --bank-offset: -1.35s;
+  --digit-bank-period: 1.15s;
+  --digit-bank-offset: -3s;
+  inset: 0 0 0 50%;
+}
+.clockLabel, .tubeDigit, .tubeSeparator {
+  position: absolute;
+  translate: -50% -50%;
+  white-space: nowrap;
+}
+.clockLabel {
+  top: 24.7%;
+  left: var(--plate-x);
+  display: flex;
+  align-items: center;
+  gap: .25em;
+  color: #2e1b0e;
+  font: 800 clamp(.69rem, 3.75cqi, .96rem)/1 var(--font-ui);
+  text-shadow: 0 1px #ffe0aa80;
+}
+.clockLabel[data-long-label] { font-size: clamp(.56rem, 2.85cqi, .77rem); }
+.clockLabel svg { width: .85em; height: .85em; color: #701e0b; }
+.clockTube {
+  --glass-outline: polygon(46% 0, 53% 0, 58% 8%, 81% 12%, 94% 21%, 97% 83%, 92% 96%, 8% 96%, 3% 83%, 5% 24%, 17% 13%, 41% 8%);
+  --filament-photo: var(--clock-photo) calc(4.25cqi - var(--bank-photo-x, 0cqi) - var(--tube-x)) -17cqi / 100cqi 50cqi no-repeat;
+  --filament-mask: radial-gradient(ellipse 45% 19% at 50% 26%, #000 65%, transparent 100%);
+  --filament-period: calc(var(--digit-period, 8.7s) + var(--digit-bank-period, 0s));
+  --filament-delay: calc(var(--digit-offset, -.21s) + var(--digit-bank-offset, 0s));
+  position: absolute;
+  inset: 34% auto 21.8% var(--tube-x);
+  width: 17%;
+  translate: -50% 0;
+}
+.clockTube[data-piece="rook"] { --tube-x: var(--rook-x); }
+.clockTube[data-piece="knight"] { --tube-x: var(--knight-x); --lamp-offset: -2.3s; --digit-period: 7.6s; --digit-offset: -2.1s; }
+.clockTube[data-piece="bishop"] { --tube-x: var(--bishop-x); --lamp-offset: -4.85s; --digit-period: 9.8s; --digit-offset: -8s; }
+.clockTube[data-piece="king"] { --tube-x: var(--king-x); --lamp-offset: -6.7s; --digit-period: 10.5s; --digit-offset: -6.94s; }
+.clockTube::before {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 15% at 49% 25%, #ffa3599c, #ef552819 76%, transparent),
+    radial-gradient(ellipse 48% 5% at 50% 95%, #ff7d2b78, transparent);
+  opacity: .17;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: filament-flicker 8s ease-in-out infinite;
+  animation-delay: calc(var(--bank-offset, 0s) + var(--lamp-offset, 0s));
+  content: "";
+}
+@keyframes filament-flicker {
+  0%, 42%, 52%, 100% { opacity: .17; }
+  44% { opacity: .055; }
+  46% { opacity: .43; }
+  49% { opacity: .11; }
+}
+:where(.chessClock:not([data-blackout])) .clockTube:not([data-burned])::after {
+  position: absolute;
+  inset: 0;
+  background: var(--filament-photo);
+  mask-image: var(--filament-mask);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  animation: silhouette-flicker var(--filament-period) calc(var(--filament-delay) + .48s) ease-in-out infinite;
+  content: "";
+}
+@keyframes silhouette-flicker {
+  0%, 31%, 42%, 100% { opacity: 0; }
+  32.4% { opacity: .21; }
+  33.7% { opacity: .05; }
+  35.3% { opacity: .53; }
+  36.4% { opacity: .11; }
+  38.2% { opacity: .29; }
+}
+.tubeDigit {
+  top: 60.4%;
+  left: 50%;
+  color: #ffdda8;
+  font: 400 clamp(1rem, 7.3cqi, 2rem)/1 "Arial Narrow", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 1px #fff4cf, 0 0 3px #ff9b52, 0 0 8px #ff6a26, 0 0 12px #e74717;
+}
+:where(.chessClock:not([data-blackout])) .clockTube > .tubeDigit {
+  animation: digit-flicker var(--filament-period) var(--filament-delay) ease-in-out infinite;
+}
+.chessClock:not([data-live]) .clockTube::before,
+.chessClock:not([data-live]) .clockTube::after,
+.chessClock:not([data-live]) .clockTube > .tubeDigit { animation-play-state: paused; }
+@keyframes digit-flicker {
+  0%, 32%, 41%, 100% { opacity: .96; }
+  33.2% { opacity: .74; }
+  34.5% { opacity: 1; }
+  35.6% { opacity: .86; }
+  38% { opacity: .99; }
+}
+.clockFace[data-long] .clockTube[data-piece="rook"] .tubeDigit { font-size: clamp(.78rem, 5.2cqi, 1.45rem); }
+.clockFace[data-active] .tubeDigit { color: #ffebc3; text-shadow: 0 0 2px #fff3cd, 0 0 5px #ffa755, 0 0 9px #ff641d; }
+.tubeSeparator {
+  top: 60.7%;
+  left: var(--colon-x);
+  display: grid;
+  gap: clamp(3px, 1.2cqi, 5px);
+  width: clamp(2px, .65cqi, 3px);
+}
+.tubeSeparator::before, .tubeSeparator::after {
+  aspect-ratio: 1;
+  border-radius: 1px;
+  background: #ffd09c;
+  box-shadow: 0 0 4px #fa862c;
+  content: "";
+}
+.chessClock[data-blackout] .clockFace + .clockFace { --cut-bank: 63ms; }
+.chessClock[data-blackout] .clockTube {
+  --cut-delay: 143ms;
+  --cut-duration: .91s;
+  --ember-delay: 4.8s;
+}
+.chessClock[data-blackout] .clockTube[data-piece="knight"] { --cut-delay: 29ms; --cut-duration: .84s; --cut-recovery: .43; --ember-delay: 14.3s; --ember-x: 34%; }
+.chessClock[data-blackout] .clockTube[data-piece="bishop"] { --cut-delay: 245ms; --cut-duration: .72s; --cut-drop: .49; --ember-delay: 24.4s; --ember-y: 48%; }
+.chessClock[data-blackout] .clockTube[data-piece="king"] { --cut-delay: 86ms; --cut-duration: 1.17s; --cut-last: .28; --ember-delay: 34.8s; --ember-x: 67%; }
+.chessClock[data-blackout] .clockFace + .clockFace .clockTube[data-piece="rook"] { --cut-delay: 61ms; --cut-duration: .99s; --cut-recovery: .63; --ember-delay: 9.9s; --ember-y: 53%; }
+.chessClock[data-blackout] .clockFace + .clockFace .clockTube[data-piece="knight"] { --cut-delay: 174ms; --cut-duration: .96s; --cut-last: .39; --ember-delay: 29.7s; }
+.chessClock[data-blackout] .clockFace + .clockFace .clockTube[data-piece="bishop"] { --cut-delay: 0ms; --cut-duration: 1.08s; --cut-drop: .79; --ember-delay: 18.8s; --ember-x: 62%; }
+.chessClock[data-blackout] .clockFace + .clockFace .clockTube[data-piece="king"] { --cut-delay: 204ms; --cut-duration: .68s; --cut-recovery: .55; --ember-delay: 37.2s; --ember-y: 42%; }
+.chessClock[data-blackout] .clockTube::before {
+  clip-path: var(--glass-outline);
+  background:
+    radial-gradient(ellipse 49% 25% at 50% 26%, #1d1716 64%, #1d171600),
+    linear-gradient(90deg, #211b1ba6, #1b1717b8 22%, #1d1717c9 77%, #2e262399);
+  mix-blend-mode: normal;
+  opacity: 1;
+  animation: blackout-glass var(--cut-duration) var(--cut-delay) linear both;
+}
+.chessClock[data-blackout] .tubeDigit, .chessClock[data-blackout] .tubeSeparator {
+  opacity: 0;
+  animation: blackout-display var(--cut-duration, 1.06s) var(--cut-delay, var(--cut-bank, 0ms)) linear both;
+}
+.chessClock[data-blackout]::after {
+  position: absolute;
+  inset: 73.6% 4% 21.4%;
+  background: linear-gradient(transparent, #342b2b 42%, #4c4440 68%, transparent);
+  mix-blend-mode: multiply;
+  opacity: 1;
+  pointer-events: none;
+  animation: blackout-glass 1.06s 45ms linear both;
+  content: "";
+}
+.chessClock[data-blackout] .clockTube::after {
+  position: absolute;
+  inset: 10% 10% 22%;
+  background: radial-gradient(ellipse 36% 24% at var(--ember-x, 52%) var(--ember-y, 31%), #f19a5ca8, #9e401c42 54%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  animation: blackout-ember 40s var(--ember-delay) ease-out infinite both;
+  content: "";
+}
+.chessClock[data-blackout] .clockFace:first-child .clockTube:is([data-piece="rook"], [data-piece="king"])::after,
+.chessClock[data-blackout] .clockFace + .clockFace .clockTube:is([data-piece="knight"], [data-piece="bishop"])::after {
+  /* Crop the original lit filament in place, without relighting the digits below it. */
+  inset: 0;
+  background: var(--filament-photo);
+  mask-image: var(--filament-mask);
+  mix-blend-mode: normal;
+  --ember-peak: .87;
+  --ember-tail: .44;
+}
+@keyframes blackout-glass {
+  0%, 12% { opacity: 0; }
+  27% { opacity: var(--cut-drop, .66); }
+  42% { opacity: var(--cut-recovery, .22); }
+  58% { opacity: .86; }
+  69% { opacity: var(--cut-last, .57); }
+  88%, 100% { opacity: 1; }
+}
+@keyframes blackout-display {
+  0%, 12% { opacity: 1; }
+  27% { opacity: calc(1 - var(--cut-drop, .66)); }
+  42% { opacity: calc(1 - var(--cut-recovery, .22)); }
+  58% { opacity: .14; }
+  69% { opacity: calc(1 - var(--cut-last, .57)); }
+  88%, 100% { opacity: 0; }
+}
+@keyframes blackout-ember {
+  0%, .8%, 100% { opacity: 0; }
+  .16% { opacity: var(--ember-peak, .36); }
+  .35% { opacity: .09; }
+  .49% { opacity: var(--ember-tail, .22); }
+}
+.clockTube[data-burned]::before { animation: none; opacity: 0; }
+.tubeFailure { position: absolute; inset: 0; pointer-events: none; }
+.tubeDusk, .tubeSurge, .tubeCrack { position: absolute; inset: 0; }
+.tubeDusk, .tubeSurge {
+  clip-path: var(--glass-outline);
+}
+.tubeDusk {
+  background: radial-gradient(ellipse at 51% 27%, #201412eb, #1d1514bb 62%, #3027228f);
+  opacity: .92;
+  animation: tube-blackout .78s ease-out both;
+}
+.tubeFailure .tubeDigit {
+  color: #b58a71;
+  text-shadow: none;
+  opacity: .55;
+  animation: tube-digit-drop .78s ease-out both;
+}
+.tubeSurge {
+  background: radial-gradient(ellipse at 48% 28%, #ffe8aa 0 6%, #ffad4c84 25%, #ff742535 45%, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: tube-surge .53s ease-out both;
+}
+.tubeCrack {
+  inset: 13% 13% 22% 14%;
+  background: #dfdad1c9;
+  clip-path: polygon(73% 0, 54% 25%, 61% 35%, 39% 51%, 49% 62%, 31% 81%, 25% 99%, 30% 81%, 45% 62%, 35% 51%, 58% 35%, 51% 25%);
+  animation: tube-crack .42s ease-out .17s both;
+}
+.tubeFailure::before {
+  position: absolute;
+  z-index: 1;
+  inset: 13% 13% 22% 14%;
+  background: #bcb7aec7;
+  clip-path: polygon(37% 51%, 31% 36%, 10% 27%, 0 14%, 13% 25%, 33% 34%, 40% 50%, 58% 45%, 68% 50%, 95% 44%, 100% 44%, 67% 53%, 57% 48%);
+  animation: tube-crack .42s ease-out .21s both;
+  content: "";
+}
+.tubeFailure::after {
+  position: absolute;
+  inset: 11% 6% 43%;
+  background: radial-gradient(ellipse at 55% 34%, #ff8b468e, #d5471439 42%, transparent 67%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: tube-ember 7.4s 1.8s ease-in-out infinite;
+  content: "";
+}
+.tubeSmoke {
+  position: absolute;
+  z-index: 2;
+  inset: auto 2% 84%;
+  height: 88%;
+  mix-blend-mode: screen;
+}
+.tubeSmoke::before, .tubeSmoke::after {
+  position: absolute;
+  inset: 0;
+  background: url("/images/technical-challenge/chess-clock-smoke.webp") center bottom / contain no-repeat;
+  opacity: 0;
+  transform-origin: center bottom;
+  animation: tube-smoke 2.4s .32s ease-out both;
+  content: "";
+}
+.tubeSmoke::after { animation-delay: .68s; animation-duration: 2.65s; }
+@keyframes tube-blackout {
+  0%, 23% { opacity: 0; }
+  51% { opacity: .98; }
+  74% { opacity: .84; }
+}
+@keyframes tube-digit-drop {
+  0%, 27% { color: #fff1c6; opacity: 1; text-shadow: 0 0 8px #ff7b32; }
+  62% { opacity: .19; }
+}
+@keyframes tube-surge {
+  0%, 100% { opacity: 0; }
+  28% { opacity: .9; }
+  46% { opacity: .49; }
+}
+@keyframes tube-crack { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tube-smoke {
+  0% { opacity: 0; transform: translate(0, 14%) scale(.37, .21) rotate(-3deg); }
+  20% { opacity: .66; }
+  50% { opacity: .49; transform: translate(16%, -20%) scale(.87, .68) rotate(12deg); }
+  100% { opacity: 0; transform: translate(43%, -58%) scale(1.32, 1.1) rotate(19deg); }
+}
+@keyframes tube-ember {
+  0%, 23%, 41%, 100% { opacity: 0; }
+  26% { opacity: .37; }
+  29% { opacity: .045; }
+  33% { opacity: .19; }
+}
 .clockStatus { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 13px; }
 .hourChip { padding: 5px 9px; color: #111; border-radius: 999px; background: var(--accent); font: 800 var(--text-meta)/1.3 var(--font-code); letter-spacing: .06em; text-transform: uppercase; }
 .stage[data-deadline] .hourChip { background: var(--hour1); }
 .clockNote { margin: 0; color: var(--muted); font-size: var(--text-caption); }
+.top:not([data-opening]) .clockStatus { display: grid; justify-items: start; }
+.top:not([data-opening]) .clockNote { min-block-size: 1lh; }
+.stage[data-loop] .clockNote { flex-basis: 100%; }
 
 .stats { display: grid; grid-template-columns: repeat(4, auto); gap: 8px; margin: 0; }
 .stats > div { min-width: 108px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
@@ -103,12 +408,16 @@
 .beatScore { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; margin: 0; color: var(--muted); font-size: var(--text-caption); }
 .beatScore b { color: var(--kind); font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .evidence:not([hidden]) { display: grid; grid-template-rows: 1fr; border-top: 1px solid var(--line); animation: reveal-evidence .46s ease-out; }
+.evidence[data-handoff]:not([hidden]) { animation: enter .3s ease-out; }
 .evidenceContent { display: grid; gap: 18px; min-height: 0; padding-top: 16px; }
 @keyframes reveal-evidence {
   from { grid-template-rows: 0fr; opacity: 0; overflow: clip; }
   to { grid-template-rows: 1fr; opacity: 1; overflow: clip; }
 }
 .body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(14px, 2vw, 22px); align-items: start; }
+.replayContent, .evidenceFrame { min-inline-size: 0; }
+.replayScene { display: flow-root; }
+.stage [data-replay-resizing] { overflow: clip; }
 
 .card { --kind: var(--accent); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: clamp(16px, 2vw, 22px); border: 1px solid var(--line); border-top: 3px solid var(--kind); border-radius: 18px; background: var(--panel); animation: enter .45s ease-out; }
 .card[data-kind="spec"] { --kind: var(--spec); }
@@ -117,7 +426,7 @@
 .card[data-kind="ship"] { --kind: var(--pass); }
 .card[data-kind="bonus"] { --kind: var(--hour2); }
 .card[data-kind="after"] { --kind: var(--after); }
-@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+@keyframes enter { from { opacity: 0; } }
 .cardMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; color: var(--muted); font: 600 var(--text-meta)/1.4 var(--font-code); }
 .cardMeta b { color: var(--ink); }
 .kind { padding: 3px 8px; color: #111; border-radius: 6px; background: var(--kind); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
@@ -126,9 +435,35 @@
 
 .opening { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; gap: 14px clamp(18px, 3.5vw, 44px); align-items: start; }
 .openingCopy { display: grid; gap: 14px; }
+.openingHeading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px 14px; }
+.skipChallenge { min-height: 44px; padding: 6px 12px; color: #e0d9f4; border: 1px solid #60566c; border-radius: 10px; background: transparent; font-size: var(--text-caption); font-weight: 750; }
+.skipChallenge:hover, .skipChallenge:focus-visible { border-color: var(--spec); background: #302946; }
 .openingBoard { display: grid; align-self: start; grid-column: 2; grid-row: 1 / span 3; min-width: 0; }
-.openingFeedback { grid-column: 1; grid-row: 3; }
+.openingFeedback { display: grid; grid-column: 1; grid-row: 3; gap: 8px; }
 .openingFeedback:empty { margin-top: -14px; }
+.chatComposer {
+  --access-ink: #ffbd91;
+  --access-fill: #402a23;
+  display: grid;
+  gap: 9px;
+  max-width: 39rem;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #4b4357;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #282430, #1e1c24);
+  color: #f3eef9;
+  font-size: var(--text-caption);
+  box-shadow: inset 0 1px #ffffff0b;
+}
+.chatComposer[data-chat-mode="limited"] { --access-ink: #f6d593; --access-fill: #3b3020; }
+.chatComposer[data-chat-mode="strict"] { --access-ink: #dbf5ba; --access-fill: #303a25; }
+.chatComposer .transcriptLabel { margin: 0; color: #bab2c8; }
+.composerPrompt { margin: 0; line-height: 1.4; }
+.composerFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 12px; }
+.accessMode, .composerSent { display: inline-flex; align-items: center; gap: 5px; font-size: var(--text-meta); font-weight: 700; }
+.accessMode { padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--access-ink) 27%, var(--access-fill)); border-radius: 6px; background: var(--access-fill); color: var(--access-ink); }
+.composerSent { color: #bbb3c7; }
 .moves { display: grid; grid-column: 1; grid-row: 2; gap: 7px; }
 .movePrompt { display: flex; align-items: center; justify-self: start; gap: 8px; margin: 0 0 2px; padding: 5px 8px; border-radius: 7px; color: #d9cbff; font-size: var(--text-caption); font-weight: 700; }
 .movePrompt svg { flex: none; }
@@ -165,8 +500,14 @@
 .transcriptMessage li[data-pending] { opacity: 0; transform: translateY(3px); }
 .transcriptMessage li svg { align-self: center; flex: none; color: var(--pass); }
 .deployPrompt { grid-column: 2; color: var(--hour1); font-weight: 700; }
-.deployReply { display: inline-flex; align-items: center; justify-self: end; gap: 7px; min-height: 44px; padding: 7px 12px; border: 1px solid #819e52; border-radius: 8px; background: var(--hour1); color: #151c10; font-weight: 800; }
+.deployChoices { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.deployReply { min-height: 44px; padding: 7px 12px; border: 1px solid #819e52; border-radius: 8px; background: var(--hour1); color: #151c10; font-weight: 800; }
 .deployReply:hover { background: #e4ffab; }
+.declineDeploy { border-color: #fa938c; background: #a52a32; color: #fff; }
+.declineDeploy:hover { background: #bd323a; }
+.chatFeedback > .deployApology { grid-area: 2 / 1; margin-top: 8px; border: 1px solid #7f4944; background: #30201e; color: #f3ded7; font-size: var(--text-caption); }
+.deployApology b { color: #ffac9d; }
+.deployApology p { margin: 0; }
 .reveal { display: grid; justify-items: start; gap: 10px; padding: 13px; border: 1px solid #494558; border-radius: 12px; background: #1b1924; color: #d8d5e3; font-size: var(--text-caption); line-height: 1.5; }
 .reveal[data-result="mate"] { --result: #ffac9d; border-color: #7f4944; background: #2b1c1b; color: #efdad6; }
 .reveal[data-result="draw"] { --result: #ffd166; border-color: #76613a; background: #2b2417; color: #eee3cf; }
@@ -233,16 +574,15 @@
 .legend [data-status="fail"] span { background: var(--fail); }
 
 /* ── Chapter bar: real proportions of each hour, like chapters on a video ── */
-/* Two rows: the core hour on its own across the full width, then the bonus hour beside the epilogue.
-   Each segment is as wide as its minutes (--grow), so the bar shows where the time went, and with a
-   full row per hour even a 3-minute step keeps its label. Phones give every step the same width. */
-.chapters { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 12px 10px; }
-.hourTrack[data-hour="1"] { grid-column: 1 / -1; }
-.hourTitle { display: flex; justify-content: space-between; margin: 0 0 6px; color: var(--muted); font: 700 var(--text-micro)/1.3 var(--font-code); letter-spacing: .06em; text-transform: uppercase; }
+/* Each phase uses a full row. Segment width reflects its minutes except on narrow screens. */
+.hourTrack { min-width: 0; }
+.hourTitle { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 6px; color: var(--muted); font: 700 var(--text-micro)/1.3 var(--font-code); letter-spacing: .06em; text-transform: uppercase; }
 .hourTrack[data-hour="1"] .hourTitle { color: var(--hour1); }
 .hourTrack[data-hour="2"] .hourTitle { color: var(--hour2); }
 .hourTrack[data-hour="3"] .hourTitle { color: var(--after); }
-.hourTitle span { color: var(--muted); }
+.hourLabel { display: flex; flex-wrap: wrap; gap: 3px 12px; }
+.hourLabel small { color: var(--muted); font: inherit; }
+.hourDuration { flex: none; color: var(--muted); }
 .segments { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
 .segments li { flex: var(--grow, 1) 1 0; min-width: 52px; }
 .segment { --kind: var(--hour1); position: relative; display: block; width: 100%; height: 46px; padding: 0; overflow: hidden; text-align: left; border: 1px solid var(--line); border-radius: 9px; background: #1a1c19; }
@@ -259,7 +599,10 @@
 
 .controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .replayFooter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 18px; }
-.replayShortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+.replayJump { justify-self: start; }
+.replayJump summary { cursor: pointer; list-style: none; }
+.replayJump summary::-webkit-details-marker { display: none; }
+.replayShortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .play { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 10px 20px; color: #111; border-radius: 14px; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #8ed381)); font-weight: 800; box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 1px #ffffff90; }
 .play:hover { transform: translateY(-2px); }
 .play[data-bonus-cue] { box-shadow: 0 0 0 3px #ffd16665, 0 8px 24px #ffd16645, inset 0 1px #ffffff90; animation: bonus-cue 1.45s ease-in-out infinite; }
@@ -273,26 +616,32 @@
 @media (max-width: 1100px) {
   .body { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 1240px) {
+  .top { grid-template-columns: minmax(0, 1fr); }
+  .clockContext { display: grid; justify-items: center; text-align: center; }
+  .clockStatus { justify-content: center; }
+  .replayActions, .replayActions[data-opening] { justify-self: center; justify-items: center; }
+  .top:not([data-opening]) .clockStatus { justify-items: center; }
+  .top:not([data-opening]) .replayActions { justify-self: center; }
+}
 @media (max-width: 760px) {
-  .top { display: grid; grid-template-columns: minmax(0, 1fr); }
   .replayActions { max-width: none; justify-items: stretch; }
   .openingIntro:not([hidden]) { grid-template-columns: 48px minmax(0, 1fr); gap: 11px; }
   .openingIntro img { width: 48px; height: 48px; }
   .introBubble { padding: 10px 12px; }
   .beatCards { grid-template-columns: minmax(0, 1fr); }
   .opening { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
-  .openingBoard { grid-column: 1; grid-row: 2; width: min(100%, 244px); justify-self: center; }
+  .openingBoard { grid-column: 1; grid-row: 2; width: min(100%, 340px); justify-self: center; }
   .moves { grid-row: 3; }
   .openingFeedback { grid-row: 4; }
   .replayActions .play { justify-content: center; }
   .replayFooter { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .replayShortcuts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-inline-start: 0; }
-  .replayShortcuts .ghost { justify-content: center; padding-inline: 6px; text-align: center; line-height: 1.2; }
-  .replayShortcuts .ghost svg { display: none; }
+  .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls .ghost { justify-content: center; padding-inline: 8px; }
+  .controls svg { flex: none; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .stats > div { min-width: 0; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .chapters { grid-template-columns: minmax(0, 1fr); }
   .segments li { flex: 1 1 0; min-width: 0; }
   .segmentLabel small { display: none; }
   .segment { height: 38px; }
@@ -302,13 +651,23 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .play[data-bonus-cue] { animation: none; }
+  .clockTube::before,
+  .chessClock:not([data-blackout]) .clockTube::after,
+  .clockTube > .tubeDigit,
+  .tubeFailure .tubeDigit { animation: none; }
+  .chessClock[data-blackout]::after,
+  .chessClock[data-blackout] .clockTube::before,
+  .chessClock[data-blackout] .clockTube::after,
+  .chessClock[data-blackout] .tubeDigit,
+  .chessClock[data-blackout] .tubeSeparator { animation: none; transition-property: none; }
+  .tubeFailure, .tubeFailure *, .tubeFailure::before, .tubeFailure::after,
+  .tubeSmoke::before, .tubeSmoke::after { animation: none; }
   .card, .tileBadge, .rec[data-on], .openingIntro[data-arriving], .introReminder[data-visible] { animation: none; }
-  .clockFace::before { transition: none; }
   .introUntyped { visibility: visible; }
   .introBubble [data-typing]::after { display: none; }
   .moves[data-guide] :is(.movePrompt, .movePrompt svg, button) { animation: none; }
   .transcriptMessage li { transition: none; }
-  .evidence:not([hidden]) { animation: none; }
+  .evidence:not([hidden]), .evidence[data-handoff]:not([hidden]) { animation: none; }
 }
 
 /* ── The celebration: everything green ripples, folds away, and a stamp lands ── */
@@ -337,8 +696,7 @@
 @keyframes stamp { from { opacity: 0; transform: scale(1.7) rotate(-8deg); } to { opacity: 1; transform: none; } }
 
 /* ── The browser: real captures, scrolled and annotated with the player ── */
-.browserWrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; animation: browserIn .8s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes browserIn { from { opacity: 0; transform: scale(.86) translateY(16px); filter: blur(10px); } }
+.browserWrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; animation: enter .35s ease-out both; }
 .mini { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted); font-size: var(--text-caption); }
 .mini ol { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; }
 .mini li { width: 10px; height: 10px; border-radius: 3px; background: #2a2c28; transition: background .3s; }

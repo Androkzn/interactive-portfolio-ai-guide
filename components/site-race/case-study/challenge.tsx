@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { CircleCheck, CircleDashed, CircleX, Equal, Search, Swords } from "lucide-react";
 import { CHALLENGE, challengeCosts, challengeVerdict, type PairMetric, type PairResult } from "@/lib/site-race/case-study";
+import { Disclosure } from "./disclosure";
 import styles from "./case-study.module.css";
 
 const names = (metrics: PairMetric[]) => {
@@ -40,7 +41,7 @@ export function Challenge({ result }: { result: PairResult | null }) {
   const work = CHALLENGE.work;
 
   return (
-    <section className={styles.section} id="challenge" aria-labelledby="challenge-title">
+    <section className={styles.section} id="challenge" aria-labelledby="challenge-title" tabIndex={-1}>
       <p className={styles.eyebrow}><Swords size={14} aria-hidden="true" /> Challenge 2 · Rebuild without regression · B → C</p>
       <h2 id="challenge-title">The optimized Astro build became the performance gate.</h2>
       <p className={styles.lede}>{CHALLENGE.lede}</p>
@@ -72,16 +73,18 @@ export function Challenge({ result }: { result: PairResult | null }) {
         <p className={styles.featureKicker}><Search size={14} aria-hidden="true" /> Work on lane C</p>
         <h3 id="challenge-work-title">{work.title}</h3>
         <p className={styles.chapterLede}>{work.body}</p>
-        <ol className={styles.found}>
-          {work.found.map(({ title, body, figure }) => (
-            <li key={title}>
-              <h4>{title}</h4>
-              <p>{body}</p>
-              <p className={styles.stat}><b>{figure.value}</b> <span>{figure.label}</span></p>
-            </li>
-          ))}
-        </ol>
-        <p className={styles.note}>{work.also}</p>
+        <Disclosure label="Next.js implementation details">
+          <ol className={styles.found}>
+            {work.found.map(({ title, body, figure }) => (
+              <li key={title}>
+                <h4>{title}</h4>
+                <p>{body}</p>
+                <p className={styles.stat}><b>{figure.value}</b> <span>{figure.label}</span></p>
+              </li>
+            ))}
+          </ol>
+          <p className={styles.note}>{work.also}</p>
+        </Disclosure>
       </article>
     </section>
   );

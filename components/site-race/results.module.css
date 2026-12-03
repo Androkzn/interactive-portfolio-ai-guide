@@ -39,6 +39,14 @@
 
 /* ── The board: a header with the legend over the bar column, then one block per page. ── */
 .board { margin-top: clamp(28px, 4vw, 44px); }
+.details { margin-top: 22px; border: 1px solid #41443c; border-radius: 16px; background: #181917; }
+.details summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 10px 16px; border-radius: 16px; color: #f5f4ee; cursor: pointer; font-weight: 750; list-style: none; }
+.details summary::-webkit-details-marker { display: none; }
+.details summary:hover { background: #ffffff0a; }
+.details summary:focus-visible { outline: 2px solid #c6bdff; outline-offset: 3px; }
+.details summary svg { flex: none; color: #c6bdff; }
+.details[open] summary svg { transform: rotate(180deg); }
+.detailGroups { padding: 0 0 10px; border-top: 1px solid #2c2e29; }
 .head, .row {
   display: grid;
   grid-template-columns: minmax(10.5rem, 15rem) minmax(0, 1fr) 7.5rem;

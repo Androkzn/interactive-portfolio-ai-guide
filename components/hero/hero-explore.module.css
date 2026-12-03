@@ -29,7 +29,7 @@
   gap: 0;
 }
 
-.root > :global(.section-eyebrow), .root > a, .root > button, .root > nav { position: relative; z-index: 1; }
+.root > :global(.section-eyebrow), .root > :global(.hero-card), .root > nav { position: relative; z-index: 1; }
 .root > :global(.section-eyebrow), .root > .withScene { grid-column: 1 / -1; }
 .root > .withScene {
   grid-template-columns: var(--hero-symbol-width) minmax(0, 1fr) var(--hero-scene-width);
@@ -38,7 +38,25 @@
 }
 
 .root > :is(.withScene, .projects) > .symbol { grid-column: 1; width: 100%; }
+.action {
+  display: block;
+  padding: 0;
+  background: transparent;
+  text-align: inherit;
+}
+.action::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.action:active:not(:disabled) { transform: none; }
+.action:focus-visible { outline: none; }
+.root > :global(.hero-card):has(.action:focus-visible) {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
 .scene { display: grid; min-width: 0; min-height: var(--hero-scene-height); place-items: center; }
+.challenge > .scene { container-type: inline-size; }
 
 .root > .projects {
   grid-column: 1;
@@ -130,8 +148,16 @@
 .root .symbol > :not(.lift) { z-index: 1; }
 .lift { position: absolute; z-index: 0; inset: 11px 7px; border: 0; border-radius: 52% 48% 56% 44%; background: rgba(102, 84, 224, .52); filter: blur(10px); opacity: 0; transform: scale(.72) rotate(-7deg); transition: opacity .28s ease, transform .52s cubic-bezier(.22, 1, .36, 1); pointer-events: none; }
 .root [data-playing] > .symbol > .lift { opacity: .68; transform: scale(1.08) rotate(-3deg); }
-.root > [data-playing]:is(:hover, :focus-visible) > .symbol > .lift { opacity: .8; }
+.root > [data-playing]:is(:hover, :focus-within) > .symbol > .lift { opacity: .8; }
+.root > :is(.race, .challenge) > .symbol > .lift {
+  inset: 0;
+  background: radial-gradient(ellipse, #6654e044, transparent 70%);
+  filter: none;
+}
 .icon { display: block; width: 32px; height: 32px; overflow: visible; }
+/* Keep the dial painted independently of its moving hand and crown. */
+.dial { position: relative; }
+.dialOverlay { position: absolute; inset: 0; }
 .compareMark svg { width: 32px; height: 32px; }
 .needle, .hand, .crown, .sheet { transform-box: view-box; }
 
@@ -153,17 +179,14 @@
   86%, 100% { transform: rotate(0); }
 }
 
-/* ── 2 · "Ship an AI product in one hour": the crown clicks, the hand sweeps the hour, the
+/* ── 2 · AI assistant challenge: the crown clicks, the hand sweeps the hour, the
    elapsed pie fills and goes green, and a check lands on the badge. ── */
 /* The elapsed pie: radius 8 around (12, 14) of the icon, the old stroke's #8b7ff0 at .45, filled
    clockwise from twelve between 8% and 70%, turning #3f9a57 by 73% and gone by 96%. The right window
    shows a left half-disc turning into it (12 → 6 o'clock), then the left window a right half-disc
    (6 → 12). The windows and the green disc add up under plus-lighter, so the seam between the windows
-   and the colour change come out exactly as one stroke did. It sits under the stopwatch, which is
-   positioned after it for that (the only icon that is: positioning moves an icon's raster by a
-   fraction of a pixel, so the others stay as they were). */
+   and the colour change come out exactly as one stroke did. */
 .pie { display: none; }
-.pie ~ .icon { position: relative; }
 .pieHalf { position: absolute; top: 0; width: 10.5px; height: 21px; overflow: hidden; mix-blend-mode: plus-lighter; }
 .pieHalf:first-child { left: 10.5px; }
 .pieHalf:nth-child(2) { left: 0; }
@@ -194,88 +217,111 @@
 .challenge[data-playing] .done { animation: done var(--skit) linear infinite; }
 @keyframes done { 0%, 70% { opacity: 0; transform: scale(.4); } 74% { opacity: 1; transform: scale(1.15); } 77%, 88% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: scale(.6); } }
 
-/* Codex jumps two ranks and one file. Claude Code replies diagonally. */
+/* Cursor jumps two ranks and one file. Claude Code replies diagonally. */
 .chessboard {
-  --chess-square: 26px;
+  --chess-square-limit: 26px;
+  --chess-square: min(var(--chess-square-limit), calc(100cqw / 7));
+  --walnut-grain: url("/images/technical-challenge/chess-clock-walnut.webp");
   position: relative;
   display: grid;
-  grid-template: repeat(4, var(--chess-square)) / repeat(5, var(--chess-square));
+  grid-template: repeat(4, var(--chess-square)) / repeat(7, var(--chess-square));
   place-items: center;
   isolation: isolate;
 }
 
 .chessSurface {
+  --fade-inline: calc(1.05 * var(--chess-square));
+  --fade-block: calc(.65 * var(--chess-square));
   position: absolute;
   inset: 0;
   display: grid;
   grid-template: inherit;
-  overflow: hidden;
-  border-radius: 0 0 5px 0;
-  mask-image: linear-gradient(to right, transparent 1%, #000 35%),
-    linear-gradient(to bottom, transparent 1%, #000 23%);
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--fade-inline), #000 calc(100% - var(--fade-inline)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--fade-block), #000 calc(100% - var(--fade-block)), transparent);
   mask-composite: intersect;
 }
 
-.chessSurface > span { background: #dae3c9; }
-.chessSurface > span:nth-child(even) { background: #7f987f; }
-
-.chessSurface::before, .chessSurface::after {
+.chessSurface::after {
   position: absolute;
   inset: 0;
   content: "";
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+  mask-image:
+    linear-gradient(to right, #000, transparent var(--fade-inline), transparent calc(100% - var(--fade-inline)), #000),
+    linear-gradient(to bottom, #000, transparent var(--fade-block), transparent calc(100% - var(--fade-block)), #000);
 }
 
-.chessSurface::before {
-  inset-inline-end: auto;
-  width: var(--chess-square);
-  backdrop-filter: blur(3px);
-  mask-image: linear-gradient(to right, #000, transparent);
+.chessSurface > span {
+  --square-tint: #f2dcb7e8;
+  --square-base: #e5c59e;
+  background: linear-gradient(var(--square-tint), var(--square-tint)),
+    var(--walnut-grain) var(--grain-x, 20%) var(--grain-y, 38%) / 390% 130% no-repeat, var(--square-base);
+  box-shadow: inset 0 1px #ffe6ba27, inset 1px 0 #1a0d070e;
 }
-
-.chessSurface::after {
-  box-shadow: inset -1px 0 #455743, inset 0 -2px #455743;
+.chessSurface > span:nth-child(even) {
+  --square-tint: #a76b413d;
+  --square-base: #72472d;
 }
+.chessSurface > span:nth-child(4n + 1) { --grain-x: 75%; --grain-y: 70%; }
+.chessSurface > span:nth-child(7n + 2) { --grain-x: 47%; --grain-y: 15%; }
 
 .chessToken {
   position: relative;
   z-index: 2;
   display: grid;
-  width: calc(.86 * var(--chess-square));
+  width: calc(.78 * var(--chess-square));
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid #48574770;
-  border-radius: 50%;
-  background: #fffdf5;
-  box-shadow: 0 1px 2px #182a2045;
+  border: 1px solid var(--agent-rim);
+  border-radius: 26%;
+  background: linear-gradient(145deg, var(--agent-surface), #20212c);
+  box-shadow: inset 0 1px #ffffff29, 0 2px 4px #14241494;
 }
 
-.chessToken > svg, .chessToken > .geminiMark { width: 89%; height: 89%; }
-.knight { grid-area: 4 / 3; }
-.bishop { grid-area: 2 / 5; }
-.cursorPiece { grid-area: 3 / 2; }
-.geminiPiece { grid-area: 1 / 4; }
-
-.knightLanding, .bishopLanding {
-  align-self: stretch;
-  justify-self: stretch;
-  opacity: 0;
-}
-
-.knightLanding { grid-area: 2 / 4; background: #bb9df5; box-shadow: inset 0 0 0 1px #6b50a0; }
-.bishopLanding { grid-area: 3 / 4; background: #f3c382; box-shadow: inset 0 0 0 1px #a96a47; }
-
-.chessTrail {
+.chessToken[data-agent="codex"] { --agent-rim: #baaaff; --agent-surface: #5848b5; }
+.chessToken[data-agent="claude"] { --agent-rim: #f0b28f; --agent-surface: #a2513b; }
+.chessToken[data-agent="copilot"] { --agent-rim: #9dd9d9; --agent-surface: #286268; }
+.chessToken[data-agent="cursor"] { --agent-rim: #b5c6e4; --agent-surface: #596b89; }
+.chessToken img { display: block; width: 70%; height: auto; object-fit: contain; }
+.chessGlyph {
   position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  width: 8px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--agent-rim);
+  border-radius: 50%;
+  color: #fff8e5;
+  background: #181923;
+  font: 400 6px/1 "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", serif;
+}
+.knight { grid-area: 4 / 4; }
+.bishop { grid-area: 2 / 6; }
+.codexPiece { grid-area: 3 / 3; }
+.copilotPiece { grid-area: 1 / 5; }
+
+.chessLanding, .chessStep {
+  position: relative;
   z-index: 1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  place-self: stretch;
+  margin: 1px;
+  border: 1px solid #ffda95b3;
+  border-radius: 2px;
   opacity: 0;
-  stroke: #6852a2;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
   pointer-events: none;
+}
+
+.chessLanding { background: #d49c463f; box-shadow: inset 0 0 4px #ebbb6960; }
+.knightLanding { grid-area: 2 / 5; }
+.bishopLanding { grid-area: 3 / 5; }
+
+.chessStep {
+  background: radial-gradient(ellipse at center, #ffe3a390, #eeb36235);
+  box-shadow: inset 0 0 5px #ebbb6980;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -283,18 +329,18 @@
   .challenge[data-playing] .bishop { animation: bishopMove var(--skit) ease-in-out infinite; }
   .challenge[data-playing] .knightLanding { animation: knightLand var(--skit) linear infinite; }
   .challenge[data-playing] .bishopLanding { animation: bishopLand var(--skit) linear infinite; }
-  .challenge[data-playing] .chessTrail { animation: chessTrail var(--skit) linear infinite; }
+  .challenge[data-playing] .chessStep { animation: chessStep var(--skit) var(--step-delay) linear infinite; }
 }
 
-@keyframes chessTrail {
-  0%, 15%, 56%, 100% { opacity: 0; }
-  25%, 43% { opacity: .87; }
+@keyframes chessStep {
+  0%, 7%, 100% { opacity: 0; }
+  1.8% { opacity: .91; }
 }
 
 @keyframes knightMove {
   0%, 14% { transform: none; opacity: 1; }
   23% { transform: translate(calc(.42 * var(--chess-square)), calc(-1.2 * var(--chess-square))) scale(1.16); }
-  35%, 84% { transform: translate(var(--chess-square), calc(-2 * var(--chess-square))); opacity: 1; }
+  29%, 84% { transform: translate(var(--chess-square), calc(-2 * var(--chess-square))); opacity: 1; }
   91% { transform: translate(var(--chess-square), calc(-2 * var(--chess-square))); opacity: 0; }
   92% { transform: none; opacity: 0; }
   100% { transform: none; opacity: 1; }
@@ -309,17 +355,17 @@
 }
 
 @keyframes knightLand {
-  0%, 29%, 91%, 100% { opacity: 0; }
-  35%, 84% { opacity: 1; }
+  0%, 25%, 91%, 100% { opacity: 0; }
+  29%, 84% { opacity: .74; }
 }
 
 @keyframes bishopLand {
   0%, 51%, 91%, 100% { opacity: 0; }
-  57%, 84% { opacity: 1; }
+  57%, 84% { opacity: .74; }
 }
 
 @media (max-width: 760px) {
-  .chessboard { --chess-square: 23px; }
+  .chessboard { --chess-square-limit: 23px; }
 }
 
 /* ── 3 · "Explore my personal projects" ───────────────────────────────────────
@@ -420,9 +466,3 @@
 .compare[data-playing] .compareMark svg { animation: compareSwap var(--skit) ease-in-out infinite; }
 @keyframes compareSwap { 0%, 18%, 100% { transform: none; } 38%, 62% { transform: rotate(180deg); } 80% { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .compare[data-playing] .compareMark svg { animation: none; } }
-
-.geminiMark {
-  display: block;
-  background: linear-gradient(135deg, #267bfa 20%, #7755d9 60%, #d85ac4);
-  mask: url("/images/ai-logos/google-gemini.svg") center / contain no-repeat;
-}
