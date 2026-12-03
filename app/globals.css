@@ -1999,6 +1999,9 @@ button > svg,a > svg { flex-shrink:0; }
 .case-section-title { display:flex; align-items:flex-start; flex-wrap:wrap; gap:12px; max-width:30ch; margin:0 0 18px; font-size:clamp(1.45rem,2.2vw,1.95rem); line-height:1.15; letter-spacing:-.03em; }
 .section-share { display:inline-flex; align-items:center; gap:6px; margin-left:auto; padding:8px 11px; border:1px solid #d9d8d0; border-radius:999px; background:#fff; color:#5b5e55; font:700 12px/1 var(--font-ui, inherit); cursor:pointer; white-space:nowrap; }
 .section-share:hover, .section-share:focus-visible { border-color:#6755ce; color:#6755ce; }
+.share-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; width:100%; }
+.share-heading > h2 { flex:1 1 280px; margin:0; }
+.share-heading > .section-share { flex:0 0 auto; margin:0; }
 .case-section-number { display:grid; place-items:center; min-width:2.9em; min-height:1.9em; padding:.25em .6em; flex:0 0 auto; box-sizing:border-box; margin-top:.2em; color:#5b5e55; border:1px solid #d9d8d0; border-radius:999px; background:#f4f4ee; font:700 var(--text-meta)/1 var(--font-code); letter-spacing:.04em; }
 .case-prose p { max-width:var(--case-measure); margin:0 0 16px; color:#3d4039; font-size:var(--text-body); line-height:1.7; }
 .case-prose p:last-child { margin-bottom:0; }

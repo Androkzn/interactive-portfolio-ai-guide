@@ -13,7 +13,7 @@ export function ChallengeTeaser() {
         <div className={`workspace-section-heading ${styles.heading}`}>
           <div>
             <div className="section-eyebrow section-eyebrow-prominent"><Timer size={14} aria-hidden="true" />Technical challenge</div>
-            <h2 id="challenge-heading">Ship an AI assistant <em>in 60 minutes.</em> <ShareSection path="/#technical-challenge" /></h2>
+            <div className="share-heading"><h2 id="challenge-heading">Ship an AI assistant <em>in 60 minutes.</em></h2><ShareSection path="/#technical-challenge" /></div>
             <ShowcaseTags tags={["RAG", "LLM Evals", "AI Coding Agents", "Specification-Driven Development", "TypeScript", "Playwright", "LLM Failover", "BM25 Search", "Streaming", "Server-Only API Keys"]} />
             <p className="workspace-heading-note">
               I used AI coding agents to build an assistant that answers from the client&apos;s documents and switches providers if one fails.

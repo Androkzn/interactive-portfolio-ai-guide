@@ -848,15 +848,8 @@ function useReplayHeight(
       if (Math.abs(next.height - from) < 1) return;
 
       frame.dataset.replayResizing = "";
-      const transition = frame.animate([{ height: `${from}px` }, { height: `${next.height}px` }], {
-        duration: 320,
-        easing: "cubic-bezier(.4, 0, .2, 1)",
-        fill: "backwards",
-      });
-      animation = transition;
-      void transition.finished.then(() => {
-        if (animation === transition) reset();
-      }, () => {});
+      frame.style.minHeight = `${Math.max(from, next.height, parseFloat(frame.style.minHeight) || 0)}px`;
+      delete frame.dataset.replayResizing;
     };
 
     // Observe the natural size, so changing the outer frame cannot trigger its own transition.
@@ -1250,11 +1243,18 @@ function ChallengeTimelapseSession({ defaultEvidenceOpen }: { defaultEvidenceOpe
       )}
 
       <div ref={replayContentRef} className={styles.replayContent}>
-        <div ref={replaySceneRef} className={styles.replayScene}>
+        <div ref={replaySceneRef} className={styles.replayScene} data-reserve-scenes={!opening || undefined}>
+          {!opening && <div className={styles.sceneReserve} aria-hidden="true" inert>
+            {chapters.map((item) => <div key={item.id}><DecisionResult chapter={item} run={runs.final} /></div>)}
+            <div><DeadlineCard /></div>
+            <div><BonusCard /></div>
+          </div>}
+          <div className={styles.activeScene}>
           {opening ? <OpeningMove showCue={introTyped && !typingSkipAnswer} skipping={typingSkipAnswer} onReminderChange={setIntroReminder} onStart={startRound} onTimerChange={setOpeningTimer} onSkip={skipOpening} />
             : atDeadline ? <DeadlineCard />
             : atBonusResult ? <BonusCard />
             : <DecisionResult key={chapter.id} chapter={chapter} run={chapterRun} />}
+          </div>
         </div>
       </div>
 
