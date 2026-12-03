@@ -189,5 +189,5 @@
 @media (max-width: 380px) { .mainActions .primary { padding-inline: 8px; font-size: 12px; gap: 5px; }.mainActions .raceFlag { width: 19px; height: 19px; }.exploreRow { font-size: 12px; gap: 6px; }.exploreRow > span { font-size: 11px; } }
 @media (max-width: 520px) { .conditions { grid-template-columns: minmax(0, 1fr); font-size: 12px; gap: 11px; }.conditions > div { display: grid; grid-template-columns: 55px minmax(0, 1fr); gap: 7px; padding-left: 8px; }.conditions dt { margin: 1px 0 0; font-size: 10px; }.panelHead > strong { font-size: 14px; }.steps { gap: 6px; }.steps > span { font-size: 12px; } }
 @media (max-width: 520px) { .section { padding-top: 24px; } }
-@media (max-width: 520px) { .chartAxis { gap: 7px; font-size: 9px; white-space: nowrap; }.chartNote > p { font-size: 13px; } }
+@media (max-width: 520px) { .chartAxis { gap: 7px; font-size: 9px; white-space: nowrap; }.chartNote > p { font-size: 13px; }.metrics span { display: grid; place-items: center; min-height: 2.6em; } }
 @media (prefers-reduced-motion: reduce) { .flagCloth { animation: none !important; }.panel *, .panel *::before, .panel *::after { animation: none !important; }.finishLight { opacity: .35; }.raceControls { display: none; } }
