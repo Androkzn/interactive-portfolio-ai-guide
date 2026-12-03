@@ -25,6 +25,7 @@ export function PauseOffscreen() {
     const held = new Set<Animation>();
     const observer = new IntersectionObserver((entries) => {
       if (entries[entries.length - 1]?.isIntersecting) {
+        if (root.hasAttribute("data-race-paused")) return;
         // Nothing held (the block was on screen from the start): nothing to resume, so don't make the
         // browser bring every style up to date just to list the animations.
         if (held.size === 0) return;

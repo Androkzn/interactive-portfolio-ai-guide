@@ -545,8 +545,6 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
       ? { speaker: "white-king", text: "Can we roll back the checkmate?\u00a0😬" } as const
       : undefined;
   const openingBoardRef = useRef<HTMLDivElement>(null);
-  const openingCardRef = useRef<HTMLElement>(null);
-  const [retainedHeight, setRetainedHeight] = useState(0);
   const focusMoves = useRef(false);
   const focusFeedback = useRef(false);
   const focusRetry = useRef(false);
@@ -624,8 +622,6 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
     setMove(next);
   };
   const retry = () => {
-    const height = openingCardRef.current?.getBoundingClientRect().height ?? 0;
-    setRetainedHeight((previous) => Math.max(previous, height));
     trackChallengeEvent("challenge_replay", { action: "try_again", trigger: "user" });
     focusMoves.current = true;
     selectMove();
@@ -681,7 +677,7 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
     setFinished(true);
   }, [move, onStart, onTimerChange]);
   return (
-    <article ref={openingCardRef} className={`${styles.card} ${styles.opening}`} style={retainedHeight ? { minHeight: retainedHeight, alignContent: "start" } : undefined} data-kind="spec" inert={skipping || undefined}>
+    <article className={`${styles.card} ${styles.opening}`} data-kind="spec" inert={skipping || undefined}>
       <div className={styles.openingCopy}>
         <p className={styles.cardMeta}><span className={styles.kind}>Opening</span> AI assistant challenge</p>
         <div className={styles.openingHeading}>
@@ -746,8 +742,8 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
             <div className={`${styles.transcriptMessage} ${styles.deployApology}`} data-agent data-pending={!finished || undefined} aria-hidden={!finished || undefined}>
               <b>Agent</b>
               <div className={styles.deployStatus}>
-                <p className={styles.deploySizer} aria-hidden="true">Production deployed. Everything is production-perfect. I handled it all.</p>
-                <p aria-live="polite">{deployPhase === "deploy" ? "Deploy" : deployPhase === "dots" ? "Deploy..." : "Production deployed. Everything is production-perfect. I handled it all."}</p>
+                <p className={styles.deploySizer} aria-hidden="true">{chatReview === "declined" ? "Oops. I read “No No No” as “go go go” and deployed to prod. Sorry about that. You’re absolutely right. We should’ve waited." : "Production deployed. Everything is production-perfect. I handled it all."}</p>
+                <p aria-live="polite">{deployPhase === "deploy" ? "Deploy" : deployPhase === "dots" ? "Deploy..." : chatReview === "declined" ? "Oops. I read “No No No” as “go go go” and deployed to prod. Sorry about that. You’re absolutely right. We should’ve waited." : "Production deployed. Everything is production-perfect. I handled it all."}</p>
               </div>
             </div>
             <div className={styles.reveal} data-result="mate" data-pending={!showCheckmate || undefined} aria-hidden={!showCheckmate || undefined} inert={!showCheckmate || undefined}>
@@ -821,7 +817,10 @@ function useReplayHeight(
   useLayoutEffect(() => {
     const frame = frameRef.current;
     const content = contentRef.current;
-    if (!enabled || !frame || !content || typeof frame.animate !== "function") return;
+    if (!frame || !content) return;
+    // Release any reservation left by an earlier session or a hot reload.
+    frame.style.removeProperty("min-height");
+    if (!enabled || typeof frame.animate !== "function") return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let size = content.getBoundingClientRect();
@@ -843,13 +842,21 @@ function useReplayHeight(
       }
       if (Math.abs(next.height - previous.height) < 1) return;
 
-      const from = animation ? frame.getBoundingClientRect().height : previous.height;
+      const bounds = frame.getBoundingClientRect();
+      const from = animation ? bounds.height : previous.height;
       reset();
-      if (Math.abs(next.height - from) < 1) return;
+      // Offscreen changes use natural layout and the browser's scroll anchoring.
+      if (Math.abs(next.height - from) < 1 || bounds.bottom <= 0 || bounds.top >= window.innerHeight) return;
 
       frame.dataset.replayResizing = "";
-      frame.style.minHeight = `${Math.max(from, next.height, parseFloat(frame.style.minHeight) || 0)}px`;
-      delete frame.dataset.replayResizing;
+      const transition = frame.animate([{ height: `${from}px` }, { height: `${next.height}px` }], {
+        duration: 280, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "backwards",
+      });
+      animation = transition;
+      transition.onfinish = () => {
+        // A newer resize may have interrupted this one. Never leave a fixed final height.
+        if (animation === transition) reset();
+      };
     };
 
     // Observe the natural size, so changing the outer frame cannot trigger its own transition.
@@ -873,6 +880,7 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
   const containerRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const [reservedHeight, setReservedHeight] = useState(0);
+  const resumeBottom = useRef<number | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -880,18 +888,35 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry) return;
       if (!entry.isIntersecting) {
+        if (!container.firstElementChild) return;
         // Keep the document geometry while unmounting all replay timers and state.
         setReservedHeight(container.getBoundingClientRect().height);
         setVisible(false);
       } else {
+        if (!container.firstElementChild) {
+          const bounds = container.getBoundingClientRect();
+          // Returning from below: keep the following content at the same viewport position.
+          resumeBottom.current = bounds.top < 0 && bounds.bottom <= window.innerHeight ? bounds.bottom : null;
+        }
+        setReservedHeight(0);
         setVisible(true);
       }
-    });
+    }, { rootMargin: "300px 0px" });
     observer.observe(container);
     return () => observer.disconnect();
   }, []);
 
-  return <div ref={containerRef} style={reservedHeight ? { minHeight: reservedHeight } : undefined}>
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const previousBottom = resumeBottom.current;
+    if (!visible || !container || previousBottom === null) return;
+    resumeBottom.current = null;
+    const shift = container.getBoundingClientRect().bottom - previousBottom;
+    // Account for any scroll anchoring the browser has already performed.
+    if (Math.abs(shift) >= 1) window.scrollBy({ top: shift, behavior: "instant" });
+  }, [visible]);
+
+  return <div ref={containerRef} style={!visible && reservedHeight ? { minHeight: reservedHeight } : undefined}>
     {visible && <ChallengeTimelapseSession defaultEvidenceOpen={defaultEvidenceOpen} />}
   </div>;
 }
@@ -1166,7 +1191,7 @@ function ChallengeTimelapseSession({ defaultEvidenceOpen }: { defaultEvidenceOpe
     };
   }, [opening, stopReplayHandoff]);
   const sceneKey = atDeadline ? "deadline" : atBonusResult ? "bonus-result" : `${chapter.id}:${chapterRun?.label ?? ""}`;
-  useReplayHeight(replayContentRef, replaySceneRef, !opening, sceneKey);
+  useReplayHeight(replayContentRef, replaySceneRef, true, opening ? "opening" : sceneKey);
   useReplayHeight(evidenceFrameRef, evidenceBodyRef, !opening && evidenceOpen, `${chapter.id}:${snap.mode}:${snap.screen?.def.image ?? ""}`);
   const guideOpening = useCallback(() => setIntroTyped(true), []);
   const playbackButton = useCallback((node: HTMLButtonElement | null) => {
@@ -1243,12 +1268,7 @@ function ChallengeTimelapseSession({ defaultEvidenceOpen }: { defaultEvidenceOpe
       )}
 
       <div ref={replayContentRef} className={styles.replayContent}>
-        <div ref={replaySceneRef} className={styles.replayScene} data-reserve-scenes={!opening || undefined}>
-          {!opening && <div className={styles.sceneReserve} aria-hidden="true" inert>
-            {chapters.map((item) => <div key={item.id}><DecisionResult chapter={item} run={runs.final} /></div>)}
-            <div><DeadlineCard /></div>
-            <div><BonusCard /></div>
-          </div>}
+        <div ref={replaySceneRef} className={styles.replayScene}>
           <div className={styles.activeScene}>
           {opening ? <OpeningMove showCue={introTyped && !typingSkipAnswer} skipping={typingSkipAnswer} onReminderChange={setIntroReminder} onStart={startRound} onTimerChange={setOpeningTimer} onSkip={skipOpening} />
             : atDeadline ? <DeadlineCard />

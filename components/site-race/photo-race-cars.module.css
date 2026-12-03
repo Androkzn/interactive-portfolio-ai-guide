@@ -1,0 +1,359 @@
+.car {
+  --smoke-opacity: 0.68;
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  aspect-ratio: 13 / 5;
+  isolation: isolate;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+.original {
+  --smoke-opacity: 0.68;
+}
+
+.optimized {
+  --smoke-opacity: 0.56;
+}
+
+.next {
+  --smoke-opacity: 0.46;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  animation: original-idle var(--race-duration, 10s) ease-in-out infinite;
+}
+.optimized .art { animation-name: optimized-idle; }
+.next .art { animation-name: formula-idle; }
+.backfire { position: absolute; z-index: 1; left: 9%; top: 48%; width: 22px; height: 8px; border-radius: 70% 15% 35% 45%; transform-origin: right center; background: radial-gradient(ellipse at 88% 50%, #fff1bb 0 13%, #ffc065 32%, #ff622970 60%, transparent 77%); filter: blur(.35px); opacity: 0; animation: exhaust-flare var(--race-duration, 10s) linear infinite; }
+
+.image {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  object-position: center;
+  image-rendering: auto;
+  /* Crop only the shared canvas's vertical padding; keep the natural proportions. */
+  transform: translateY(-50%);
+}
+
+.wake {
+  --wake-angle: 0deg;
+  --jet-delay: -0.3s;
+  --drift-delay: -0.7s;
+  --curl-delay: -1.35s;
+  position: absolute;
+  z-index: 0;
+  /* The assets' rear edges are near 6%; tuck the emitter just under the body. */
+  left: 8%;
+  top: 50%;
+  width: 52%;
+  aspect-ratio: 3 / 1;
+  /* The texture's narrow emitter sits at x ≈ 96.5%, y ≈ 55%. */
+  transform-origin: 96.5% 50%;
+  transform: translate(-96.5%, -50%) rotate(var(--wake-angle));
+  opacity: var(--smoke-opacity);
+}
+
+.rearLeft {
+  --wake-angle: 4deg;
+  --drift-delay: -0.35s;
+  top: 31%;
+}
+
+.rearRight {
+  --wake-angle: -4deg;
+  --jet-delay: -0.57s;
+  --drift-delay: -1.13s;
+  top: 69%;
+}
+
+.centralExhaust {
+  left: 12%;
+  width: 54%;
+}
+
+/* Fine rear-wheel wakes flank the Formula car's separate central exhaust. */
+.next .rearLeft,
+.next .rearRight {
+  left: 16%;
+  width: 34%;
+  opacity: calc(var(--smoke-opacity) * 0.38);
+}
+
+.next .rearLeft {
+  --wake-angle: 3deg;
+  --jet-delay: -0.15s;
+  top: 17%;
+}
+
+.next .rearRight {
+  --wake-angle: -3deg;
+  --jet-delay: -0.65s;
+  top: 83%;
+}
+
+.wisp {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  /* Soften only the far wake and nozzle edge, retaining the filament detail. */
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 94%, transparent);
+  filter: blur(0.2px);
+  transform-origin: 96.5% 50%;
+  opacity: 0;
+  animation: smoke-drift 1.6s linear infinite;
+  animation-delay: var(--drift-delay);
+}
+
+.smokeTexture {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  image-rendering: auto;
+  /* The 1536 × 1024 asset's useful alpha is y=312–725. Crop its padding only. */
+  transform: translateY(-55%);
+}
+
+.wisp:first-child {
+  /* A small attached jet keeps exhaust connected while the larger curls shed. */
+  inset: 19% 0 auto auto;
+  width: 62%;
+  height: 62%;
+  filter: blur(0.1px);
+  animation: smoke-jet 0.8s ease-in-out infinite;
+  animation-delay: var(--jet-delay);
+}
+
+.wisp:nth-child(2) .smokeTexture {
+  /* Reflect the filaments vertically so the overlapping curls do not coincide. */
+  transform: translateY(-45%) scaleY(-1);
+}
+
+.wisp:nth-child(3) {
+  filter: blur(0.45px);
+  animation: smoke-curl 2s linear infinite;
+  animation-delay: var(--curl-delay);
+}
+
+/* Wheel wakes are detached, intermittent filaments, without an attached exhaust jet. */
+.aeroWake .wisp {
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 65%, transparent 90%);
+  filter: blur(0.3px);
+  animation: aero-drift 1.2s linear infinite;
+  animation-delay: var(--drift-delay);
+}
+
+.aeroWake .wisp:first-child {
+  inset: 0;
+  width: auto;
+  height: auto;
+  animation-delay: var(--jet-delay);
+}
+
+.aeroWake .wisp:nth-child(2) {
+  animation-duration: 1.6s;
+}
+
+.sparks {
+  position: absolute;
+  z-index: 1;
+  /* Start beneath the rear underfloor; the car artwork conceals the emitter. */
+  left: 16%;
+  top: 50%;
+  width: 35%;
+  height: 24%;
+  transform: translate(-100%, -50%);
+  opacity: 0;
+  /* Inherit the race clock without overriding a duration set by the layout. */
+  animation: sparks-driving var(--race-duration, 10s) var(--race-delay, 0s) linear infinite;
+}
+
+.spark {
+  --spark-y: 48%;
+  --spark-drift: -8%;
+  --spark-travel: -85%;
+  --spark-length: 3.5px;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: spark-flight 1s linear infinite;
+}
+
+.spark::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: var(--spark-y);
+  width: var(--spark-length);
+  max-width: 6px;
+  height: 1px;
+  border-radius: 1px;
+  /* A tiny hot leading edge and short amber tail, with no bloom cloud. */
+  background: linear-gradient(90deg, #fff3ce 0 18%, #ffc16b 35%, #ff8c3680 70%, transparent);
+  box-shadow: 0 0 2px rgb(255 168 65 / 22%);
+}
+
+.spark:nth-child(2) {
+  --spark-y: 55%;
+  --spark-drift: 14%;
+  --spark-travel: -70%;
+  --spark-length: 2px;
+  animation-delay: -0.11s;
+}
+
+.spark:nth-child(3) {
+  --spark-y: 40%;
+  --spark-drift: -18%;
+  --spark-travel: -95%;
+  --spark-length: 4.5px;
+  animation-delay: -0.27s;
+}
+
+.spark:nth-child(4) {
+  --spark-y: 60%;
+  --spark-drift: 20%;
+  --spark-travel: -65%;
+  --spark-length: 1.5px;
+  animation-delay: -0.39s;
+}
+
+.spark:nth-child(5) {
+  --spark-y: 46%;
+  --spark-drift: 5%;
+  --spark-travel: -100%;
+  --spark-length: 4px;
+  animation-delay: -0.53s;
+}
+
+.spark:nth-child(6) {
+  --spark-y: 58%;
+  --spark-drift: 10%;
+  --spark-travel: -80%;
+  --spark-length: 2.5px;
+  animation-delay: -0.67s;
+}
+
+.spark:nth-child(7) {
+  --spark-y: 43%;
+  --spark-drift: -12%;
+  --spark-travel: -60%;
+  --spark-length: 1.5px;
+  animation-delay: -0.79s;
+}
+
+.spark:nth-child(8) {
+  --spark-y: 52%;
+  --spark-drift: -3%;
+  --spark-travel: -90%;
+  --spark-length: 3px;
+  animation-delay: -0.91s;
+}
+
+@keyframes sparks-driving {
+  0%, 16.5%, 28%, 100% { opacity: 0; }
+  18%, 25% { opacity: .9; }
+}
+
+@keyframes original-idle {
+  0%, 5%, 16%, 100% { transform: none; }
+  5.8%, 9.2%, 12.9%, 15.5% { transform: translate(.08px, -.18px) rotate(-.035deg); }
+  7.3%, 10.8%, 14.4% { transform: translate(-.1px, .22px) rotate(.045deg); }
+}
+@keyframes optimized-idle {
+  0%, 5%, 16%, 100% { transform: none; }
+  5.3%, 8.1%, 10.5%, 13.4%, 15.7% { transform: translate(-.19px, .3px) rotate(.075deg); }
+  6.7%, 9.4%, 11.8%, 14.6% { transform: translate(.12px, -.22px) rotate(-.06deg); }
+}
+@keyframes formula-idle {
+  0%, 5%, 16%, 100% { transform: none; }
+  5.5%, 7.2%, 9.1%, 11.3%, 13.3%, 15.3% { transform: translate(.16px, -.38px) rotate(-.1deg); }
+  6.3%, 8.2%, 10.2%, 12.2%, 14.3% { transform: translate(-.24px, .32px) rotate(.09deg); }
+}
+@keyframes exhaust-flare {
+  0%, 16%, 18.3%, 20.3%, 100% { opacity: 0; transform: translateX(-90%) scaleX(.5); }
+  16.8% { opacity: .9; transform: translateX(-90%) scaleX(1.15); }
+  19.2% { opacity: .5; transform: translateX(-90%) scaleX(.8); }
+}
+
+@keyframes spark-flight {
+  0% { opacity: 0; transform: translate(0, 0); }
+  4% { opacity: 0.85; }
+  16% { opacity: 0.45; }
+  34%, 100% { opacity: 0; transform: translate(var(--spark-travel), var(--spark-drift)); }
+}
+
+@keyframes smoke-jet {
+  0%, 100% { opacity: 0.48; transform: translate(0, 0) scale(0.88); }
+  40% { opacity: 0.66; transform: translate(-2%, -1%) scale(0.98); }
+  70% { opacity: 0.54; transform: translate(-1%, 1%) scale(0.93); }
+}
+
+@keyframes smoke-drift {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.68) rotate(1deg); }
+  22% { opacity: 0.58; transform: translate(-7%, -2%) scale(0.84) rotate(0deg); }
+  55% { opacity: 0.34; transform: translate(-19%, -6%) scale(1.02) rotate(-1deg); }
+  80% { opacity: 0.12; transform: translate(-30%, -10%) scale(1.16) rotate(-2deg); }
+  100% { opacity: 0; transform: translate(-40%, -13%) scale(1.28) rotate(-3deg); }
+}
+
+@keyframes smoke-curl {
+  0% { opacity: 0; transform: translate(-3%, 0) scale(0.76) rotate(-1deg); }
+  25% { opacity: 0.34; transform: translate(-12%, 3%) scale(0.94) rotate(0deg); }
+  55% { opacity: 0.22; transform: translate(-25%, 8%) scale(1.12) rotate(1deg); }
+  80% { opacity: 0.07; transform: translate(-38%, 14%) scale(1.28) rotate(2deg); }
+  100% { opacity: 0; transform: translate(-48%, 18%) scale(1.4) rotate(3deg); }
+}
+
+@keyframes aero-drift {
+  0% { opacity: 0; transform: translate(-12%, 0) scale(0.74); }
+  24% { opacity: 0.38; transform: translate(-21%, -2%) scale(0.88); }
+  58% { opacity: 0.2; transform: translate(-36%, -4%) scale(1.06); }
+  100% { opacity: 0; transform: translate(-58%, -9%) scale(1.26); }
+}
+
+/* Also works when these cars are used outside the race teaser's pause selectors. */
+:global([data-race-paused]) :is(.art, .wisp, .sparks, .spark),
+:global([data-paused]) :is(.art, .wisp, .sparks, .spark) {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wake,
+  .sparks,
+  .backfire {
+    display: none;
+  }
+
+  .wake .wisp,
+  .sparks,
+  .spark {
+    animation: none;
+    transform: none;
+    opacity: 0;
+  }
+  .art { animation: none; transform: none; }
+}

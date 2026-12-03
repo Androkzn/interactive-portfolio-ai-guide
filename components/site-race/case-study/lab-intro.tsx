@@ -1,4 +1,3 @@
-import { ArrowDown } from "lucide-react";
 import { HEADLINE, LANES } from "@/lib/site-race/case-study";
 import { AstroLogo, NextLogo } from "@/components/hero/hero-explore-art";
 import { Disclosure } from "./disclosure";
@@ -9,10 +8,6 @@ export function LabIntro() {
     <section className={styles.intro} aria-labelledby="lab-title">
       <h1 id="lab-title">Two web performance challenges.</h1>
       <p className={styles.introLede}>{HEADLINE.sub}</p>
-      <p className={`${styles.jump} ${styles.introLinks}`}>
-        <a href="#race">Live race <ArrowDown size={16} aria-hidden="true" /></a>
-        <a href="#challenge-your-website">Compare your site <ArrowDown size={16} aria-hidden="true" /></a>
-      </p>
     </section>
   );
 }

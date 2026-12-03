@@ -91,7 +91,7 @@ export const HEADLINE = {
     { value: "16.1 s / 2.1 s", label: "baseline / final · Lighthouse-estimated mobile LCP", source: "psiRound2" },
     { value: "71 / 99", label: "baseline / final · Lighthouse mobile score", source: "psiRound2" },
   ] satisfies Figure[],
-  sub: "First, diagnose and optimize the original Astro product (A → B). Then rebuild the same product in Next.js without regressing against the optimized benchmark (B → C).",
+  sub: "First, find and fix what slows down an Astro website. Then rebuild the same pages in Next.js and match or beat the optimized site’s performance.",
 } as const;
 
 // ── The three lanes ──

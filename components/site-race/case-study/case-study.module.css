@@ -16,7 +16,6 @@
 .headlineComparison strong { color: #5142b7; }
 .headlineComparison i { align-self: end; padding-bottom: 3px; color: #8d8f88; font-size: 1.15rem; font-style: normal; line-height: 1; text-align: center; }
 .introLede { max-width: 66ch; margin: 0; color: #43453f; font-size: var(--text-lead); line-height: 1.5; }
-.introLinks { display: flex; flex-wrap: wrap; column-gap: 20px; }
 .measurementNote { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; max-width: 900px; margin: 0; padding: 0 2px; color: var(--muted); font-size: var(--text-meta); line-height: 1.55; }
 .measurementNote strong { color: #4a4c47; font: 750 var(--text-meta)/1.4 var(--font-code); letter-spacing: .03em; }
 .measurementNote > span { flex: 1 1 480px; }
