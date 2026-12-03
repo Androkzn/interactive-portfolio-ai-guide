@@ -122,7 +122,7 @@ const DecisionResult = memo(function DecisionResult({ chapter, run }: { chapter:
         <b>{chapter.title}</b>
         {chapter.minutes > 0 && <span>≈ {chapter.minutes} min</span>}
       </p>
-      {chapter.id === "audit" && <SimulatedComposer line="docs" />}
+      {chapter.id === "audit" && <OpeningChat line="docs" />}
       <div className={styles.beatCards}>
         <article className={`${styles.card} ${styles.beatCard}`} data-kind={chapter.kind}>
           <p className={styles.beatLabel}><Lightbulb size={16} aria-hidden="true" />Decision</p>
@@ -383,7 +383,7 @@ const CHAT_MODES = {
   docs: { id: "strict", label: "Strict Mode", icon: ShieldCheck, prompt: "Follow the spec. Plan the acceptance tests before writing code." },
 } satisfies Record<OpeningLine, { id: string; label: string; icon: LucideIcon; prompt: string }>;
 
-function OpeningChat({ line, children }: { line: OpeningLine; children: ReactNode }) {
+function OpeningChat({ line, children }: { line: OpeningLine; children?: ReactNode }) {
   const { id, label, icon: Icon, prompt } = CHAT_MODES[line];
   return (
     <div className={styles.agentChat} data-chat-mode={id}>
