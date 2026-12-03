@@ -117,6 +117,9 @@ export function PerformanceLabTeaser() {
             <Link className={styles.cta} href="/lab/site-race/#race"><CrossedFlags />Don’t take my word for it. Run the race.</Link>
             <span className={styles.ctaOr} aria-hidden="true">or</span>
             <Link className={styles.ctaSecondary} href="/lab/site-race/#challenge">Explore the challenge <ArrowRight size={17} /></Link>
+            <Link className={styles.ctaSecondary} data-analytics-id="challenge_your_website" href="/lab/site-race/#challenge-your-website">
+              Challenge your website <ArrowRight size={17} aria-hidden="true" />
+            </Link>
           </div>
         </div>
 

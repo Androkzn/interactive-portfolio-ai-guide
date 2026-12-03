@@ -520,10 +520,10 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
         </>
       )}
 
-      <form className={styles.challenge} onSubmit={startChallenge}>
+      <form id="challenge-your-website" className={styles.challenge} aria-labelledby="challenge-your-website-title" onSubmit={startChallenge}>
         <div>
           <p className={styles.kicker}><Swords size={14} aria-hidden="true" /> Exploratory round</p>
-          <h3>Bonus: test another public site</h3>
+          <h3 id="challenge-your-website-title">Bonus: test another public site</h3>
           <p>This comparison is separate from the controlled experiment above because the content is no longer identical. It uses the same browser profile and scoring to race the optimized Next.js build, the optimized Astro build and the public site you enter.</p>
         </div>
         <div className={styles.challengeRow}>
