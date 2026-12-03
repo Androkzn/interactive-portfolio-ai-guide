@@ -510,8 +510,9 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
     : move === "chat" && deploymentDecided
       ? { speaker: "white-king", text: "Can we roll back the checkmate?\u00a0😬" } as const
       : undefined;
-  const firstMove = useRef<HTMLButtonElement>(null);
   const openingBoardRef = useRef<HTMLDivElement>(null);
+  const focusMoves = useRef(false);
+  const focusFeedback = useRef(false);
   const focusRetry = useRef(false);
   const choseManually = useRef(false);
   const attempt = useRef<{ scenario: OpeningLine; trigger: OpeningTrigger; startedAt: number } | null>(null);
@@ -587,9 +588,19 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
   };
   const retry = () => {
     trackChallengeEvent("challenge_replay", { action: "try_again", trigger: "user" });
+    focusMoves.current = true;
     selectMove();
-    firstMove.current?.focus({ preventScroll: true });
   };
+  const firstMove = useCallback((button: HTMLButtonElement | null) => {
+    if (!button || !focusMoves.current) return;
+    focusMoves.current = false;
+    button.focus({ preventScroll: true });
+  }, []);
+  const feedbackControl = useCallback((feedback: HTMLDivElement | null) => {
+    if (!feedback || !focusFeedback.current) return;
+    focusFeedback.current = false;
+    feedback.focus({ preventScroll: true });
+  }, []);
   const skip = () => {
     choseManually.current = true;
     attempt.current = null;
@@ -657,7 +668,7 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
           onFinish={finishOpening}
         />
       </div>
-      <div className={styles.moves} data-guide={(showCue && !move) || undefined} role="group" aria-label="Choose your opening move">
+      {!move && <div className={styles.moves} data-guide={showCue || undefined} role="group" aria-label="Choose your opening move">
         <p className={styles.movePrompt}><ArrowDown size={16} aria-hidden="true" />Choose an option to play your opening move.</p>
         {MOVES.map(({ line, label }, index) => (
           <button
@@ -665,13 +676,14 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
             ref={index === 0 ? firstMove : undefined}
             type="button"
             data-analytics-id={`challenge-move-${line}`}
-            aria-pressed={move === line}
-            data-result={finished && move === line ? (line === "chat" ? "mate" : "draw") : undefined}
-            onClick={() => selectMove(line)}
+            onClick={(event) => {
+              focusFeedback.current = event.currentTarget.matches(":focus-visible");
+              selectMove(line);
+            }}
           >{label}</button>
         ))}
-      </div>
-      <div className={styles.openingFeedback} aria-live="polite">
+      </div>}
+      <div ref={move ? feedbackControl : undefined} className={styles.openingFeedback} tabIndex={move ? -1 : undefined} aria-live="polite">
         {move && <SimulatedComposer line={move} />}
         {move === "chat" && <div className={styles.chatFeedback}>
           <div className={styles.promptTranscript} data-pending={finished || undefined} aria-hidden={finished || undefined}>

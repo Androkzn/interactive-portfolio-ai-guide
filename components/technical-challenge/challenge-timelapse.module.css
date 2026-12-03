@@ -433,14 +433,13 @@
 .cardTitle { margin: 0; font-size: clamp(1.35rem, 2.3vw, 1.85rem); line-height: 1.12; letter-spacing: -.03em; }
 .did { margin: 0; color: #cfd1c8; font-size: var(--text-small); line-height: 1.55; }
 
-.opening { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; gap: 14px clamp(18px, 3.5vw, 44px); align-items: start; }
+.opening { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: 14px clamp(18px, 3.5vw, 44px); align-items: start; }
 .openingCopy { display: grid; gap: 14px; }
 .openingHeading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px 14px; }
 .skipChallenge { min-height: 44px; padding: 6px 12px; color: #e0d9f4; border: 1px solid #60566c; border-radius: 10px; background: transparent; font-size: var(--text-caption); font-weight: 750; }
 .skipChallenge:hover, .skipChallenge:focus-visible { border-color: var(--spec); background: #302946; }
-.openingBoard { display: grid; align-self: start; grid-column: 2; grid-row: 1 / span 3; min-width: 0; }
-.openingFeedback { display: grid; grid-column: 1; grid-row: 3; gap: 8px; }
-.openingFeedback:empty { margin-top: -14px; }
+.openingBoard { display: grid; align-self: start; grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+.openingFeedback { display: grid; grid-column: 1; grid-row: 2; gap: 8px; }
 .chatComposer {
   --access-ink: #ffbd91;
   --access-fill: #402a23;
@@ -481,9 +480,7 @@
 }
 @keyframes outline-moves { 35% { border-color: var(--hour1); box-shadow: 0 0 0 2px #d4ff7640; } }
 .moves button { min-height: 44px; padding: 9px 12px; color: var(--ink); border: 1px solid #494558; border-radius: 10px; background: #23212a; text-align: left; font-weight: 700; }
-.moves button:is(:hover, [aria-pressed="true"]) { border-color: var(--spec); background: #302946; }
-.moves button[data-result="mate"] { border-color: #a36055; background: #392322; }
-.moves button[data-result="draw"] { border-color: #96743f; background: #362b1a; }
+.moves button:hover { border-color: var(--spec); background: #302946; }
 .chatFeedback, .deploySlot { display: grid; }
 .chatFeedback > *, .deploySlot > * { grid-area: 1 / 1; }
 .chatFeedback > * { align-content: start; }
@@ -632,8 +629,7 @@
   .beatCards { grid-template-columns: minmax(0, 1fr); }
   .opening { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
   .openingBoard { grid-column: 1; grid-row: 2; width: min(100%, 340px); justify-self: center; }
-  .moves { grid-row: 3; }
-  .openingFeedback { grid-row: 4; }
+  .moves, .openingFeedback { grid-row: 3; }
   .replayActions .play { justify-content: center; }
   .replayFooter { display: grid; grid-template-columns: minmax(0, 1fr); }
   .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
