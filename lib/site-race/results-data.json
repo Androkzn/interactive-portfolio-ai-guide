@@ -1,5 +1,5 @@
 {
-  "measuredOn": "2026-12-01",
+  "measuredOn": "2026-12-03",
   "lanes": {
     "a": "astro",
     "b": "astro-optimized",
@@ -79,7 +79,8 @@
         },
         "b": {},
         "c": {}
-      }
+      },
+      "measuredOn": "2026-12-01"
     },
     "catalogue/mobile": {
       "races": 10,
@@ -143,7 +144,8 @@
         },
         "b": {},
         "c": {}
-      }
+      },
+      "measuredOn": "2026-12-01"
     },
     "model/mobile": {
       "races": 10,
@@ -151,47 +153,47 @@
         "a": {
           "lcp": 10000,
           "load": 10000,
-          "tbt": 0,
-          "totalKb": 2157,
-          "fullPageKb": 8332.25,
-          "imageKb": 2057.3999999999996,
+          "tbt": 0.5,
+          "totalKb": 2153,
+          "fullPageKb": 6979.2,
+          "imageKb": 2053.25,
           "jsKb": 14.3,
-          "repeatLcp": 422,
+          "repeatLcp": 378,
           "repeatKb": 13.4,
           "repeatRequests": 2,
-          "tap:hr21-4zr:content": 889.5,
-          "tap:hr21-4zr:image": 890.5,
-          "tap:hr21-4zr:kb": 80.25
+          "tap:hr21-4zr:content": 646,
+          "tap:hr21-4zr:image": 646,
+          "tap:hr21-4zr:kb": 69.95
         },
         "b": {
-          "lcp": 1168,
-          "load": 1941,
-          "tbt": 6.5,
+          "lcp": 990,
+          "load": 1658,
+          "tbt": 0,
           "totalKb": 263.4,
           "fullPageKb": 263.4,
           "imageKb": 168.5,
-          "jsKb": 19.95,
-          "repeatLcp": 448,
-          "repeatKb": 30.6,
+          "jsKb": 19.9,
+          "repeatLcp": 426,
+          "repeatKb": 30.5,
           "repeatRequests": 1,
-          "tap:hr21-4zr:content": 837,
-          "tap:hr21-4zr:image": 952,
-          "tap:hr21-4zr:kb": 118.75
+          "tap:hr21-4zr:content": 612,
+          "tap:hr21-4zr:image": 857.5,
+          "tap:hr21-4zr:kb": 116.25
         },
         "c": {
-          "lcp": 716,
-          "load": 1477.5,
-          "tbt": 50.5,
+          "lcp": 658,
+          "load": 1457.5,
+          "tbt": 24,
           "totalKb": 446.2,
           "fullPageKb": 446.2,
           "imageKb": 168.5,
-          "jsKb": 163.6,
-          "repeatLcp": 440,
-          "repeatKb": 45.45,
+          "jsKb": 163.5,
+          "repeatLcp": 424,
+          "repeatKb": 45.4,
           "repeatRequests": 3,
-          "tap:hr21-4zr:content": 646.5,
-          "tap:hr21-4zr:image": 650.5,
-          "tap:hr21-4zr:kb": 83.6
+          "tap:hr21-4zr:content": 592,
+          "tap:hr21-4zr:image": 592,
+          "tap:hr21-4zr:kb": 76.45
         }
       },
       "censored": {
@@ -205,7 +207,8 @@
         },
         "b": {},
         "c": {}
-      }
+      },
+      "measuredOn": "2026-12-03"
     },
     "home/desktop": {
       "races": 4,
@@ -269,7 +272,8 @@
         "a": {},
         "b": {},
         "c": {}
-      }
+      },
+      "measuredOn": "2026-12-01"
     },
     "catalogue/desktop": {
       "races": 4,
@@ -324,7 +328,8 @@
         "a": {},
         "b": {},
         "c": {}
-      }
+      },
+      "measuredOn": "2026-12-01"
     },
     "model/desktop": {
       "races": 4,
@@ -379,7 +384,8 @@
         "a": {},
         "b": {},
         "c": {}
-      }
+      },
+      "measuredOn": "2026-12-01"
     }
   }
 }

@@ -1,8 +1,9 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import { loadingTimeline, positionAt, terminalSpeed, type LoadingDynamics } from "@/lib/site-race/loading-dynamics";
 
-export function RaceMotion() {
+export function RaceMotion({ dynamics }: { dynamics: LoadingDynamics }) {
   const ref = useRef<HTMLSpanElement>(null);
 
   // Register before PauseOffscreen and SyncAnimations collect animations in their effects.
@@ -20,7 +21,6 @@ export function RaceMotion() {
     const staged = 0.5 / cycle;
     const start = launch / cycle;
     const available = cycle - launch;
-    const accelerationEasing = "cubic-bezier(.333333,0,.666667,.333333)";
     const animations = new Map<HTMLElement, Animation>();
     const markWidths = new Map<HTMLElement, { value: string; priority: string }>();
     const bounds = root.getBoundingClientRect();
@@ -63,6 +63,7 @@ export function RaceMotion() {
         const kind = car.dataset.raceCar;
         if ((kind !== "original" && kind !== "measured") || typeof car.animate !== "function") continue;
         const lane = car.dataset.raceLane;
+        if (lane !== "a" && lane !== "b" && lane !== "c") continue;
         const bar = lane ? targets.find((target) => target.hasAttribute("data-race-bar") && target.dataset.raceLane === lane) : undefined;
         const glow = lane ? targets.find((target) => target.dataset.raceFinish === lane) : undefined;
         const value = lane ? targets.find((target) => target.dataset.raceValue === lane) : undefined;
@@ -91,56 +92,35 @@ export function RaceMotion() {
         const finishDistance = finish;
 
         const carStyle = getComputedStyle(car);
-        const lcpMs = Number.parseFloat(carStyle.getPropertyValue("--lcp-ms"));
-        // The original is censored: 10s is only a pacing bound, never a claimed finish time.
-        const crossingTime = kind === "original" ? 10
-          : Number.isFinite(lcpMs) && lcpMs > 0 ? lcpMs / 1000 : 10;
-        const accelerationTime = Math.min(0.15, crossingTime * 0.25);
-        const velocity = finishDistance / (crossingTime - 0.5 * accelerationTime);
-        const accelerationDistance = 0.5 * velocity * accelerationTime;
-        const accelerationEnd = start + accelerationTime / cycle;
-        const exitTime = crossingTime + (offscreen - finishDistance) / velocity;
-        const distanceAt = (time: number) => time <= accelerationTime
-          ? 0.5 * velocity / accelerationTime * time * time
-          : velocity * (time - 0.5 * accelerationTime);
+        const milestones = dynamics.lanes[lane];
+        const points = loadingTimeline(milestones);
+        const crossingTime = milestones.lcpMs == null ? Infinity : milestones.lcpMs / 1000;
+        const velocity = terminalSpeed(points) * 1000 * finishDistance;
+        const exitTime = velocity > 0 ? crossingTime + (offscreen - finishDistance) / velocity : Infinity;
+        // Before LCP, both car and bar follow the same measured stage timestamps. Only the
+        // decorative exit extrapolates speed; an unfinished image holds its last known stage.
+        const distanceAt = (time: number) => Math.min(offscreen, time > crossingTime
+          ? finishDistance + velocity * (time - crossingTime)
+          : finishDistance * positionAt(points, time * 1000));
         const crossing = start + crossingTime / cycle;
-        const crosses = kind === "measured" && crossingTime <= available;
+        const crosses = crossingTime <= available;
+        const measuredTimes = points.map((point) => point.t / 1000).filter((time) => time > 0 && time < available);
+        const motionTimes = [...new Set([0, ...measuredTimes, Math.min(available, exitTime), available])].sort((a, b) => a - b);
 
-        // Accelerate only from rest. There is no transform keyframe or speed change at the line.
         const carFrames: Keyframe[] = [
           { offset: 0, transform: `translateX(${entrance}px)`, opacity: 1, easing: "cubic-bezier(.22,1,.36,1)" },
           { offset: staged, transform: "translateX(0px)", opacity: 1, easing: "steps(1, end)" },
-          { offset: start, transform: "translateX(0px)", easing: accelerationEasing },
-          { offset: accelerationEnd, transform: `translateX(${accelerationDistance}px)` },
+          ...motionTimes.map((time) => ({ offset: start + time / cycle, transform: `translateX(${distanceAt(time)}px)`, easing: "linear" })),
         ];
-        if (kind === "original") {
-          // Continue driving below the bound; fade only in the last 300ms, without slowing down.
-          carFrames.push(
-            { offset: 0.97, opacity: 1 },
-            { offset: 1, transform: `translateX(${distanceAt(available)}px)`, opacity: 0 },
-          );
-        } else {
-          const endTime = Math.min(available, exitTime);
-          const end = Math.min(1, start + endTime / cycle);
-          const transform = `translateX(${Math.min(offscreen, distanceAt(endTime))}px)`;
-          const opacity = exitTime <= available ? 0 : 1;
-          carFrames.push({ offset: end, transform, opacity });
-          if (end < 1) carFrames.push({ offset: 1, transform, opacity });
-        }
         apply(car, carFrames);
 
-        // The bar's fixed width remains real LCP; its reveal is exactly car distance / finish.
+        // Equal-width stage bars, not a seconds axis or a claim about download percentage.
         const barFrames: Keyframe[] = [
-          { offset: 0, transform: "scaleX(0)" },
-          { offset: start, transform: "scaleX(0)", easing: accelerationEasing },
-          { offset: accelerationEnd, transform: `scaleX(${accelerationDistance / finishDistance})` },
+          { offset: 0, transform: "scaleX(0)", easing: "steps(1, end)" },
+          ...[0, ...measuredTimes, available].map((time) => ({
+            offset: start + time / cycle, transform: `scaleX(${positionAt(points, time * 1000)})`,
+          })),
         ];
-        if (crosses) {
-          barFrames.push({ offset: Math.min(1, crossing), transform: "scaleX(1)" });
-          if (crossing < 1) barFrames.push({ offset: 1, transform: "scaleX(1)" });
-        } else {
-          barFrames.push({ offset: 1, transform: `scaleX(${Math.min(1, distanceAt(available) / finishDistance)})` });
-        }
         apply(bar, barFrames);
 
         if (marks) {
@@ -170,11 +150,17 @@ export function RaceMotion() {
               const exposed = Math.max(leftInset, Math.min(width, rearStart + distanceAt(time) - markLeft));
               return `inset(0 ${Math.max(0, width - exposed)}px 0 ${leftInset}px)`;
             };
-            const timeAt = (distance: number) => distance <= accelerationDistance
-              ? Math.sqrt(2 * Math.max(0, distance) * accelerationTime / velocity)
-              : 0.5 * accelerationTime + distance / velocity;
-            const drawStart = Math.min(available, timeAt(origin - rearStart));
-            const drawEnd = Math.min(available, timeAt(end - rearStart));
+            const timeAt = (distance: number) => {
+              if (distance <= 0) return 0;
+              for (let i = 1; i < motionTimes.length; i++) {
+                const from = motionTimes[i - 1], to = motionTimes[i];
+                const d0 = distanceAt(from), d1 = distanceAt(to);
+                if (d1 >= distance && d1 > d0) return from + (to - from) * (distance - d0) / (d1 - d0);
+              }
+              return available;
+            };
+            const drawStart = timeAt(origin - rearStart);
+            const drawEnd = timeAt(end - rearStart);
             const markFrames = new Map<number, Keyframe>();
             const addMarkFrame = (offset: number, frame: Keyframe) => {
               offset = Math.min(1, Math.max(0, offset));
@@ -182,17 +168,9 @@ export function RaceMotion() {
             };
             addMarkFrame(0, { clipPath: clipAt(0), opacity: 0.8, transform: "none" });
             addMarkFrame(start, { clipPath: clipAt(0) });
-            // A cropped acceleration interval is still quadratic, including a delayed tyre contact.
-            const acceleratedEnd = Math.min(accelerationTime, drawEnd);
-            const sum = drawStart + acceleratedEnd;
-            const easing = drawStart < acceleratedEnd
-              ? `cubic-bezier(.333333,${2 * drawStart / (3 * sum)},.666667,${(3 * drawStart + acceleratedEnd) / (3 * sum)})`
-              : "linear";
-            addMarkFrame(start + drawStart / cycle, { clipPath: clipAt(drawStart), easing });
-            if (drawStart < accelerationTime && drawEnd > accelerationTime) {
-              addMarkFrame(accelerationEnd, { clipPath: clipAt(accelerationTime) });
+            for (const time of [drawStart, ...motionTimes, drawEnd]) {
+              addMarkFrame(start + time / cycle, { clipPath: clipAt(time) });
             }
-            addMarkFrame(start + drawEnd / cycle, { clipPath: clipAt(drawEnd) });
             addMarkFrame(0.94, { opacity: 0.8 });
             addMarkFrame(1, { clipPath: clipAt(drawEnd), opacity: 0, transform: "none" });
             apply(marks, [...markFrames.values()].sort((a, b) => Number(a.offset) - Number(b.offset)));
@@ -259,7 +237,7 @@ export function RaceMotion() {
       reducedMotion.removeEventListener("change", update);
       cancel();
     };
-  }, []);
+  }, [dynamics]);
 
   return <span ref={ref} hidden />;
 }
