@@ -22,6 +22,9 @@ export function RaceMotion({ dynamics }: { dynamics: LoadingDynamics }) {
     const start = launch / cycle;
     const available = cycle - launch;
     const animations = new Map<HTMLElement, Animation>();
+    const readouts = Array.from(root.querySelectorAll<HTMLElement>("[data-race-readout]"));
+    const staticReadouts = new Map(readouts.map((node) => [node, node.textContent]));
+    let readoutFrame = 0;
     const markWidths = new Map<HTMLElement, { value: string; priority: string }>();
     const bounds = root.getBoundingClientRect();
     let visible = bounds.bottom > -40 && bounds.top < window.innerHeight + 40
@@ -34,6 +37,30 @@ export function RaceMotion({ dynamics }: { dynamics: LoadingDynamics }) {
         else marks.style.removeProperty("width");
       }
       markWidths.clear();
+    };
+    const tickReadouts = () => {
+      readoutFrame = 0;
+      if (!visible || document.hidden || reducedMotion.matches) return;
+      for (const node of readouts) {
+        const lane = node.dataset.raceReadout;
+        if (lane !== "a" && lane !== "b" && lane !== "c") continue;
+        const car = cars.find((target) => target.dataset.raceLane === lane);
+        const clock = car && animations.get(car);
+        if (typeof clock?.currentTime !== "number") continue;
+        const elapsed = Math.max(0, (clock.currentTime % (cycle * 1000)) - launch * 1000);
+        const lcp = dynamics.lanes[lane].lcpMs;
+        const text = lcp === null && elapsed >= dynamics.capMs ? `>${dynamics.capMs / 1000}s`
+          : `${(Math.min(elapsed, lcp ?? dynamics.capMs) / 1000).toFixed(3)}s`;
+        if (node.textContent !== text) node.textContent = text;
+      }
+      readoutFrame = requestAnimationFrame(tickReadouts);
+    };
+    const syncReadouts = () => {
+      if (!visible || document.hidden || reducedMotion.matches) {
+        cancelAnimationFrame(readoutFrame);
+        readoutFrame = 0;
+        if (reducedMotion.matches) for (const [node, text] of staticReadouts) node.textContent = text;
+      } else if (!readoutFrame) readoutFrame = requestAnimationFrame(tickReadouts);
     };
     const apply = (target: HTMLElement | undefined, frames: Keyframe[]) => {
       if (!target || typeof target.animate !== "function") return;
@@ -56,6 +83,7 @@ export function RaceMotion({ dynamics }: { dynamics: LoadingDynamics }) {
       // Cancelling restores the CSS final positions without overriding their responsive lengths.
       if (reducedMotion.matches) {
         cancel();
+        syncReadouts();
         return;
       }
 
@@ -94,11 +122,17 @@ export function RaceMotion({ dynamics }: { dynamics: LoadingDynamics }) {
         const carStyle = getComputedStyle(car);
         const milestones = dynamics.lanes[lane];
         const points = loadingTimeline(milestones);
+        // An unfinished lane keeps rolling decoratively through the loading stage. This is
+        // deliberately not a measured download percentage and never invents an LCP/finish.
+        const last = points[points.length - 1];
+        if (milestones.lcpMs === null && last.t < dynamics.capMs && last.progress < .8) {
+          points.push({ t: dynamics.capMs, progress: .8, stage: last.stage });
+        }
         const crossingTime = milestones.lcpMs == null ? Infinity : milestones.lcpMs / 1000;
         const velocity = terminalSpeed(points) * 1000 * finishDistance;
         const exitTime = velocity > 0 ? crossingTime + (offscreen - finishDistance) / velocity : Infinity;
-        // Before LCP, both car and bar follow the same measured stage timestamps. Only the
-        // decorative exit extrapolates speed; an unfinished image holds its last known stage.
+        // Car and bar share the stage curve, including the unfinished lane's decorative roll.
+        // Only a genuinely observed LCP triggers the finish and constant-speed exit.
         const distanceAt = (time: number) => Math.min(offscreen, time > crossingTime
           ? finishDistance + velocity * (time - crossingTime)
           : finishDistance * positionAt(points, time * 1000));
@@ -208,6 +242,7 @@ export function RaceMotion({ dynamics }: { dynamics: LoadingDynamics }) {
           { offset: 1, opacity: 0, transform: "translate(-50%, -50%) scale(1)" },
         ]));
       }
+      syncReadouts();
     };
 
     update();
@@ -219,6 +254,7 @@ export function RaceMotion({ dynamics }: { dynamics: LoadingDynamics }) {
         if (!visible) animation.pause();
         else if (!root.hasAttribute("data-race-paused")) animation.play();
       }
+      syncReadouts();
     }, { rootMargin: "40px 0px" });
     visibilityObserver?.observe(root);
     const resizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
@@ -230,11 +266,15 @@ export function RaceMotion({ dynamics }: { dynamics: LoadingDynamics }) {
     }
     window.addEventListener("resize", update);
     reducedMotion.addEventListener("change", update);
+    document.addEventListener("visibilitychange", syncReadouts);
     return () => {
       visibilityObserver?.disconnect();
       resizeObserver?.disconnect();
       window.removeEventListener("resize", update);
       reducedMotion.removeEventListener("change", update);
+      document.removeEventListener("visibilitychange", syncReadouts);
+      cancelAnimationFrame(readoutFrame);
+      for (const [node, text] of staticReadouts) node.textContent = text;
       cancel();
     };
   }, [dynamics]);

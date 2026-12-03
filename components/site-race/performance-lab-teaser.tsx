@@ -116,7 +116,7 @@ export function PerformanceLabTeaser() {
                   return <div key={id} className={styles.chartRow} role="img" style={{ "--bar-color": color } as CSSProperties} aria-label={`${name}: ${displayed} median LCP. Animated loading stages${capped ? "; image still loading at the measurement limit" : ""}.`}>
                     <span className={styles.chartName} aria-hidden="true">{short}</span>
                     <div className={styles.chartTrack} aria-hidden="true"><i className={`${styles.chartBar} ${capped ? styles.cappedBar : ""}`} data-race-bar={id === "a" ? "original" : "measured"} data-race-lane={id} style={{ transform: `scaleX(${positionAt(loadingTimeline(loadingData.lanes[id]), Infinity)})` }} /></div>
-                    <strong className={styles.chartValue} aria-hidden="true">{displayed}</strong>
+                    <strong className={styles.chartValue} data-race-readout={id} aria-hidden="true">{displayed}</strong>
                   </div>;
                 })}
                 <div className={styles.chartAxis} aria-hidden="true"><span>Response</span><span>Image load</span><span>Visible</span></div>
@@ -124,7 +124,7 @@ export function PerformanceLabTeaser() {
               <div className={styles.chartNote}>
                 <strong>Animation based on real loading data</strong>
                 <p>Median of {loadingData.races} measured runs. Cars and bars follow the same loading stages, with motion interpolated between measured milestones.</p>
-                {censoredOf(product, "a", "lcp") && <small>Original Astro’s image was still loading at the {RESULTS_CAP_MS / 1000}-second limit.</small>}
+                {censoredOf(product, "a", "lcp") && <small>Original Astro keeps moving to represent an unfinished load—not a measured download percentage. Its image was still loading at {RESULTS_CAP_MS / 1000}s.</small>}
                 {improvement != null && <span>{improvement}% lower LCP vs optimized Astro</span>}
               </div>
             </figure>

@@ -69,30 +69,51 @@ export function WinnerCorks() {
       if (x < leftEdge || x > leftEdge + width || y < topEdge || y > topEdge + height) return;
 
       const left = side === "left";
-      const rise = y - topEdge + 80;
-      // Both remain on the rising branch until fully above the viewport. The right cork is slower
-      // and tumbles more; horizontal travel is bounded so neither vanishes out of a side first.
-      const duration = Math.min(1.8, (left ? 0.82 : 1.02) + rise / (left ? 1500 : 1700));
-      const gravity = Math.min(left ? 540 : 710, rise * 1.3 / duration ** 2);
-      const velocityY = (-rise - 0.5 * gravity * duration ** 2) / duration;
+      const corkWidth = source.offsetWidth || 10;
+      const corkHeight = source.offsetHeight || 14;
+      // Include the raised cap in the radius: even a tilted cork stays fully below the visible top.
+      // These are viewport coordinates, independent of document scroll position.
+      const radius = Math.hypot(corkWidth + 1, corkHeight + 2) / 2;
+      const ceiling = topEdge + radius;
+      const rise = y - ceiling;
+      if (rise <= 0 || x < leftEdge + radius || x > leftEdge + width - radius) return;
+      const gravity = left ? 860 : 1060;
+      const ascent = Math.min(left ? 0.95 : 1.1,
+        (left ? 0.38 : 0.48) + rise / (left ? 2100 : 1900), Math.sqrt(rise / gravity));
+      const velocityY = -rise / ascent - 0.5 * gravity * ascent;
+      const impactVelocity = velocityY + gravity * ascent;
+      const reboundVelocity = -impactVelocity * (left ? 0.35 : 0.48);
+      const fallDistance = topEdge + height + radius + 24 - ceiling;
+      const descent = (Math.sqrt(reboundVelocity ** 2 + 2 * gravity * fallDistance) - reboundVelocity) / gravity;
+      const duration = ascent + descent;
       const drift = Math.min(width * (left ? 0.19 : 0.25), 90 + rise * (left ? 0.18 : 0.24));
-      const destinationX = Math.max(leftEdge + 20, Math.min(leftEdge + width - 20, x + (left ? -drift : drift)));
+      const sideMargin = Math.max(20, radius);
+      const destinationX = Math.max(leftEdge + sideMargin, Math.min(leftEdge + width - sideMargin, x + (left ? -drift : drift)));
       const velocityX = (destinationX - x) / duration;
-      const frames: Keyframe[] = Array.from({ length: 61 }, (_, index) => {
-        const progress = index / 60;
-        const time = progress * duration;
+      // Include the exact collision time so interpolation cannot round off or cross the ceiling.
+      const times = [...new Set([
+        ...Array.from({ length: 25 }, (_, index) => ascent * index / 24),
+        ...Array.from({ length: 37 }, (_, index) => ascent + descent * index / 36),
+      ])].sort((a, b) => a - b);
+      const frames: Keyframe[] = times.map((time) => {
+        const progress = time / duration;
+        const falling = Math.max(0, time - ascent);
         const px = x + velocityX * time;
-        const py = y + velocityY * time + 0.5 * gravity * time ** 2;
-        const turn = (left ? -20 : 20) + (left ? -820 : 1140) * progress;
-        const tumble = (left ? 460 : -650) * progress;
+        const py = time < ascent ? y + velocityY * time + 0.5 * gravity * time ** 2
+          : ceiling + reboundVelocity * falling + 0.5 * gravity * falling ** 2;
+        // Calm, mostly face-on rotation; the collision reverses spin with less angular energy.
+        const turn = (left ? -20 : 20) + (left ? -200 : 220) * Math.min(time, ascent)
+          + (left ? 80 : -100) * falling;
+        const wobbleY = Math.sin(progress * Math.PI * 2) * (left ? 7 : -9);
+        const wobbleX = Math.sin(progress * Math.PI) * 5;
         return {
           offset: progress,
-          opacity: 1,
-          transform: `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%) rotate(${turn}deg) rotateY(${tumble}deg) rotateX(${progress * 240}deg) scale(${1 - progress * 0.2})`,
+          opacity: falling <= descent * 0.88 ? 1 : Math.max(0, (descent - falling) / (descent * 0.12)),
+          transform: `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%) rotate(${turn}deg) rotateY(${wobbleY}deg) rotateX(${wobbleX}deg)`,
         };
       });
-      cork.style.width = `${source.offsetWidth || 10}px`;
-      cork.style.height = `${source.offsetHeight || 14}px`;
+      cork.style.width = `${corkWidth}px`;
+      cork.style.height = `${corkHeight}px`;
       flights.get(side)?.cancel();
       const flight = cork.animate(frames, { duration: duration * 1000, easing: "linear" });
       flight.currentTime = lateBy;
