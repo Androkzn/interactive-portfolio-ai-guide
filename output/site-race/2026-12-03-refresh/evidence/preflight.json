@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-12-03T22:23:35.529Z",
+  "api": "https://site-race-api.a-tekhtelev.workers.dev",
+  "health": {
+    "ok": true,
+    "protocol": "site-race/3"
+  },
+  "latestReports": {
+    "reports": [
+      {
+        "id": "zd2rvohp7-2fb8de27",
+        "measure": "v4",
+        "version": "fe4f50a1-c4ff-4c66-bf72-15ba1c5a0728",
+        "savedAt": "2026-12-03T22:20:12.004Z",
+        "page": "home",
+        "profile": "mobile",
+        "capMs": 10000,
+        "lanes": {
+          "a": {
+            "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/",
+            "preset": "astro",
+            "lcp": null,
+            "capped": true,
+            "kb": 2159
+          },
+          "b": {
+            "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/",
+            "preset": "astro-optimized",
+            "lcp": 1208,
+            "capped": false,
+            "kb": 616
+          },
+          "c": {
+            "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/",
+            "preset": "next",
+            "lcp": 924,
+            "capped": false,
+            "kb": 684
+          }
+        }
+      }
+    ]
+  },
+  "sha256": {
+    "scripts/site-race/run-races.mjs": "9a149f60581346f41308cd37915e63f053024b08f64dec5311771360e6841983",
+    "scripts/site-race/build-results.mjs": "0562f2b7547bd86330ffaf8b07da6ed0e3d4dc7aed7a9ea6aae2c0d6be0c7d6b",
+    "apps/site-race-api/src/lane.ts": "81916511abd9016f460877f8d6edae9fed359c4dc4a27977806555974ce752db",
+    "apps/site-race-api/src/index.ts": "be0e607020ea86551b07b362697961a6a51196ee16324872953812cc19500f9d",
+    "packages/contracts/src/site-race.ts": "b6cbcff5466398a3b7f9dcf34a52b2ce8d1149ca56feeae96fcc492d4ebcfc12",
+    "apps/site-race-api/wrangler.jsonc": "ada64c18d8ee1c70c85e46efc4b7c1686e6ac201db58936211ec3fcd7c193385",
+    "lib/site-race/results-data.json": "dff445b6703dd032fd6c2f1548b9af3307d989e245aaf480a1a7e06f177f646d"
+  },
+  "sourceCopies": {
+    "scripts/site-race/run-races.mjs": "output/site-race/2026-12-03-refresh/evidence/scripts--site-race--run-races.mjs.txt",
+    "scripts/site-race/build-results.mjs": "output/site-race/2026-12-03-refresh/evidence/scripts--site-race--build-results.mjs.txt",
+    "apps/site-race-api/src/lane.ts": "output/site-race/2026-12-03-refresh/evidence/apps--site-race-api--src--lane.ts.txt",
+    "apps/site-race-api/src/index.ts": "output/site-race/2026-12-03-refresh/evidence/apps--site-race-api--src--index.ts.txt",
+    "packages/contracts/src/site-race.ts": "output/site-race/2026-12-03-refresh/evidence/packages--contracts--src--site-race.ts.txt",
+    "apps/site-race-api/wrangler.jsonc": "output/site-race/2026-12-03-refresh/evidence/apps--site-race-api--wrangler.jsonc.txt",
+    "lib/site-race/results-data.json": "output/site-race/2026-12-03-refresh/evidence/lib--site-race--results-data.json.txt"
+  }
+}

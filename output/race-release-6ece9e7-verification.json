@@ -1,0 +1,26 @@
+{
+  "sha": "6ece9e7b88fc84de8b78be421b2a380e99cbb8b6",
+  "checkedAt": "2026-12-03T22:54:07.349Z",
+  "checks": [
+    {
+      "url": "https://1fe397c9.interactive-portfolio-ai-guide.pages.dev/",
+      "status": 200,
+      "matchingAssets": 14
+    },
+    {
+      "url": "https://1fe397c9.interactive-portfolio-ai-guide.pages.dev/lab/site-race/",
+      "status": 200,
+      "matchingAssets": 13
+    },
+    {
+      "url": "https://interactive-portfolio-ai-guide.pages.dev/",
+      "status": 200,
+      "matchingAssets": 14
+    },
+    {
+      "url": "https://interactive-portfolio-ai-guide.pages.dev/lab/site-race/",
+      "status": 200,
+      "matchingAssets": 13
+    }
+  ]
+}

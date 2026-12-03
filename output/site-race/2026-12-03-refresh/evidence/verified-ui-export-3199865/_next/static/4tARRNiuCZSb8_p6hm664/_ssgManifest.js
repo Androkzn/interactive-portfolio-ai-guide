@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fwork\u002F[caseId]\u002Fshare\u002F[section]","\u002Fwork\u002F[caseId]\u002Fshare\u002F[section]\u002Fopengraph-image","\u002Fwork\u002Ftechnical-challenge\u002Fshare\u002F[section]","\u002Fwork\u002Ftechnical-challenge\u002Fshare\u002F[section]\u002Fopengraph-image"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

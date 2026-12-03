@@ -1,0 +1,7 @@
+{
+  "page": "home",
+  "profile": "mobile",
+  "extraDelayMs": 60000,
+  "expiresAt": "2026-12-03T23:16:20.962Z",
+  "reason": "Repeated warm-up transport failures: optimized Astro received 0 bytes on its warm-up despite normal timed load. Pause only before future API requests; caps, profile and race timings unchanged."
+}

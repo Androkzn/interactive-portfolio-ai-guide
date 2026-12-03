@@ -204,6 +204,21 @@
 }
 .clockFace[data-long] .clockTube[data-piece="rook"] .tubeDigit { font-size: clamp(.78rem, 5.2cqi, 1.45rem); }
 .clockFace[data-active] .tubeDigit { color: #ffebc3; text-shadow: 0 0 2px #fff3cd, 0 0 5px #ffa755, 0 0 9px #ff641d; }
+.countdownLamp {
+  /* Replace the entire glass area of the baked orange photo, including the
+     chess piece, reflections and lower glow. Digits sit above this layer. */
+  position: absolute;
+  inset: 0;
+  background: var(--filament-photo);
+  clip-path: var(--glass-outline);
+  pointer-events: none;
+}
+.chessClock:not([data-blackout]) .clockFace[data-countdown] .clockTube {
+  /* One filter keeps the photo, chess piece, digits and flicker in sync. */
+  filter: hue-rotate(var(--filament-hue)) saturate(1.6);
+  transition: filter 1s linear;
+}
+.chessClock[data-blackout] .countdownLamp { display: none; }
 .tubeSeparator {
   top: 60.7%;
   left: var(--colon-x);

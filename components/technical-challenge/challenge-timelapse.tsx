@@ -303,8 +303,11 @@ const ClockReadout = memo(function ClockReadout({ label, seconds, active, countd
   const expired = countdown && seconds === 0;
   const [minutes, remainingSeconds] = time.split(":");
   const digits = [minutes.slice(0, -1), minutes.slice(-1), ...remainingSeconds];
+  const countdownStyle = countdown ? {
+    "--filament-hue": `${-30 + Math.min(1, Math.max(0, seconds / HOUR_SECONDS)) * 85}deg`,
+  } as React.CSSProperties : undefined;
   return (
-    <div className={styles.clockFace} data-active={active || undefined} data-fallen={expired || undefined} data-long={(minutes.length > 2) || undefined} role="timer" aria-label={readout} title={readout}>
+    <div className={styles.clockFace} data-active={active || undefined} data-countdown={countdown || undefined} data-fallen={expired || undefined} data-long={(minutes.length > 2) || undefined} style={countdownStyle} role="timer" aria-label={readout} title={readout}>
       <span className={styles.clockLabel} data-long-label={(label.length > 10) || undefined} aria-hidden="true">{expired && <Flag />}{label}</span>
       <span aria-hidden="true">
         {CLOCK_PIECES.map((piece, index) => {
@@ -312,6 +315,7 @@ const ClockReadout = memo(function ClockReadout({ label, seconds, active, countd
           const burned = burnedOut && piece === "rook";
           return (
             <span className={styles.clockTube} data-piece={piece} data-burned={burned || undefined} key={piece}>
+              {countdown && <span className={styles.countdownLamp} />}
               {burned ? (
                 <span className={styles.tubeFailure}>
                   <span className={styles.tubeDusk} />

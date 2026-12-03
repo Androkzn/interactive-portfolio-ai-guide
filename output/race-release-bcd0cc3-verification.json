@@ -1,0 +1,16 @@
+{
+  "sha": "bcd0cc32b1b9a13fd77a80c6d94c50401616ed85",
+  "checkedAt": "2026-12-03T23:04:40.301Z",
+  "proof": [
+    {
+      "url": "https://ecab3027.interactive-portfolio-ai-guide.pages.dev",
+      "status": 200,
+      "matchedAssets": 14
+    },
+    {
+      "url": "https://interactive-portfolio-ai-guide.pages.dev",
+      "status": 200,
+      "matchedAssets": 14
+    }
+  ]
+}

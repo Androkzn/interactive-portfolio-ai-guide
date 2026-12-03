@@ -1,0 +1,98 @@
+{
+  "preparedAt": "2026-12-03T22:42:52.399Z",
+  "valid": 10,
+  "protocol": "site-race/3",
+  "measure": "v4",
+  "capMs": 10000,
+  "medians": {
+    "astro": {
+      "lcpMs": 10000,
+      "censoredRuns": 10,
+      "censoredMedian": true
+    },
+    "astro-optimized": {
+      "lcpMs": 990,
+      "censoredRuns": 0,
+      "censoredMedian": false
+    },
+    "next": {
+      "lcpMs": 658,
+      "censoredRuns": 0,
+      "censoredMedian": false
+    }
+  },
+  "reports": [
+    {
+      "file": "01-model-mobile.json",
+      "metadata": "retry-02-01-metadata.json",
+      "reportId": "zd2rv0a5d-d3ac3ffa",
+      "apiUrl": "https://site-race-api.a-tekhtelev.workers.dev/reports/zd2rv0a5d-d3ac3ffa",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rv0a5d-d3ac3ffa.ndjson"
+    },
+    {
+      "file": "02-model-mobile.json",
+      "metadata": "initial-02-metadata.json",
+      "reportId": "zd2rvgt1n-b70a61eb",
+      "apiUrl": "https://site-race-api.a-tekhtelev.workers.dev/reports/zd2rvgt1n-b70a61eb",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rvgt1n-b70a61eb.ndjson"
+    },
+    {
+      "file": "03-model-mobile.json",
+      "metadata": "initial-03-metadata.json",
+      "reportId": "zd2rvfln7-1af9d8f1",
+      "apiUrl": "https://site-race-api.a-tekhtelev.workers.dev/reports/zd2rvfln7-1af9d8f1",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rvfln7-1af9d8f1.ndjson"
+    },
+    {
+      "file": "04-model-mobile.json",
+      "metadata": "initial-04-metadata.json",
+      "reportId": "zd2rvefng-a9b23b8a",
+      "apiUrl": "https://site-race-api.a-tekhtelev.workers.dev/reports/zd2rvefng-a9b23b8a",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rvefng-a9b23b8a.ndjson"
+    },
+    {
+      "file": "05-model-mobile.json",
+      "metadata": "initial-05-metadata.json",
+      "reportId": "zd2rvd8oe-fb4373d3",
+      "apiUrl": "https://site-race-api.a-tekhtelev.workers.dev/reports/zd2rvd8oe-fb4373d3",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rvd8oe-fb4373d3.ndjson"
+    },
+    {
+      "file": "06-model-mobile.json",
+      "metadata": "retry-03-01-metadata.json",
+      "reportId": "zd2ruy9xc-8bd03c16",
+      "apiUrl": "https://site-race-api.a-tekhtelev.workers.dev/reports/zd2ruy9xc-8bd03c16",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2ruy9xc-8bd03c16.ndjson"
+    },
+    {
+      "file": "07-model-mobile.json",
+      "metadata": "initial-07-metadata.json",
+      "reportId": "zd2rva9fd-371e8bca",
+      "apiUrl": "https://site-race-api.a-tekhtelev.workers.dev/reports/zd2rva9fd-371e8bca",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rva9fd-371e8bca.ndjson"
+    },
+    {
+      "file": "08-model-mobile.json",
+      "metadata": "initial-08-metadata.json",
+      "reportId": "zd2rv92vv-eba70259",
+      "apiUrl": "https://site-race-api.a-tekhtelev.workers.dev/reports/zd2rv92vv-eba70259",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rv92vv-eba70259.ndjson"
+    },
+    {
+      "file": "09-model-mobile.json",
+      "metadata": "retry-04-01-metadata.json",
+      "reportId": "zd2ruwdzk-8a12aedf",
+      "apiUrl": "https://site-race-api.a-tekhtelev.workers.dev/reports/zd2ruwdzk-8a12aedf",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2ruwdzk-8a12aedf.ndjson"
+    },
+    {
+      "file": "10-model-mobile.json",
+      "metadata": "initial-10-metadata.json",
+      "reportId": "zd2rv5773-1f7453d5",
+      "apiUrl": "https://site-race-api.a-tekhtelev.workers.dev/reports/zd2rv5773-1f7453d5",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rv5773-1f7453d5.ndjson"
+    }
+  ],
+  "oldDataset": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/lib--site-race--results-data.json.txt",
+  "note": "Server NDJSON has origin, marks, timing and full result waterfalls. Its replay at fields are not raw resource arrival samples; use per-navigation waterfall times and censored bounds."
+}

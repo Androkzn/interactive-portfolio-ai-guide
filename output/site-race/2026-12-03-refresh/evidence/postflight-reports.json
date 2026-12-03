@@ -1,0 +1,325 @@
+{
+  "fetchedAt": "2026-12-03T22:42:42.174Z",
+  "reports": [
+    {
+      "id": "zd2ruwdzk-8a12aedf",
+      "measure": "v4",
+      "version": "fe4f50a1-c4ff-4c66-bf72-15ba1c5a0728",
+      "savedAt": "2026-12-03T22:42:03.183Z",
+      "page": "model",
+      "profile": "mobile",
+      "capMs": 10000,
+      "lanes": {
+        "a": {
+          "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "next",
+          "lcp": 644,
+          "capped": false,
+          "kb": 446
+        },
+        "b": {
+          "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro",
+          "lcp": null,
+          "capped": true,
+          "kb": 2131
+        },
+        "c": {
+          "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro-optimized",
+          "lcp": 1016,
+          "capped": false,
+          "kb": 263
+        }
+      }
+    },
+    {
+      "id": "zd2ruy9xc-8bd03c16",
+      "measure": "v4",
+      "version": "fe4f50a1-c4ff-4c66-bf72-15ba1c5a0728",
+      "savedAt": "2026-12-03T22:40:35.135Z",
+      "page": "model",
+      "profile": "mobile",
+      "capMs": 10000,
+      "lanes": {
+        "a": {
+          "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "next",
+          "lcp": 720,
+          "capped": false,
+          "kb": 446
+        },
+        "b": {
+          "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro",
+          "lcp": null,
+          "capped": true,
+          "kb": 2211
+        },
+        "c": {
+          "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro-optimized",
+          "lcp": 968,
+          "capped": false,
+          "kb": 263
+        }
+      }
+    },
+    {
+      "id": "zd2rv0a5d-d3ac3ffa",
+      "measure": "v4",
+      "version": "fe4f50a1-c4ff-4c66-bf72-15ba1c5a0728",
+      "savedAt": "2026-12-03T22:39:01.534Z",
+      "page": "model",
+      "profile": "mobile",
+      "capMs": 10000,
+      "lanes": {
+        "a": {
+          "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro",
+          "lcp": null,
+          "capped": true,
+          "kb": 2148
+        },
+        "b": {
+          "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro-optimized",
+          "lcp": 1624,
+          "capped": false,
+          "kb": 263
+        },
+        "c": {
+          "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "next",
+          "lcp": 608,
+          "capped": false,
+          "kb": 446
+        }
+      }
+    },
+    {
+      "id": "zd2rv5773-1f7453d5",
+      "measure": "v4",
+      "version": "fe4f50a1-c4ff-4c66-bf72-15ba1c5a0728",
+      "savedAt": "2026-12-03T22:35:12.080Z",
+      "page": "model",
+      "profile": "mobile",
+      "capMs": 10000,
+      "lanes": {
+        "a": {
+          "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro",
+          "lcp": null,
+          "capped": true,
+          "kb": 2153
+        },
+        "b": {
+          "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro-optimized",
+          "lcp": 964,
+          "capped": false,
+          "kb": 263
+        },
+        "c": {
+          "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "next",
+          "lcp": 624,
+          "capped": false,
+          "kb": 443
+        }
+      }
+    },
+    {
+      "id": "zd2rv92vv-eba70259",
+      "measure": "v4",
+      "version": "fe4f50a1-c4ff-4c66-bf72-15ba1c5a0728",
+      "savedAt": "2026-12-03T22:32:11.044Z",
+      "page": "model",
+      "profile": "mobile",
+      "capMs": 10000,
+      "lanes": {
+        "a": {
+          "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro-optimized",
+          "lcp": 968,
+          "capped": false,
+          "kb": 263
+        },
+        "b": {
+          "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "next",
+          "lcp": 636,
+          "capped": false,
+          "kb": 446
+        },
+        "c": {
+          "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro",
+          "lcp": null,
+          "capped": true,
+          "kb": 2151
+        }
+      }
+    },
+    {
+      "id": "zd2rva9fd-371e8bca",
+      "measure": "v4",
+      "version": "fe4f50a1-c4ff-4c66-bf72-15ba1c5a0728",
+      "savedAt": "2026-12-03T22:31:15.910Z",
+      "page": "model",
+      "profile": "mobile",
+      "capMs": 10000,
+      "lanes": {
+        "a": {
+          "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro",
+          "lcp": null,
+          "capped": true,
+          "kb": 2206
+        },
+        "b": {
+          "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro-optimized",
+          "lcp": 1052,
+          "capped": false,
+          "kb": 263
+        },
+        "c": {
+          "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "next",
+          "lcp": 648,
+          "capped": false,
+          "kb": 446
+        }
+      }
+    },
+    {
+      "id": "zd2rvd8oe-fb4373d3",
+      "measure": "v4",
+      "version": "fe4f50a1-c4ff-4c66-bf72-15ba1c5a0728",
+      "savedAt": "2026-12-03T22:28:56.913Z",
+      "page": "model",
+      "profile": "mobile",
+      "capMs": 10000,
+      "lanes": {
+        "a": {
+          "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro-optimized",
+          "lcp": 996,
+          "capped": false,
+          "kb": 263
+        },
+        "b": {
+          "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "next",
+          "lcp": 868,
+          "capped": false,
+          "kb": 446
+        },
+        "c": {
+          "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro",
+          "lcp": null,
+          "capped": true,
+          "kb": 2154
+        }
+      }
+    },
+    {
+      "id": "zd2rvefng-a9b23b8a",
+      "measure": "v4",
+      "version": "fe4f50a1-c4ff-4c66-bf72-15ba1c5a0728",
+      "savedAt": "2026-12-03T22:28:01.219Z",
+      "page": "model",
+      "profile": "mobile",
+      "capMs": 10000,
+      "lanes": {
+        "a": {
+          "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro",
+          "lcp": null,
+          "capped": true,
+          "kb": 2137
+        },
+        "b": {
+          "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro-optimized",
+          "lcp": 884,
+          "capped": false,
+          "kb": 263
+        },
+        "c": {
+          "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "next",
+          "lcp": 668,
+          "capped": false,
+          "kb": 446
+        }
+      }
+    },
+    {
+      "id": "zd2rvfln7-1af9d8f1",
+      "measure": "v4",
+      "version": "fe4f50a1-c4ff-4c66-bf72-15ba1c5a0728",
+      "savedAt": "2026-12-03T22:27:06.796Z",
+      "page": "model",
+      "profile": "mobile",
+      "capMs": 10000,
+      "lanes": {
+        "a": {
+          "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "next",
+          "lcp": 880,
+          "capped": false,
+          "kb": 446
+        },
+        "b": {
+          "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro",
+          "lcp": null,
+          "capped": true,
+          "kb": 2173
+        },
+        "c": {
+          "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro-optimized",
+          "lcp": 984,
+          "capped": false,
+          "kb": 263
+        }
+      }
+    },
+    {
+      "id": "zd2rvgt1n-b70a61eb",
+      "measure": "v4",
+      "version": "fe4f50a1-c4ff-4c66-bf72-15ba1c5a0728",
+      "savedAt": "2026-12-03T22:26:10.548Z",
+      "page": "model",
+      "profile": "mobile",
+      "capMs": 10000,
+      "lanes": {
+        "a": {
+          "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro-optimized",
+          "lcp": 1384,
+          "capped": false,
+          "kb": 263
+        },
+        "b": {
+          "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "next",
+          "lcp": 692,
+          "capped": false,
+          "kb": 446
+        },
+        "c": {
+          "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+          "preset": "astro",
+          "lcp": null,
+          "capped": true,
+          "kb": 2157
+        }
+      }
+    }
+  ]
+}

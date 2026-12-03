@@ -1,0 +1,45 @@
+{
+  "writtenAt": "2026-12-03T22:43:11.897Z",
+  "cell": "model/mobile",
+  "races": 10,
+  "summaryLcp": {
+    "a": {
+      "ms": 10000,
+      "censored": true
+    },
+    "b": {
+      "ms": 990,
+      "censored": false
+    },
+    "c": {
+      "ms": 658,
+      "censored": false
+    }
+  },
+  "dynamicsLcp": {
+    "a": null,
+    "b": 990,
+    "c": 658
+  },
+  "unchangedCells": [
+    "home/mobile",
+    "catalogue/mobile",
+    "home/desktop",
+    "catalogue/desktop",
+    "model/desktop"
+  ],
+  "topLevelMeasuredOn": "2026-12-01",
+  "modelMeasuredOn": "2026-12-03",
+  "sources": [
+    "01-model-mobile.json",
+    "02-model-mobile.json",
+    "03-model-mobile.json",
+    "04-model-mobile.json",
+    "05-model-mobile.json",
+    "06-model-mobile.json",
+    "07-model-mobile.json",
+    "08-model-mobile.json",
+    "09-model-mobile.json",
+    "10-model-mobile.json"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "sha": "31998651662b02b059ade7fa25b56f9641b195f2",
+  "checkedAt": "2026-12-03T23:06:25.393Z",
+  "proof": [
+    {
+      "url": "https://06d8076f.interactive-portfolio-ai-guide.pages.dev",
+      "status": 200,
+      "matchedAssets": 14
+    },
+    {
+      "url": "https://interactive-portfolio-ai-guide.pages.dev",
+      "status": 200,
+      "matchedAssets": 14
+    }
+  ]
+}

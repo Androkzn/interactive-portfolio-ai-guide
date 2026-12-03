@@ -1,0 +1,365 @@
+{
+  "completedAt": "2026-12-03T22:42:42.191Z",
+  "validRaces": 10,
+  "invalidRaces": [],
+  "oldMeasuredOn": "2026-12-01",
+  "freshMeasuredOn": "2026-12-03",
+  "capMs": 10000,
+  "conditions": {
+    "page": "model",
+    "path": "/boom-pumps/hr40-5rz/",
+    "profile": "mobile",
+    "engine": "Chrome (Cloudflare Puppeteer)",
+    "userAgent": "iPhone/Safari emulation per unchanged mobile profile",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "dpr": 2
+    },
+    "network": {
+      "latencyMs": 150,
+      "downMbps": 1.6,
+      "upMbps": 0.75
+    },
+    "cpuSlowdown": 4,
+    "browserCache": "cold; fresh context, HTTP cache disabled, service workers bypassed",
+    "cdn": "unthrottled warm-up in discarded context; all 30 warm-ups completed",
+    "protocol": "site-race/3",
+    "measure": "v4",
+    "simultaneousTimedStarts": true,
+    "laneRotation": "built-in cyclic rotation",
+    "liveEvidenceFields": [
+      "protocol",
+      "profile",
+      "profileLabel",
+      "caps",
+      "downMbps",
+      "rttMs",
+      "lane URLs",
+      "viewport (when LCP is observed)",
+      "completed warm-ups",
+      "final method tag"
+    ],
+    "sourceOnlyConfigurationFields": [
+      "DPR",
+      "upload throughput",
+      "cache controls",
+      "User-Agent"
+    ]
+  },
+  "oldWinner": "next",
+  "freshWinner": "next",
+  "winnerRule": {
+    "absoluteNoiseMs": 250,
+    "relativeNoise": 0.1
+  },
+  "rows": [
+    {
+      "preset": "astro",
+      "old": {
+        "ms": 10000,
+        "censored": true
+      },
+      "fresh": {
+        "ms": 10000,
+        "censored": true
+      },
+      "deltaMs": null,
+      "censoredRuns": 10,
+      "samples": [
+        {
+          "lcpMs": null,
+          "censored": true,
+          "capMs": 10000,
+          "loadMs": null,
+          "tbtMs": 68
+        },
+        {
+          "lcpMs": null,
+          "censored": true,
+          "capMs": 10000,
+          "loadMs": null,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": null,
+          "censored": true,
+          "capMs": 10000,
+          "loadMs": null,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": null,
+          "censored": true,
+          "capMs": 10000,
+          "loadMs": null,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": null,
+          "censored": true,
+          "capMs": 10000,
+          "loadMs": null,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": null,
+          "censored": true,
+          "capMs": 10000,
+          "loadMs": null,
+          "tbtMs": 17
+        },
+        {
+          "lcpMs": null,
+          "censored": true,
+          "capMs": 10000,
+          "loadMs": null,
+          "tbtMs": 46
+        },
+        {
+          "lcpMs": null,
+          "censored": true,
+          "capMs": 10000,
+          "loadMs": null,
+          "tbtMs": 1
+        },
+        {
+          "lcpMs": null,
+          "censored": true,
+          "capMs": 10000,
+          "loadMs": null,
+          "tbtMs": 5
+        },
+        {
+          "lcpMs": null,
+          "censored": true,
+          "capMs": 10000,
+          "loadMs": null,
+          "tbtMs": 0
+        }
+      ],
+      "oldLoadMs": 10000,
+      "newLoadMs": 10000,
+      "oldTbtMs": 0,
+      "newTbtMs": 0.5,
+      "observedRangeMs": null
+    },
+    {
+      "preset": "astro-optimized",
+      "old": {
+        "ms": 1168,
+        "censored": false
+      },
+      "fresh": {
+        "ms": 990,
+        "censored": false
+      },
+      "deltaMs": -178,
+      "censoredRuns": 0,
+      "samples": [
+        {
+          "lcpMs": 1624,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 2202,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 1384,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1989,
+          "tbtMs": 14
+        },
+        {
+          "lcpMs": 984,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1622,
+          "tbtMs": 9
+        },
+        {
+          "lcpMs": 884,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1625,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 996,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1796,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 968,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1669,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 1052,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1738,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 968,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1629,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 1016,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1647,
+          "tbtMs": 23
+        },
+        {
+          "lcpMs": 964,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1095,
+          "tbtMs": 0
+        }
+      ],
+      "oldLoadMs": 1941,
+      "newLoadMs": 1658,
+      "oldTbtMs": 6.5,
+      "newTbtMs": 0,
+      "observedRangeMs": [
+        884,
+        1624
+      ]
+    },
+    {
+      "preset": "next",
+      "old": {
+        "ms": 716,
+        "censored": false
+      },
+      "fresh": {
+        "ms": 658,
+        "censored": false
+      },
+      "deltaMs": -58,
+      "censoredRuns": 0,
+      "samples": [
+        {
+          "lcpMs": 608,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1456,
+          "tbtMs": 13
+        },
+        {
+          "lcpMs": 692,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1479,
+          "tbtMs": 44
+        },
+        {
+          "lcpMs": 880,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 904,
+          "tbtMs": 19
+        },
+        {
+          "lcpMs": 668,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1458,
+          "tbtMs": 25
+        },
+        {
+          "lcpMs": 868,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1576,
+          "tbtMs": 63
+        },
+        {
+          "lcpMs": 720,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1526,
+          "tbtMs": 22
+        },
+        {
+          "lcpMs": 648,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 761,
+          "tbtMs": 35
+        },
+        {
+          "lcpMs": 636,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1457,
+          "tbtMs": 10
+        },
+        {
+          "lcpMs": 644,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1457,
+          "tbtMs": 23
+        },
+        {
+          "lcpMs": 624,
+          "censored": false,
+          "capMs": 10000,
+          "loadMs": 1493,
+          "tbtMs": 74
+        }
+      ],
+      "oldLoadMs": 1477.5,
+      "newLoadMs": 1457.5,
+      "oldTbtMs": 50.5,
+      "newTbtMs": 24,
+      "observedRangeMs": [
+        608,
+        880
+      ]
+    }
+  ],
+  "reportIds": [
+    "zd2rv0a5d-d3ac3ffa",
+    "zd2rvgt1n-b70a61eb",
+    "zd2rvfln7-1af9d8f1",
+    "zd2rvefng-a9b23b8a",
+    "zd2rvd8oe-fb4373d3",
+    "zd2ruy9xc-8bd03c16",
+    "zd2rva9fd-371e8bca",
+    "zd2rv92vv-eba70259",
+    "zd2ruwdzk-8a12aedf",
+    "zd2rv5773-1f7453d5"
+  ],
+  "matchedLiveReportCount": 10,
+  "workerVersions": [
+    "fe4f50a1-c4ff-4c66-bf72-15ba1c5a0728"
+  ],
+  "minimumRequestGapMs": 54003,
+  "sourceFilesChanged": [],
+  "rawFiles": [
+    "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/01-model-mobile.json",
+    "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/02-model-mobile.json",
+    "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/03-model-mobile.json",
+    "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/04-model-mobile.json",
+    "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/05-model-mobile.json",
+    "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/06-model-mobile.json",
+    "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/07-model-mobile.json",
+    "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/08-model-mobile.json",
+    "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/09-model-mobile.json",
+    "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/10-model-mobile.json"
+  ],
+  "resultPath": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh-results.json"
+}

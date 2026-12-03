@@ -1,0 +1,26 @@
+{
+  "mode": "built-in image_gen",
+  "assets": [
+    "public/site-race/winner-trophy-v3.webp",
+    "public/site-race/winner-trophy-plain.webp",
+    "public/site-race/champagne-bottle-v1.webp",
+    "public/site-race/champagne-spray-v1.webp"
+  ],
+  "sourceDirectory": "/Users/andreitekhtelev/.codex/generated_images/01a23daf-bf97-74c1-9b0a-de71370b20e8",
+  "compositionPrompt": "Use case: product-mockup. Asset type: premium photorealistic 3D victory celebration cutout for a racing website, transparent background. Primary request: a large polished gold motorsport trophy with two realistic champagne bottles flanking it, tilted outward and popping with elegant exploding champagne sprays and two flying corks. Trophy is centered, hero object, sculpted gold handles, brushed metallic stem, black polished plinth; detailed real reflections, not cartoon. Bottles dark emerald glass with gold foil necks and understated blank cream labels, asymmetric golden liquid spray arcs upward and outward, fine translucent droplets frozen in motion, visible flying corks. Composition: landscape 3:2, full entire objects and spray within frame, trophy dominant in center, bottles lower left and lower right angled outward 25 degrees, generous transparent negative space around silhouettes, no floor, no platform beyond trophy base. Photoreal luxury product photography / physically based high-end 3D render, crisp tactile materials, soft warm studio key light, subtle lime rim highlights suitable for a dark charcoal racing UI, realistic reflective gold not plastic. No lettering, logos, branding, watermark, banner or rectangular background. Truly transparent alpha background, no cast shadows on a ground plane. Highly detailed droplets, glass, gold and foil. Make celebration striking and dimensional at small website display size.",
+  "layerPrompts": [
+    [
+      "trophy",
+      "Edit target: the provided trophy and champagne composition. Extract ONLY the exact central gold trophy, removing both bottles, all champagne spray, corks and surrounding particles entirely. Keep trophy design, black base, dimensionality, gold material and lighting. Add the word 'Next.js' physically engraved into the center of the front gold trophy bowl, replacing a small central area of its checkered ornament. The lettering must be unmistakably cut into the metal: recessed beveled carved letter grooves, dark gold inner shadows, thin highlight on carved edges, following the bowl's subtle curvature, elegant refined engraved lettering. Beneath, small engraved 'WINNER'. No printed badge, no ink, no sticker, no round logo, no attached plaque. Make Next.js easily legible as a real metal engraving, tasteful but large. Entire trophy visible and centered, upright, tight vertical 2:3 product cutout, transparent alpha background, no ground, no other objects. Photorealistic 3D luxury metallic trophy, same premium quality as input."
+    ],
+    [
+      "bottle",
+      "Edit target: the supplied trophy composition. Extract ONLY ONE of its champagne bottles as an isolated realistic 3D product cutout. Match the original emerald glass, condensation droplets, gold foil neck, blank ivory label, realistic reflections and same warm lighting. Make the bottle completely UPRIGHT, mouth at top, base at bottom. Open bottle mouth, cork REMOVED; absolutely NO champagne spray, NO liquid outside, NO flying cork, NO trophy or other object. Entire bottle visible tightly centered in vertical 1:3 framing with small transparent margin; no surface or ground shadow, transparent alpha. Photorealistic emerald glass and gold foil, polished high quality studio render, no text or branding."
+    ],
+    [
+      "spray",
+      "Edit target: supplied trophy composition. Extract ONLY the golden champagne liquid spray as an isolated special effect asset for animation. Remove all bottles, trophy, corks, and other objects. One beautiful realistic fountain of champagne: narrow concentrated origin at bottom center, liquid jet shoots up and opens into a wide explosive arc at top with asymmetrical lace-like liquid sheets, foam, fine droplets, realistically translucent golden champagne. Vertical 2:3 framing, full plume contained with slight margin. Transparent alpha background, no floor, no rectangle, no smoke, no fire, no solid objects. High speed macro photographic realism, sparkling warm studio reflections on fine droplets, exact liquid quality and lighting of input. Will be animated from the bottom origin so ensure that base is at bottom center."
+    ]
+  ],
+  "finalLogoPrompt": "Edit the provided trophy only. Preserve this exact trophy, existing engraved 'Next.js' and 'WINNER' text, material, shape, gold checkered bowl decoration, camera, lighting and transparent background. Add a small clearly recognizable NEXT.JS circular N logo physically engraved in the gold bowl immediately ABOVE the word Next.js. It is the standard round emblem with a geometric capital N and diagonal stroke reaching lower right. Render emblem as recessed machined grooves in metal with bevel edges and dark gold inner shadows, NOT a printed black circle or sticker, NOT an overlay or color badge. Keep 'Next.js' and 'WINNER' existing engravings unchanged, legible. Full isolated trophy, no other objects, transparent alpha background."
+}

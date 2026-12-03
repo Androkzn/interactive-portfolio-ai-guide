@@ -1,0 +1,73 @@
+{
+  "measuredOn": "2026-12-03",
+  "lanes": {
+    "a": "astro",
+    "b": "astro-optimized",
+    "c": "next"
+  },
+  "capMs": 10000,
+  "cells": {
+    "model/mobile": {
+      "races": 10,
+      "lanes": {
+        "a": {
+          "lcp": 10000,
+          "load": 10000,
+          "tbt": 0.5,
+          "totalKb": 2153,
+          "fullPageKb": 6979.2,
+          "imageKb": 2053.25,
+          "jsKb": 14.3,
+          "repeatLcp": 378,
+          "repeatKb": 13.4,
+          "repeatRequests": 2,
+          "tap:hr21-4zr:content": 646,
+          "tap:hr21-4zr:image": 646,
+          "tap:hr21-4zr:kb": 69.95
+        },
+        "b": {
+          "lcp": 990,
+          "load": 1658,
+          "tbt": 0,
+          "totalKb": 263.4,
+          "fullPageKb": 263.4,
+          "imageKb": 168.5,
+          "jsKb": 19.9,
+          "repeatLcp": 426,
+          "repeatKb": 30.5,
+          "repeatRequests": 1,
+          "tap:hr21-4zr:content": 612,
+          "tap:hr21-4zr:image": 857.5,
+          "tap:hr21-4zr:kb": 116.25
+        },
+        "c": {
+          "lcp": 658,
+          "load": 1457.5,
+          "tbt": 24,
+          "totalKb": 446.2,
+          "fullPageKb": 446.2,
+          "imageKb": 168.5,
+          "jsKb": 163.5,
+          "repeatLcp": 424,
+          "repeatKb": 45.4,
+          "repeatRequests": 3,
+          "tap:hr21-4zr:content": 592,
+          "tap:hr21-4zr:image": 592,
+          "tap:hr21-4zr:kb": 76.45
+        }
+      },
+      "censored": {
+        "a": {
+          "lcp": true,
+          "load": true,
+          "tbt": true,
+          "totalKb": true,
+          "imageKb": true,
+          "jsKb": true
+        },
+        "b": {},
+        "c": {}
+      }
+    }
+  }
+}
