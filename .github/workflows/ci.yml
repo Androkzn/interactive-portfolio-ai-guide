@@ -15,6 +15,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm ci --prefix apps/site-race-api
       - run: npm run worker:types
       - run: npx tsc --noEmit
       - run: npm test
