@@ -2152,14 +2152,13 @@ button > svg,a > svg { flex-shrink:0; }
 .preview-empty p { max-width:56ch; margin:0; color:var(--muted); font-size:var(--text-body); line-height:1.6; }
 .preview-empty .preview-empty-note { color:#6b6e65; font-size:var(--text-caption); }
 
-/* ── Header contact between phone and tablet (561–720 px) ─────────────────────
-   Four labelled buttons do not fit beside the wordmark here: the block may not
-   shrink, so GitHub ran off the right edge of a phone held sideways. Icons only,
-   as on a phone, in one row.                                               ── */
-@media (min-width:561px) and (max-width:720px) {
+/* Compact header on tablets and landscape phones. */
+@media (min-width:561px) and (max-width:900px) {
   .header-contact { flex-wrap:nowrap; gap:8px; }
   .header-contact a { width:44px; padding:0; }
   .header-contact a span { display:none; }
+  .header-contact .header-resume { width:auto; padding-inline:8px; gap:5px; }
+  .header-contact .header-resume .resume-compact { display:inline; }
 }
 
 /* ── Touch: every control at least 44 px for a finger (Apple's minimum) ──────
