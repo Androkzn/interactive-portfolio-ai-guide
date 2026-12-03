@@ -5,6 +5,7 @@ import { LANE_CAP_MS, launchBrowsers, linkOf, PROFILES, runLane, startGate } fro
 import { NAV_CAP_MS, REPEAT_CAP_MS } from "./navigation";
 import { newReportId, RaceLog, REPORT_ID, REPORT_PREFIX, summarize } from "./report";
 import { normalizeRaceUrl } from "./url-guard";
+import { probeWebsite } from "./website-probe";
 
 /** How long a lane that is ready waits for the other browsers before it starts without them. */
 const START_GATE_TIMEOUT_MS = 20_000;
@@ -79,6 +80,16 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "GET, OPTIONS", "access-control-max-age": "86400" } });
     if (url.pathname === "/health") return json({ ok: true, protocol: SITE_RACE_PROTOCOL }, 200, cors);
     if (request.method !== "GET") return json({ error: "not-found" }, 404, cors);
+
+    if (url.pathname === "/validate") {
+      if (!cors["access-control-allow-origin"]) return json({ ok: false, message: "Website checks are available from the portfolio." }, 403, cors);
+      const site = normalizeRaceUrl(url.searchParams.get("url") ?? "");
+      if (!site.ok) return json({ ok: false, message: site.reason }, 400, cors);
+      const { success } = await env.VALIDATE_LIMITER.limit({ key: request.headers.get("cf-connecting-ip") ?? "unknown" });
+      if (!success) return json({ ok: false, message: "Too many website checks. Try again in a minute." }, 429, { ...cors, "retry-after": "60" });
+      const check = await probeWebsite(site.url);
+      return check.ok ? json(check, 200, cors) : json({ ok: false, message: check.message }, check.status, cors);
+    }
 
     if (url.pathname === "/reports") {
       const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));

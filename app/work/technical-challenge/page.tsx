@@ -5,6 +5,7 @@ import { PortfolioHeader } from "@/components/portfolio-header";
 import { ChallengeTimelapse } from "@/components/technical-challenge/challenge-timelapse";
 import { afterwards, contrast, defects, extras, ladder, layout, LIVE_URL, moreExtras, stack, trace } from "@/lib/technical-challenge/content";
 import styles from "@/components/technical-challenge/challenge-page.module.css";
+import { ShareSection } from "@/components/share-section";
 
 const title = "AI Coding on the Clock — NimbusStack technical challenge";
 const description =
@@ -53,13 +54,13 @@ export default function Page() {
 
         <section className={`${styles.section} ${styles.replaySection}`} id="timelapse" aria-labelledby="timelapse-title">
           <p className={styles.eyebrow}>01 · The replay</p>
-          <h2 id="timelapse-title">From the opening move to the deadline.</h2>
+          <h2 id="timelapse-title">From the opening move to the deadline. <ShareSection path="/work/technical-challenge" section="replay" /></h2>
           <ChallengeTimelapse defaultEvidenceOpen />
         </section>
 
         <section className={styles.section} aria-labelledby="rules-title">
           <p className={styles.eyebrow}>02 · The rules of the game</p>
-          <h2 id="rules-title">Strict rules, a hard clock, and two ways to fail instantly.</h2>
+          <h2 id="rules-title">Strict rules, a hard clock, and two ways to fail instantly. <ShareSection path="/work/technical-challenge" section="rules" /></h2>
           <ul className={styles.rules}>
             {rules.map(({ icon: Icon, value, label }) => (
               <li key={value}><Icon size={22} aria-hidden="true" /><b>{value}</b><span>{label}</span></li>
@@ -86,7 +87,7 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="contrast-title">
           <p className={styles.eyebrow}>03 · Same brief, same AI</p>
-          <h2 id="contrast-title">The difference is the process, not the tools.</h2>
+          <h2 id="contrast-title">The difference is the process, not the tools. <ShareSection path="/work/technical-challenge" section="contrast" /></h2>
           <div className={styles.contrast} role="table" aria-label="Pasting the brief into AI compared with my approach">
             <div className={styles.contrastHead} role="row">
               <span role="columnheader" />
@@ -105,7 +106,7 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="trace-title">
           <p className={styles.eyebrow}>04 · Traceability</p>
-          <h2 id="trace-title">Follow one requirement from the brief to its proof.</h2>
+          <h2 id="trace-title">Follow one requirement from the brief to its proof. <ShareSection path="/work/technical-challenge" section="traceability" /></h2>
           <p className={styles.lede}>Every requirement takes the same path. One id connects the brief, the documents, the test and the evidence, so nothing is “done” on someone&apos;s word.</p>
           <ol className={styles.trace}>
             {trace.map((step, i) => (
@@ -121,7 +122,7 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="stack-title">
           <p className={styles.eyebrow}>05 · Stack and structure</p>
-          <h2 id="stack-title">Every choice written down, with what it beat and why.</h2>
+          <h2 id="stack-title">Every choice written down, with what it beat and why. <ShareSection path="/work/technical-challenge" section="stack" /></h2>
           <div className={styles.split}>
             <div className={styles.adr} role="table" aria-label="Stack decisions">
               <div className={styles.adrHead} role="row"><span role="columnheader">Area</span><span role="columnheader">Chose · over</span><span role="columnheader">Why</span></div>
@@ -145,7 +146,7 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="quality-title">
           <p className={styles.eyebrow}>06 · How quality is proved</p>
-          <h2 id="quality-title">Cheapest reliable check first. Real models last.</h2>
+          <h2 id="quality-title">Cheapest reliable check first. Real models last. <ShareSection path="/work/technical-challenge" section="quality" /></h2>
           <ol className={styles.ladder}>
             {ladder.map((rung, i) => (
               <li key={rung.step} style={{ ["--rung" as string]: i }}>
@@ -178,7 +179,7 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="extras-title">
           <p className={styles.eyebrow}>07 · Beyond the brief</p>
-          <h2 id="extras-title">The brief said these were optional. I built them, and here&apos;s why.</h2>
+          <h2 id="extras-title">The brief said these were optional. I built them, and here&apos;s why. <ShareSection path="/work/technical-challenge" section="extras" /></h2>
           <p className={styles.lede}>
             “You can add any of them if you think it&apos;s worth it and can explain why.” These came after the two-hour sprint;
             the bonus-hour work is in the timelapse above.
@@ -202,7 +203,7 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="after-title">
           <p className={styles.eyebrow}>08 · Where it ended up</p>
-          <h2 id="after-title">Measured, not claimed.</h2>
+          <h2 id="after-title">Measured, not claimed. <ShareSection path="/work/technical-challenge" section="outcome" /></h2>
           <ul className={styles.after}>
             {afterwards.map(({ value, label }) => <li key={label}><b>{value}</b><span>{label}</span></li>)}
           </ul>

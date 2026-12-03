@@ -7,6 +7,7 @@ import { githubUrl } from "@/lib/site-links";
 import { acceptanceExamples, automatedTestRuns, deploy, financialStorageFlow, implementationNotes, ionicAdditions, IONIC_EMBED_URL, IONIC_LIVE_URL, migration, next, numbers, productComplexity, productScale, RN_LIVE_URL, security, stacks, systemBoundaryScale } from "@/lib/ionic-comparison/content";
 import styles from "@/components/technical-challenge/challenge-page.module.css";
 import own from "@/components/ionic-comparison/ionic.module.css";
+import { ShareSection } from "@/components/share-section";
 
 const title = "Specification-driven development in practice: React Native to Ionic — Symply Budget";
 const description =
@@ -44,7 +45,7 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="scale-title">
           <p className={styles.eyebrow}>01 · Product scale</p>
-          <h2 id="scale-title">Not a prototype. A mature financial system.</h2>
+          <h2 id="scale-title">Not a prototype. A mature financial system. <ShareSection path="/work/ionic-vs-react-native" section="scale" /></h2>
           <p className={styles.lede}>
             The parity claim covers a 68-screen product with interdependent financial domains, offline behavior,
             encrypted multi-device state and native extensions. These figures describe the system the specification
@@ -80,7 +81,7 @@ export default function Page() {
           <div className={own.demo}>
             <div>
               <p className={styles.eyebrow}>02 · Try it</p>
-              <h2 id="live-title">The real build, against the real API.</h2>
+              <h2 id="live-title">The real build, against the real API. <ShareSection path="/work/ionic-vs-react-native" section="live" /></h2>
               <ol className={own.steps}>
                 <li><b>Sign in as the guest</b>The form arrives pre-filled with the same guest login as the React Native demo. It signs in through the Spring Boot API and opens the same Ocean Park household, month for month, so the two apps can be compared screen by screen.</li>
                 <li><b>Add an expense</b>Save it from the entry form and it appears in Spending, on Home and in Planning: every screen reads one persisted collection.</li>
@@ -152,7 +153,7 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="stacks-title">
           <p className={styles.eyebrow}>04 · 100% parity, new delivery options</p>
-          <h2 id="stacks-title">One product across two implementations.</h2>
+          <h2 id="stacks-title">One product across two implementations. <ShareSection path="/work/ionic-vs-react-native" section="stacks" /></h2>
           <div className={styles.contrast} role="table" aria-label="React Native stack compared with the Ionic stack">
             <div className={styles.contrastHead} role="row">
               <span role="columnheader" />
@@ -179,7 +180,7 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="numbers-title">
           <p className={styles.eyebrow}>05 · Implementation metrics</p>
-          <h2 id="numbers-title">About 20 hours to a working Ionic build.</h2>
+          <h2 id="numbers-title">About 20 hours to a working Ionic build. <ShareSection path="/work/ionic-vs-react-native" section="numbers" /></h2>
           <p className={styles.lede}>
             The 20 hours are elapsed time for turning a mature product contract into a second, deployed implementation.
             Agents worked in parallel while I reviewed the architecture and behavior. The other metrics describe the
@@ -195,7 +196,7 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="security-title">
           <p className={styles.eyebrow}>06 · Backend architecture</p>
-          <h2 id="security-title">How Spring Boot enforces the security requirements.</h2>
+          <h2 id="security-title">How Spring Boot enforces the security requirements. <ShareSection path="/work/ionic-vs-react-native" section="security" /></h2>
           <div className={styles.split}>
             <div className={styles.adr} role="table" aria-label="Security decisions">
               <div className={styles.adrHead} role="row"><span role="columnheader">Area</span><span role="columnheader">Chose · over</span><span role="columnheader">Why</span></div>
@@ -219,7 +220,7 @@ export default function Page() {
 
         <section className={styles.section} id="acceptance-cases" aria-labelledby="verified-title">
           <p className={styles.eyebrow}>07 · Acceptance evidence</p>
-          <h2 id="verified-title">The contract behind 100% parity</h2>
+          <h2 id="verified-title">The contract behind 100% parity <ShareSection path="/work/ionic-vs-react-native" section="acceptance-cases" /></h2>
           <p className={styles.lede}>
             Each of the 29 shared acceptance cases defines a scenario, an expected outcome and the evidence needed to
             accept it. Together they define the UI and functional parity reproduced by the Ionic implementation. They
@@ -249,7 +250,7 @@ export default function Page() {
 
         <section className={styles.section} aria-labelledby="next-title">
           <p className={styles.eyebrow}>08 · Platform-specific verification</p>
-          <h2 id="next-title">Additional device and provider evidence.</h2>
+          <h2 id="next-title">Additional device and provider evidence. <ShareSection path="/work/ionic-vs-react-native" section="next" /></h2>
           <ul className={styles.moreExtras}>
             {next.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.why}</p></li>)}
           </ul>

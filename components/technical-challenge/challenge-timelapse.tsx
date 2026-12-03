@@ -1,11 +1,11 @@
 "use client";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, MouseEvent, RefObject } from "react";
+import type { CSSProperties, MouseEvent, ReactNode, RefObject } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowDown, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, FileCheck2, Flag, FlaskConical, Library, Lightbulb, Lock, MessageSquare, MousePointer2,
-  Pause, Play, RotateCcw, ShieldAlert, ShieldCheck, TriangleAlert, X,
+  Pause, Play, RotateCcw, ShieldAlert, ShieldCheck, Terminal, TriangleAlert, X,
 } from "lucide-react";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import { trackPortfolioEvent } from "@/lib/portfolio-analytics";
@@ -383,15 +383,21 @@ const CHAT_MODES = {
   docs: { id: "strict", label: "Strict Mode", icon: ShieldCheck, prompt: "Follow the spec. Plan the acceptance tests before writing code." },
 } satisfies Record<OpeningLine, { id: string; label: string; icon: LucideIcon; prompt: string }>;
 
-function SimulatedComposer({ line }: { line: OpeningLine }) {
+function OpeningChat({ line, children }: { line: OpeningLine; children: ReactNode }) {
   const { id, label, icon: Icon, prompt } = CHAT_MODES[line];
   return (
-    <div className={styles.chatComposer} data-chat-mode={id}>
-      <p className={styles.transcriptLabel}>Simulated chat</p>
-      <p className={styles.composerPrompt}>{prompt}</p>
-      <div className={styles.composerFooter}>
+    <div className={styles.agentChat} data-chat-mode={id}>
+      <header className={styles.chatHeader}>
+        <span className={styles.chatIdentity}><Terminal size={17} aria-hidden="true" />Coding agent</span>
         <span className={styles.accessMode}><Icon size={14} aria-hidden="true" />{label}</span>
-        <span className={styles.composerSent}><Check size={14} aria-hidden="true" />Sent</span>
+      </header>
+      <div className={styles.chatThread}>
+        <div className={styles.userBubble}>
+          <p className={styles.chatSender}>You</p>
+          <p className={styles.composerPrompt}>{prompt}</p>
+          <span className={styles.composerSent}><Check size={14} aria-hidden="true" />Sent</span>
+        </div>
+        {children}
       </div>
     </div>
   );
@@ -684,49 +690,50 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
         ))}
       </div>}
       <div ref={move ? feedbackControl : undefined} className={styles.openingFeedback} tabIndex={move ? -1 : undefined} aria-live="polite">
-        {move && <SimulatedComposer line={move} />}
-        {move === "chat" && <div className={styles.chatFeedback}>
-          <div className={styles.promptTranscript} data-pending={finished || undefined} aria-hidden={finished || undefined}>
-            <div className={styles.transcriptMessage} data-agent data-pending={chatPly < 2 || undefined}>
-              <b>Agent</b>
-              <ul>
-                {CHAT_UPDATES.map((update, index) => (
-                  <li key={update} data-pending={chatPly < index + 2 || undefined}><Check size={14} aria-hidden="true" />{update}</li>
-                ))}
-              </ul>
-              <p className={styles.deployPrompt} data-pending={chatReview === "building" || undefined}>Ready to deploy. Deploy?</p>
-            </div>
-            <div className={styles.deploySlot}>
-              <div className={styles.deployChoices} data-pending={chatReview !== "ready" || undefined}>
-                <button type="button" data-analytics-id="challenge-approve-deploy" className={styles.deployReply} disabled={chatReview !== "ready"} onClick={(event) => reviewDeployment("approved", event)}>Yes Deploy</button>
-                <button type="button" data-analytics-id="challenge-decline-deploy" className={`${styles.deployReply} ${styles.declineDeploy}`} disabled={chatReview !== "ready"} onClick={(event) => reviewDeployment("declined", event)}>No No No</button>
+        {move && <OpeningChat line={move}>
+          {move === "chat" && <div className={styles.chatFeedback}>
+            <div className={styles.promptTranscript} data-pending={finished || undefined} aria-hidden={finished || undefined}>
+              <div className={styles.transcriptMessage} data-agent data-pending={chatPly < 2 || undefined}>
+                <b>Agent</b>
+                <ul>
+                  {CHAT_UPDATES.map((update, index) => (
+                    <li key={update} data-pending={chatPly < index + 2 || undefined}><Check size={14} aria-hidden="true" />{update}</li>
+                  ))}
+                </ul>
+                <p className={styles.deployPrompt} data-pending={chatReview === "building" || undefined}>Ready to deploy. Deploy?</p>
               </div>
-              <div className={styles.transcriptMessage} data-pending={!deploymentDecided || undefined}><b>You</b><p>{chatReview === "declined" ? "No No No." : "Yes, deploy."}</p></div>
+              <div className={styles.deploySlot}>
+                <div className={styles.deployChoices} data-pending={chatReview !== "ready" || undefined}>
+                  <button type="button" data-analytics-id="challenge-approve-deploy" className={styles.deployReply} disabled={chatReview !== "ready"} onClick={(event) => reviewDeployment("approved", event)}>Yes Deploy</button>
+                  <button type="button" data-analytics-id="challenge-decline-deploy" className={`${styles.deployReply} ${styles.declineDeploy}`} disabled={chatReview !== "ready"} onClick={(event) => reviewDeployment("declined", event)}>No No No</button>
+                </div>
+                <div className={styles.transcriptMessage} data-pending={!deploymentDecided || undefined}><b>You</b><p>{chatReview === "declined" ? "No No No." : "Yes, deploy."}</p></div>
+              </div>
             </div>
-          </div>
-          <div className={styles.reveal} data-result="mate" data-pending={!finished || undefined} aria-hidden={!finished || undefined}>
-            <p><b>Checkmate. The brief’s grounding rule failed.</b></p>
-            <dl className={styles.reviewExchange}>
-              <div><dt>Reviewer</dt><dd>Does Nimbus Edge support SAML 2.0?</dd></div>
-              <div><dt>Assistant</dt><dd>Yes, Nimbus Edge supports SAML 2.0.</dd></div>
-            </dl>
-            <p>Nimbus Edge never appears in the supplied documents. The brief makes one unsupported answer an automatic failure. The green test suite never checked this case.</p>
-            <button ref={finished ? retryControl : undefined} type="button" data-analytics-id="challenge-retry-checkmate" className={styles.retry} disabled={!finished} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
-          </div>
-          {chatReview === "declined" && <div className={`${styles.transcriptMessage} ${styles.deployApology}`} data-agent>
-            <b>Agent</b><p>Oops. I read “No No No” as “go go go” and deployed to prod. Sorry about that. You’re absolutely right. We should’ve waited.</p>
+            <div className={styles.reveal} data-result="mate" data-pending={!finished || undefined} aria-hidden={!finished || undefined}>
+              <p><b>Checkmate. The brief’s grounding rule failed.</b></p>
+              <dl className={styles.reviewExchange}>
+                <div><dt>Reviewer</dt><dd>Does Nimbus Edge support SAML 2.0?</dd></div>
+                <div><dt>Assistant</dt><dd>Yes, Nimbus Edge supports SAML 2.0.</dd></div>
+              </dl>
+              <p>Nimbus Edge never appears in the supplied documents. The brief makes one unsupported answer an automatic failure. The green test suite never checked this case.</p>
+              <button ref={finished ? retryControl : undefined} type="button" data-analytics-id="challenge-retry-checkmate" className={styles.retry} disabled={!finished} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
+            </div>
+            {chatReview === "declined" && <div className={`${styles.transcriptMessage} ${styles.deployApology}`} data-agent>
+              <b>Agent</b><p>Oops. I read “No No No” as “go go go” and deployed to prod. Sorry about that. You’re absolutely right. We should’ve waited.</p>
+            </div>}
           </div>}
-        </div>}
-        {move === "docs" && <div className={styles.reveal} data-result="start">
-          <p><b>Good move. Challenge accepted.</b> I used specification-driven development. I planned the acceptance tests, then had the agents build against the spec.</p>
-        </div>}
-        {move === "fallback" && !finished && <div className={styles.promptTranscript}>
-          <div className={styles.transcriptMessage} data-agent><b>Agent</b><p>The backup is responding. I’m getting different answers to the same question.</p></div>
-        </div>}
-        {finished && move === "fallback" && <div className={styles.reveal} data-result="draw">
-          <p><b>Draw by repetition.</b> The backup keeps answering. Without an agreed answer to check against, you spend three hours chasing the same inconsistencies.</p>
-          <button ref={retryControl} type="button" data-analytics-id="challenge-retry-draw" className={styles.retry} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
-        </div>}
+          {move === "docs" && <div className={styles.reveal} data-result="start">
+            <p><b>Good move. Challenge accepted.</b> I used specification-driven development. I planned the acceptance tests, then had the agents build against the spec.</p>
+          </div>}
+          {move === "fallback" && !finished && <div className={styles.promptTranscript}>
+            <div className={styles.transcriptMessage} data-agent><b>Agent</b><p>The backup is responding. I’m getting different answers to the same question.</p></div>
+          </div>}
+          {finished && move === "fallback" && <div className={styles.reveal} data-result="draw">
+            <p><b>Draw by repetition.</b> The backup keeps answering. Without an agreed answer to check against, you spend three hours chasing the same inconsistencies.</p>
+            <button ref={retryControl} type="button" data-analytics-id="challenge-retry-draw" className={styles.retry} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
+          </div>}
+        </OpeningChat>}
       </div>
     </article>
   );

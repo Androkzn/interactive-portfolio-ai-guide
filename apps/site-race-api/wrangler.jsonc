@@ -13,7 +13,9 @@
     // The three builds (or two, for older clients and scripts): 2 races per minute per IP.
     { "name": "RACE_LIMITER", "namespace_id": "4201", "simple": { "limit": 2, "period": 60 } },
     // A visitor's own site in the challenger's lane: 1 per minute per IP.
-    { "name": "CHALLENGE_LIMITER", "namespace_id": "4202", "simple": { "limit": 1, "period": 60 } }
+    { "name": "CHALLENGE_LIMITER", "namespace_id": "4202", "simple": { "limit": 1, "period": 60 } },
+    // Cheap reachability checks never use the Chrome launch quota or consume a race.
+    { "name": "VALIDATE_LIMITER", "namespace_id": "4203", "simple": { "limit": 20, "period": 60 } }
   ],
   // One report per finished race between the project's own builds: the race's event
   // log (thinned frames included) under race:<id>, with a summary in the key metadata.

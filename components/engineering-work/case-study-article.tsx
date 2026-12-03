@@ -12,6 +12,7 @@ import {
 } from "@/lib/engineering-work";
 import { PortfolioHeader } from "@/components/portfolio-header";
 import { emailUrl } from "@/lib/site-links";
+import { ShareSection } from "@/components/share-section";
 
 const backHref = "/#engineering-work";
 const backLabel = "Back to engineering work";
@@ -51,6 +52,7 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
         <section className="case-section" id="case-problem" aria-labelledby="case-problem-title">
           <h2 className="case-section-title" id="case-problem-title">
             <span className="case-section-number" aria-hidden="true">01</span>{study.problem.title}
+            <ShareSection path={study.href} section="problem" />
           </h2>
           <div className="case-prose">
             {study.problem.body.map((paragraph) => <p key={paragraph.slice(0, 40)}>{paragraph}</p>)}
@@ -59,7 +61,7 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
 
         <section className="case-section" id="case-role" aria-labelledby="case-role-title">
           <h2 className="case-section-title" id="case-role-title">
-            <span className="case-section-number" aria-hidden="true">02</span>{study.role.title}
+            <span className="case-section-number" aria-hidden="true">02</span>{study.role.title}<ShareSection path={study.href} section="role" />
           </h2>
           <div className="case-prose"><p>{study.role.intro}</p></div>
           <ul className="case-role-list">
@@ -74,7 +76,7 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
 
         <section className="case-section" id="case-decision" aria-labelledby="case-decision-title">
           <h2 className="case-section-title" id="case-decision-title">
-            <span className="case-section-number" aria-hidden="true">03</span>{study.decision.title}
+            <span className="case-section-number" aria-hidden="true">03</span>{study.decision.title}<ShareSection path={study.href} section="decision" />
           </h2>
           <div className="case-prose">
             {study.decision.body.map((paragraph, index) => (
@@ -95,7 +97,7 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
 
         <section className="case-section" id="case-how-it-works" aria-labelledby="case-how-it-works-title">
           <h2 className="case-section-title" id="case-how-it-works-title">
-            <span className="case-section-number" aria-hidden="true">04</span>{study.howItWorks.title}
+            <span className="case-section-number" aria-hidden="true">04</span>{study.howItWorks.title}<ShareSection path={study.href} section="how-it-works" />
           </h2>
           <div className="case-prose"><p>{study.howItWorks.intro}</p></div>
           <ol className="case-flow" aria-label={`${study.howItWorks.title}: step by step`}>
@@ -128,7 +130,7 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
 
         <section className="case-section" id="case-verification" aria-labelledby="case-verification-title">
           <h2 className="case-section-title" id="case-verification-title">
-            <span className="case-section-number" aria-hidden="true">05</span>{study.verification.title}
+            <span className="case-section-number" aria-hidden="true">05</span>{study.verification.title}<ShareSection path={study.href} section="verification" />
           </h2>
           <div className="case-prose"><p>{study.verification.intro}</p></div>
           <ul className="case-check-list">
@@ -155,7 +157,7 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
 
         <section className="case-section" id="case-outcome" aria-labelledby="case-outcome-title">
           <h2 className="case-section-title" id="case-outcome-title">
-            <span className="case-section-number" aria-hidden="true">06</span>{study.outcome.title}
+            <span className="case-section-number" aria-hidden="true">06</span>{study.outcome.title}<ShareSection path={study.href} section="outcome" />
           </h2>
           <div className="case-outcome-grid">
             <div className="case-outcome-block case-outcome-results">
@@ -171,7 +173,7 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
 
         <section className="case-section" id="case-sources" aria-labelledby="case-sources-title">
           <h2 className="case-section-title" id="case-sources-title">
-            <span className="case-section-number" aria-hidden="true">07</span>{study.sources.title}
+            <span className="case-section-number" aria-hidden="true">07</span>{study.sources.title}<ShareSection path={study.href} section="sources" />
           </h2>
           <div className="case-prose"><p>{study.sources.intro}</p></div>
           <ul className="case-source-list">
