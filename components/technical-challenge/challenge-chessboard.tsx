@@ -39,6 +39,12 @@ const AGENT_STARTS: Partial<Record<string, Agent>> = { b1: "copilot", c1: "codex
 type BoardReaction = { speaker: Agent | "white-king"; text: string };
 type BoardResult = "mate" | "draw" | undefined;
 const PIECE_REPLY_MS = 4000;
+const KING_REASSURANCES = [
+  "Easy, my queen. They’re thinking. We’ve got this. ❤️",
+  "No rush, darling. Even a brilliant move needs a moment.",
+  "Deep breaths. I’m right beside you. Literally.",
+  "Save that royal energy. I have a feeling it’s our turn soon.",
+];
 const ARROW_STEPS: Partial<Record<string, readonly [number, number]>> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -146,6 +152,16 @@ function OpeningBoard({ line, waiting = false, paused = false, awaitingApproval,
   const isEndgame = line === "fallback";
   const hasApprovalGate = line === "chat";
   const waitingForMove = waiting && !line && !paused;
+  const [waitingBeat, setWaitingBeat] = useState(0);
+  useEffect(() => {
+    if (!waitingForMove) {
+      setWaitingBeat(0);
+      return;
+    }
+    const timer = window.setInterval(() => setWaitingBeat((beat) => (beat + 1) % (KING_REASSURANCES.length * 2)), 4000);
+    return () => window.clearInterval(timer);
+  }, [waitingForMove]);
+  const calmingQueen = waitingForMove && waitingBeat % 2 === 1;
   const firstPlies = hasApprovalGate ? moves.length - 2 : moves.length;
   const [ply, setPly] = useState(0);
   const [settled, setSettled] = useState(false);
@@ -219,6 +235,13 @@ function OpeningBoard({ line, waiting = false, paused = false, awaitingApproval,
     text: manualSpeaker ? agent?.reply ?? lines[speaker.side] : reaction?.text,
     column: FILES.indexOf(speaker.square[0]),
     rank: Number(speaker.square[1]),
+  } : calmingQueen ? {
+    speaker: "white-king",
+    side: "white",
+    label: "White king",
+    text: KING_REASSURANCES[Math.floor(waitingBeat / 2)],
+    column: 4,
+    rank: 1,
   } : undefined;
   const tabPiece = pieces.find((piece) => !piece.captured && piece.id === focusId)
     ?? pieces.find((piece) => !piece.captured && piece.side === "white");
@@ -301,7 +324,7 @@ function OpeningBoard({ line, waiting = false, paused = false, awaitingApproval,
           {pieces.map(({ id, square, glyph, side, agent, rank, column, captured }) => {
             const travelX = (FILES.indexOf(square[0]) - column) * 100;
             const travelY = (rank - Number(square[1])) * 100;
-            const puzzled = waitingForMove && id === "d1";
+            const puzzled = waitingForMove && !calmingQueen && id === "d1";
             const speaking = speaker?.id === id;
             const panicked = scriptedSpeaker?.id === id && reaction?.speaker === "white-king";
             const pieceGlyph = `${glyph}\uFE0E`;
@@ -320,6 +343,7 @@ function OpeningBoard({ line, waiting = false, paused = false, awaitingApproval,
                 data-active={(!captured && last?.to === square) || undefined}
                 data-captured={captured || undefined}
                 data-puzzled={puzzled || undefined}
+                data-reassuring={(calmingQueen && id === "e1") || undefined}
                 data-speaking={speaking || undefined}
                 style={{
                   gridArea: `${9 - rank} / ${column + 1}`,
@@ -342,7 +366,7 @@ function OpeningBoard({ line, waiting = false, paused = false, awaitingApproval,
             );
           })}
           {waitingForMove && <>
-            <span className={styles.queenQuestions} aria-hidden="true"><span>?</span><span>?</span><span>?</span></span>
+            {!calmingQueen && <span className={styles.queenQuestions} aria-hidden="true"><span>?</span><span>?</span><span>?</span></span>}
             <PauseOffscreen />
           </>}
           {speech?.text && <p

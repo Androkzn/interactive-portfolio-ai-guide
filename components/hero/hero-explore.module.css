@@ -156,7 +156,7 @@
 }
 .icon { display: block; width: 32px; height: 32px; overflow: visible; }
 /* Keep the dial painted independently of its moving hand and crown. */
-.dial { position: relative; }
+.dial { position: relative; display: block; width: 32px; height: 32px; }
 .dialOverlay { position: absolute; inset: 0; }
 .compareMark svg { width: 32px; height: 32px; }
 .needle, .hand, .crown, .sheet { transform-box: view-box; }

@@ -7,6 +7,25 @@
   margin-inline: auto;
 }
 
+.failure {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #a93b32;
+  font-weight: 700;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+.failure:hover, .failure:focus-visible { color: #802920; }
+.failure:focus-visible { outline: 2px solid #a93b32; outline-offset: 4px; }
+.requirementWrap { position: relative; display: inline-block; }
+.requirementTip:not([hidden]) { display: grid; gap: 9px; }
+.requirementTip { position: absolute; z-index: 20; top: 100%; left: 50%; transform: translateX(-50%); width: min(320px, 80vw); padding: 16px; border: 1px solid #7f4944; border-radius: 10px; background: #2b1c1b; color: #efdad6; box-shadow: 0 8px 24px #0003; font-size: 14px; line-height: 1.5; text-align: left; }
+.requirementLabel { color: #ffac9d; font-weight: 700; }
+.requirementTip small { color: #c6aaa4; }
+
 .inner > .heading {
   display: flex;
   flex-direction: row;

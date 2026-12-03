@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { ShareSection } from "@/components/share-section";
 import { ArrowDownRight, ArrowRight, Braces, CircleCheck, CircleDashed, CircleX, Gauge } from "lucide-react";
 import { challengeVerdict } from "@/lib/site-race/case-study";
 import { medianOf, resultCell, RESULTS_CAP_MS, censoredOf, storyPairs } from "@/lib/site-race/results";
@@ -95,7 +96,7 @@ export function PerformanceLabTeaser() {
   return (
     <section className={styles.section} id="performance-lab" aria-labelledby="my-work-heading">
       <div className={`workspace-section-heading ${styles.sectionHeading}`}>
-        <h2 id="my-work-heading">Two optimization challenges. <em>One measured bar.</em></h2>
+        <h2 id="my-work-heading">Two optimization challenges. <em>One measured bar.</em> <ShareSection path="/#performance-lab" /></h2>
         <ShowcaseTags tags={["Core Web Vitals", "Next.js", "Lighthouse", "Performance Regression Testing", "Browser Traces", "Astro", "Slow 4G Benchmarks"]} />
         {/* Figures in the copy: HR repo content/reports/pagespeed/2026-11-27-baseline.md and -after-optimization.md (round 2); lib/site-race/case-study.ts keeps the sources. */}
         <p className="workspace-heading-note">First, diagnose and optimize an unexpectedly slow Astro product. Then make a faithful Next.js rebuild no slower than the optimized result.</p>

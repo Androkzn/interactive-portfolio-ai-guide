@@ -410,6 +410,7 @@ const CHAT_UPDATES = [
 ];
 const OPENING_REMINDER_MS = 15_000;
 const OPENING_IDLE_MS = 30_000;
+const OPENING_CHOICE_PAUSE_MS = 4_000;
 const OPENING_QUEEN_CUE_MS = 3_000;
 const OPENING_REMINDER = "Hurry up. Pick a move before I play mine.";
 const SKIP_ANSWER = "Fair enough. For this one, I started with a spec and planned the acceptance tests before writing any code.";
@@ -420,10 +421,18 @@ const OpeningIntroduction = memo(function OpeningIntroduction({ introRef, hidden
   hidden: boolean;
   answer: boolean;
   typingAnswer: boolean;
-  reminder: boolean;
+  reminder: number | false;
   onTyped: () => void;
 }) {
   const text = answer ? SKIP_ANSWER : challengeIntroduction;
+  const [secondsLeft, setSecondsLeft] = useState(15);
+  useEffect(() => {
+    if (reminder === false) return;
+    const update = () => setSecondsLeft(Math.max(0, Math.ceil((reminder - performance.now()) / 1000)));
+    update();
+    const timer = window.setInterval(update, 200);
+    return () => window.clearInterval(timer);
+  }, [reminder]);
   const [typed, setTyped] = useState({ text: challengeIntroduction, count: challengeIntroduction.length });
   const characters = answer && !typingAnswer ? text.length : typed.text === text ? typed.count : 0;
 
@@ -481,8 +490,8 @@ const OpeningIntroduction = memo(function OpeningIntroduction({ introRef, hidden
         <span className={styles.introUntyped}>{text.slice(characters)}</span>
       </p>
       {typingAnswer && <p className={`${styles.introBubble} ${styles.introPlaceholder}`} aria-hidden="true">{challengeIntroduction}</p>}
-      {(!answer || typingAnswer) && <p className={`${styles.introBubble} ${styles.introReminder}`} data-visible={(!answer && reminder) || undefined} aria-hidden="true">{OPENING_REMINDER}</p>}
-      {!answer && <span className="sr-only" role="status">{reminder ? OPENING_REMINDER : ""}</span>}
+      {(!answer || typingAnswer) && <p className={`${styles.introBubble} ${styles.introReminder}`} data-visible={(!answer && reminder) || undefined}>{secondsLeft === 0 ? "OK, I’ll show you my choice." : OPENING_REMINDER}<span className={styles.autoCountdown}>{secondsLeft === 0 ? "I’ll start by writing a spec." : <>Auto-pick in <b>{secondsLeft}s</b></>}</span></p>}
+      {!answer && <span className="sr-only" role="status">{reminder ? secondsLeft === 0 ? "OK, I’ll show you my choice. I’ll start by writing a spec." : OPENING_REMINDER : ""}</span>}
     </div>
   );
 });
@@ -497,7 +506,7 @@ const FALLBACK_REPLIES: Record<Agent, string> = {
 function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChange, onSkip }: {
   showCue: boolean;
   skipping: boolean;
-  onReminderChange: (visible: boolean) => void;
+  onReminderChange: (deadline: number | false) => void;
   onStart: (trigger: OpeningTrigger) => void;
   onTimerChange: (timer: OpeningTimer | null) => void;
   onSkip: () => void;
@@ -536,6 +545,8 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
       ? { speaker: "white-king", text: "Can we roll back the checkmate?\u00a0😬" } as const
       : undefined;
   const openingBoardRef = useRef<HTMLDivElement>(null);
+  const openingCardRef = useRef<HTMLElement>(null);
+  const [retainedHeight, setRetainedHeight] = useState(0);
   const focusMoves = useRef(false);
   const focusFeedback = useRef(false);
   const focusRetry = useRef(false);
@@ -551,15 +562,16 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
 
   useEffect(() => {
     if (!showCue || move || choseManually.current) return;
+    const deadline = performance.now() + OPENING_IDLE_MS;
     const reminderTimer = window.setTimeout(() => {
-      if (!choseManually.current) onReminderChange(true);
+      if (!choseManually.current) onReminderChange(deadline);
     }, OPENING_REMINDER_MS);
     const moveTimer = window.setTimeout(() => {
       if (choseManually.current || attempt.current) return;
       onReminderChange(false);
       recordChoice("docs", "idle");
       setMove("docs");
-    }, OPENING_IDLE_MS);
+    }, OPENING_IDLE_MS + OPENING_CHOICE_PAUSE_MS);
     return () => {
       window.clearTimeout(reminderTimer);
       window.clearTimeout(moveTimer);
@@ -612,6 +624,8 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
     setMove(next);
   };
   const retry = () => {
+    const height = openingCardRef.current?.getBoundingClientRect().height ?? 0;
+    setRetainedHeight((previous) => Math.max(previous, height));
     trackChallengeEvent("challenge_replay", { action: "try_again", trigger: "user" });
     focusMoves.current = true;
     selectMove();
@@ -667,7 +681,7 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
     setFinished(true);
   }, [move, onStart, onTimerChange]);
   return (
-    <article className={`${styles.card} ${styles.opening}`} data-kind="spec" inert={skipping || undefined}>
+    <article ref={openingCardRef} className={`${styles.card} ${styles.opening}`} style={retainedHeight ? { minHeight: retainedHeight, alignContent: "start" } : undefined} data-kind="spec" inert={skipping || undefined}>
       <div className={styles.openingCopy}>
         <p className={styles.cardMeta}><span className={styles.kind}>Opening</span> AI assistant challenge</p>
         <div className={styles.openingHeading}>
@@ -729,11 +743,14 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
                 <div className={styles.transcriptMessage} data-pending={!deploymentDecided || undefined}><b>You</b><p>{chatReview === "declined" ? "No No No." : "Yes, deploy."}</p></div>
               </div>
             </div>
-            {finished && <div className={`${styles.transcriptMessage} ${styles.deployApology}`} data-agent>
+            <div className={`${styles.transcriptMessage} ${styles.deployApology}`} data-agent data-pending={!finished || undefined} aria-hidden={!finished || undefined}>
               <b>Agent</b>
-              <p aria-live="polite">{deployPhase === "deploy" ? "Deploy" : deployPhase === "dots" ? "Deploy..." : "Production deployed. Everything is production-perfect. I handled it all."}</p>
-            </div>}
-            {showCheckmate && <div className={styles.reveal} data-result="mate">
+              <div className={styles.deployStatus}>
+                <p className={styles.deploySizer} aria-hidden="true">Production deployed. Everything is production-perfect. I handled it all.</p>
+                <p aria-live="polite">{deployPhase === "deploy" ? "Deploy" : deployPhase === "dots" ? "Deploy..." : "Production deployed. Everything is production-perfect. I handled it all."}</p>
+              </div>
+            </div>
+            <div className={styles.reveal} data-result="mate" data-pending={!showCheckmate || undefined} aria-hidden={!showCheckmate || undefined} inert={!showCheckmate || undefined}>
               <p><b>Checkmate. The brief’s grounding rule failed.</b></p>
               <dl className={styles.reviewExchange}>
                 <div><dt>Reviewer</dt><dd>Does Nimbus Edge support SAML 2.0?</dd></div>
@@ -741,7 +758,7 @@ function OpeningMove({ showCue, skipping, onReminderChange, onStart, onTimerChan
               </dl>
               <p>Nimbus Edge never appears in the supplied documents. The brief makes one unsupported answer an automatic failure. The green test suite never checked this case.</p>
               <button ref={showCheckmate ? retryControl : undefined} type="button" data-analytics-id="challenge-retry-checkmate" className={styles.retry} onClick={retry}>Try another move <RotateCcw size={14} aria-hidden="true" /></button>
-            </div>}
+            </div>
           </div>}
           {move === "docs" && <div className={styles.reveal} data-result="start">
             <p><b>Good move. Challenge accepted.</b> I used specification-driven development. I planned the acceptance tests, then had the agents build against the spec.</p>
@@ -860,6 +877,33 @@ function useReplayHeight(
 }
 
 export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvidenceOpen?: boolean }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  const [reservedHeight, setReservedHeight] = useState(0);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      if (!entry.isIntersecting) {
+        // Keep the document geometry while unmounting all replay timers and state.
+        setReservedHeight(container.getBoundingClientRect().height);
+        setVisible(false);
+      } else {
+        setVisible(true);
+      }
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  return <div ref={containerRef} style={reservedHeight ? { minHeight: reservedHeight } : undefined}>
+    {visible && <ChallengeTimelapseSession defaultEvidenceOpen={defaultEvidenceOpen} />}
+  </div>;
+}
+
+function ChallengeTimelapseSession({ defaultEvidenceOpen }: { defaultEvidenceOpen: boolean }) {
   const [seconds, setSeconds] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [opening, setOpening] = useState(true);
@@ -867,7 +911,7 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
   const [openingTimer, setOpeningTimer] = useState<OpeningTimer | null>(null);
   const [evidenceMode, setEvidenceMode] = useState<"closed" | "open" | "handoff">(defaultEvidenceOpen ? "open" : "closed");
   const [introTyped, setIntroTyped] = useState(false);
-  const [introReminder, setIntroReminder] = useState(false);
+  const [introReminder, setIntroReminder] = useState<number | false>(false);
   const [bonusCue, setBonusCue] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -1166,11 +1210,11 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
   const timeLeft = atDeadline || !inChallenge ? 0 : Math.ceil((60 - snap.minuteOfHour) * 60);
   const timeUsed = atCheckpoint || chapter.hour === 3 ? HOUR_SECONDS : Math.floor(snap.minuteOfHour * 60);
   const clockStatus = atDeadline ? "First hour complete" : atBonusResult ? "Bonus hour results" : inChallenge ? "60-minute challenge" : chapter.hour === 2 ? "Bonus hour" : "After the sprint";
-  const clockNote = atDeadline ? "Submission cutoff" : !atBonusResult && chapter.hour !== 3 ? "Replay timings are approximate" : null;
+  const clockNote = atDeadline ? "Submission cutoff" : !atBonusResult && chapter.hour !== 3 ? <>Replay timings are approximate,<br />but based on real commits.</> : null;
   const statusLabel = inLoop ? (loopFinished ? "Draw" : "Perpetual check") : clockStatus;
   const statusNote = inLoop ? (loopFinished ? "3 hours spent chasing answers" : "Time spent chasing answers") : clockNote;
   const typingSkipAnswer = skipAnswer === "typing";
-  const showSkipAnswer = skipAnswer !== null && index === 0;
+  const showSkipAnswer = skipAnswer !== null;
   const playLabel = playing ? "Pause" : atDeadline ? "See bonus-hour improvements" : atBonusResult ? "Watch what came next" : ended ? "Replay" : seconds > 0 ? "Resume replay" : "Play the 1-minute replay";
 
   return (
@@ -1192,7 +1236,7 @@ export function ChallengeTimelapse({ defaultEvidenceOpen = false }: { defaultEvi
             </div>
           )}
         </div>
-        <div className={styles.replayActions} data-opening={opening || undefined}>
+        <div className={styles.replayActions} data-opening={opening || undefined} data-introduction={(opening || showSkipAnswer) || undefined}>
           <OpeningIntroduction introRef={introRef} hidden={!opening && !showSkipAnswer} answer={showSkipAnswer} typingAnswer={typingSkipAnswer} reminder={introReminder} onTyped={showSkipAnswer ? finishSkipAnswer : guideOpening} />
           {!opening && <button ref={playbackButton} type="button" data-analytics-id={playing ? "challenge-pause-replay" : atDeadline ? "challenge-start-bonus" : "challenge-play-replay"} className={styles.play} data-bonus-cue={(atDeadline && !playing && bonusCue) || undefined} onClick={toggle}>
             {playing ? <Pause size={17} aria-hidden="true" /> : atCheckpoint ? <ArrowRight size={17} aria-hidden="true" /> : ended ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}

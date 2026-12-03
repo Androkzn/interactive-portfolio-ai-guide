@@ -164,6 +164,15 @@
   .piece:hover:not(:disabled) { background: #ffe1a533; }
 }
 .piece[data-puzzled] { position: relative; z-index: 4; }
+.piece[data-reassuring] { animation: king-reassure 1.2s ease-in-out 2; }
+@keyframes king-reassure {
+  0%, 100% { rotate: 0deg; }
+  35% { rotate: -7deg; }
+  65% { rotate: 3deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .piece[data-reassuring] { animation: none; }
+}
 .piece[data-speaking]::after {
   position: absolute;
   inset: 1px;

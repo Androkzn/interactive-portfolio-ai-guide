@@ -11,7 +11,9 @@ const dialSvg = {
   viewBox: "0 0 32 32",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 2.5,
+  width: 32,
+  height: 32,
+  strokeWidth: 2,
   strokeLinecap: "round",
   shapeRendering: "geometricPrecision",
 } as const;
@@ -21,9 +23,7 @@ export function GaugeIcon() {
   return (
     <span className={styles.dial} aria-hidden="true">
       <svg className={styles.icon} {...dialSvg}>
-        <path d="M4.5 25.5a13.25 13.25 0 1 1 23 0" />
-      </svg>
-      <svg className={`${styles.icon} ${styles.dialOverlay}`} {...dialSvg}>
+        <path d="M5 25a13 13 0 1 1 22 0" />
         <path className={styles.needle} style={origin(16, 19)} d="m16 19 5.5-5.5" />
       </svg>
     </span>
@@ -41,10 +41,8 @@ export function StopwatchIcon() {
         <i className={styles.pieGreen} />
       </span>
       <svg className={styles.icon} {...dialSvg}>
-        <circle cx="16" cy="19" r="10.5" />
-      </svg>
-      <svg className={`${styles.icon} ${styles.dialOverlay}`} {...dialSvg}>
-        <line className={styles.crown} x1="13.5" x2="18.5" y1="3" y2="3" />
+        <circle cx="16" cy="19" r="10" />
+        <line className={styles.crown} x1="13" x2="19" y1="3" y2="3" />
         <line className={styles.hand} style={origin(16, 19)} x1="16" x2="20" y1="19" y2="15" />
       </svg>
     </span>

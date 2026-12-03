@@ -50,7 +50,9 @@
 .clockStack { align-self: start; justify-self: center; width: min(100%, var(--clock-width)); min-width: 0; }
 .replayActions { display: grid; align-self: center; justify-items: end; row-gap: 10px; max-width: min(100%, 560px); min-width: 0; }
 .replayActions[data-opening] { align-self: start; }
-.top:not([data-opening]) .replayActions { inline-size: min(100%, 16rem); justify-self: end; }
+.top:not([data-opening]) .replayActions:not([data-introduction]) { inline-size: min(100%, 16rem); justify-self: end; }
+.replayActions[data-introduction] { width: 100%; }
+.replayActions[data-introduction] .play { max-width: 16rem; }
 .top:not([data-opening]) .play { inline-size: 100%; min-block-size: 60px; padding-inline: 12px; justify-content: center; text-align: center; line-height: 1.2; }
 .top:not([data-opening]) .play svg { flex: none; }
 .openingIntro:not([hidden]) { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: start; gap: 15px; width: 100%; }
@@ -64,6 +66,8 @@
 .introReminder { grid-column: 2; justify-self: start; width: fit-content; padding-block: 9px; color: #fcf5ff; visibility: hidden; }
 .introReminder[data-visible] { visibility: visible; animation: message-arrival .4s ease-out both, reminder-glow 5s .4s ease-in-out infinite; }
 .introReminder::before { display: none; }
+.autoCountdown { display: block; margin-top: 6px; font-size: .85em; color: #d9cbff; }
+.autoCountdown b { display: inline-block; min-width: 3ch; font-variant-numeric: tabular-nums; color: #fcf5ff; }
 @keyframes reminder-glow {
   10%, 24% { border-color: #c7aaf9; box-shadow: 0 0 0 3px #b89af13b, 0 0 24px #b89af15c; }
   38%, 100% { border-color: #79658f; box-shadow: 0 6px 22px #120d1c60; }
@@ -386,7 +390,7 @@
 .clockStatus { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 13px; }
 .hourChip { padding: 5px 9px; color: #111; border-radius: 999px; background: var(--accent); font: 800 var(--text-meta)/1.3 var(--font-code); letter-spacing: .06em; text-transform: uppercase; }
 .stage[data-deadline] .hourChip { background: var(--hour1); }
-.clockNote { margin: 0; color: var(--muted); font-size: var(--text-caption); }
+.clockNote { flex-basis: 100%; margin: 4px 0 0; color: var(--muted); font-size: 1.125rem; line-height: 1.5; }
 .top:not([data-opening]) .clockStatus { display: grid; justify-items: start; }
 .top:not([data-opening]) .clockNote { min-block-size: 1lh; }
 .stage[data-loop] .clockNote { flex-basis: 100%; }
@@ -480,7 +484,7 @@
 .moves button { min-height: 44px; padding: 9px 12px; color: var(--ink); border: 1px solid #494558; border-radius: 10px; background: #23212a; text-align: left; font-weight: 700; }
 .moves button:hover { border-color: var(--spec); background: #302946; }
 .chatFeedback, .deploySlot { display: grid; }
-.chatFeedback { align-content: start; row-gap: 8px; }
+.chatFeedback { display: flex; flex-direction: column; align-content: start; row-gap: 8px; }
 .chatFeedback[data-finished] { display: flex; flex-direction: column; }
 .chatFeedback[data-finished] > .promptTranscript { order: 1; }
 .chatFeedback[data-finished] > .deployApology[data-agent] { order: 2; }
@@ -508,6 +512,9 @@
 .chatFeedback > .deployApology[data-agent] { grid-area: 1 / 1; margin-top: 0; border-color: #494558; background: #1b1924; color: #d8d5e3; font-size: var(--text-caption); }
 .deployApology b { color: #d9d0ff; }
 .deployApology p { margin: 0; }
+.deployStatus { display: grid; }
+.deployStatus > p { grid-area: 1 / 1; }
+.deploySizer { visibility: hidden; }
 .reveal { display: grid; justify-items: start; gap: 10px; padding: 13px; border: 1px solid #494558; border-radius: 12px; background: #1b1924; color: #d8d5e3; font-size: var(--text-caption); line-height: 1.5; }
 .reveal[data-result="mate"] { --result: #ffac9d; border-color: #7f4944; background: #2b1c1b; color: #efdad6; }
 .reveal[data-result="draw"] { --result: #ffd166; border-color: #76613a; background: #2b2417; color: #eee3cf; }

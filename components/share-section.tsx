@@ -3,13 +3,13 @@
 import { Check, Share2 } from "lucide-react";
 import { useState } from "react";
 
-type Props = { path: string; section: string; label?: string };
+type Props = { path: string; section?: string; label?: string };
 
 export function ShareSection({ path, section, label = "Share" }: Props) {
   const [copied, setCopied] = useState(false);
 
   async function share() {
-    const url = `${window.location.origin}${path.replace(/\/$/, "")}/share/${section}`;
+    const url = new URL(section ? `${path.replace(/\/$/, "")}/share/${section}` : path, window.location.origin).href;
     const shareData = {
       title: document.title,
       text: "A useful, honest look at how the work was built — with the decisions and proof included.",
