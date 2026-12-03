@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { CircleCheck, CircleDashed, CircleX, Equal, Search, Swords } from "lucide-react";
-import { CHALLENGE, challengeCosts, challengeVerdict, type PairMetric, type PairResult } from "@/lib/site-race/case-study";
+import { CHALLENGE, challengeCosts, challengeVerdict, formatMetric, type PairMetric, type PairResult } from "@/lib/site-race/case-study";
 import { Disclosure } from "./disclosure";
 import styles from "./case-study.module.css";
 
@@ -37,6 +37,7 @@ export function Challenge({ result }: { result: PairResult | null }) {
               body: `On home/mobile, C is slower than B on ${names(verdict.worse)}. The rebuild needs more performance work before it passes this gate.`,
             };
   const costs = verdict.state === "pending" ? [] : challengeCosts(result);
+  const javascript = result?.metrics.find((metric) => metric.key === "jsKb" && metric.unit === "KB");
   const Icon = view.icon;
   const work = CHALLENGE.work;
 
@@ -53,7 +54,10 @@ export function Challenge({ result }: { result: PairResult | null }) {
           <ul className={styles.terms}>
             {CHALLENGE.terms.map((term) => <li key={term}>{term}</li>)}
           </ul>
-          <p className={styles.note}>{CHALLENGE.noSlower}</p>
+          <p className={styles.note}>
+            {CHALLENGE.noSlower}
+            {javascript?.base != null && javascript.candidate != null && <>{" "}In the current home/mobile medians, Next.js transferred {formatMetric(javascript.candidate, "KB", javascript.candidateAtLeast)} of JavaScript versus {formatMetric(javascript.base, "KB", javascript.baseAtLeast)} for optimized Astro.</>}
+          </p>
         </div>
 
         <div className={`${styles.verdict} ${view.tone}`}>
@@ -61,7 +65,7 @@ export function Challenge({ result }: { result: PairResult | null }) {
           <h3>{view.title}</h3>
           <p>{view.body}</p>
           {costs.length > 0 && (
-            <p>Measured trade-off: C transferred more bytes overall, chiefly because this build carries the React and Next.js runtime. The result board reports that cost separately; bytes do not count as time.</p>
+            <p>Measured trade-offs (optimized Astro → Next.js): {costs.map((metric) => `${metric.label}: ${formatMetric(metric.base, metric.unit, metric.baseAtLeast)} → ${formatMetric(metric.candidate, metric.unit, metric.candidateAtLeast)}`).join("; ")}. These byte totals do not decide the timing gate.</p>
           )}
           {result && verdict.state !== "pending" && (
             <p className={styles.verdictMeta}>Median of {result.races} {result.races === 1 ? "race" : "races"} · {result.page} · {result.profile}</p>

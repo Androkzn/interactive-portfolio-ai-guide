@@ -320,7 +320,7 @@ export const CHALLENGE = {
     "Same content, page for page, in both languages. C may not drop a section or an image to get faster.",
     "From this point C receives performance work only: no new features or content.",
   ],
-  noSlower: "The published gate covers home-page LCP, load, total blocking time, return-visit LCP and the tap to the product page. Bytes are reported as a trade-off, not scored as time. This build carried roughly 140 KB of framework startup chunks; on the measured home page C shipped 163 KB of JavaScript versus 107 KB for B.",
+  noSlower: "The published gate covers home-page LCP, load, total blocking time, return-visit LCP and the tap to the product page. Bytes are reported as a trade-off, not scored as time.",
   /** The performance work on C. Same rules as B's: diagnose first, one change at a time. */
   work: {
     title: "Five things that made a faithful port slower",
