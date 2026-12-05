@@ -241,5 +241,17 @@
       "b: warm-up incomplete"
     ],
     "archived": "1796344356381-01-model-desktop.json"
+  },
+  {
+    "file": "06-catalogue-mobile.json",
+    "reasons": [
+      "A live browser could not be started. Try again in a minute.",
+      "A live browser could not be started. Try again in a minute.",
+      "A live browser could not be started. Try again in a minute.",
+      "a: missing result",
+      "b: missing result",
+      "c: missing result"
+    ],
+    "archived": "1796483567383-06-catalogue-mobile.json"
   }
 ]
