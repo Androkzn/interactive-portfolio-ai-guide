@@ -1,23 +1,23 @@
 {
   "pid": 7981,
   "startedAt": "2026-12-05T14:51:55.572Z",
-  "phase": "measuring",
+  "phase": "complete-awaiting-main-coordination",
   "target": 60,
   "deployHeld": true,
   "globalDataReplacementHeld": true,
-  "updatedAt": "2026-12-05T15:23:04.202Z",
-  "valid": 59,
+  "updatedAt": "2026-12-05T15:24:14.671Z",
+  "valid": 60,
   "counts": {
     "model/mobile": 10,
     "home/mobile": 10,
-    "catalogue/mobile": 9,
+    "catalogue/mobile": 10,
     "model/desktop": 10,
     "home/desktop": 10,
     "catalogue/desktop": 10
   },
   "invalid": 0,
   "failedAttempts": 38,
-  "childPid": 92046,
+  "childPid": null,
   "attemptsByCell": {
     "model/mobile": 0,
     "home/mobile": 0,
@@ -29,5 +29,9 @@
   "activeCell": "catalogue/mobile",
   "activeOrdinals": [
     10
-  ]
+  ],
+  "resultPath": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh-all-results.json",
+  "dynamicsPath": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh-all-loading-dynamics.json",
+  "comparisonPath": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh-all-comparison.json",
+  "finishedAt": "2026-12-05T15:24:14.631Z"
 }

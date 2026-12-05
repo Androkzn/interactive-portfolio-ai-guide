@@ -1,0 +1,385 @@
+{
+  "measuredOn": "2026-12-05",
+  "lanes": {
+    "a": "astro",
+    "b": "astro-optimized",
+    "c": "next"
+  },
+  "capMs": 10000,
+  "cells": {
+    "catalogue/desktop": {
+      "races": 10,
+      "lanes": {
+        "a": {
+          "lcp": 266,
+          "load": 268.5,
+          "tbt": 0,
+          "totalKb": 10688.1,
+          "fullPageKb": 10688.1,
+          "imageKb": 10587.9,
+          "jsKb": 17.4,
+          "repeatLcp": 160,
+          "repeatKb": 10.7,
+          "repeatRequests": 2,
+          "tap:hr40-5rz:content": 285.5,
+          "tap:hr40-5rz:image": 285.5,
+          "tap:hr40-5rz:kb": 1915.7
+        },
+        "b": {
+          "lcp": 236,
+          "load": 243.5,
+          "tbt": 0,
+          "totalKb": 567.4,
+          "fullPageKb": 567.4,
+          "imageKb": 473.5,
+          "jsKb": 23.05,
+          "repeatLcp": 186,
+          "repeatKb": 26.3,
+          "repeatRequests": 1,
+          "tap:hr40-5rz:content": 228,
+          "tap:hr40-5rz:image": 228,
+          "tap:hr40-5rz:kb": 178.2
+        },
+        "c": {
+          "lcp": 214,
+          "load": 126,
+          "tbt": 0,
+          "totalKb": 459.6,
+          "fullPageKb": 459.6,
+          "imageKb": 220.1,
+          "jsKb": 157.9,
+          "repeatLcp": 176,
+          "repeatKb": 42.1,
+          "repeatRequests": 2,
+          "tap:hr40-5rz:content": 106,
+          "tap:hr40-5rz:image": 130.5,
+          "tap:hr40-5rz:kb": 195.14999999999998
+        }
+      },
+      "censored": {
+        "a": {},
+        "b": {},
+        "c": {}
+      }
+    },
+    "catalogue/mobile": {
+      "races": 10,
+      "lanes": {
+        "a": {
+          "lcp": 2394,
+          "load": 10000,
+          "tbt": 0,
+          "totalKb": 2158.75,
+          "fullPageKb": 1453.65,
+          "imageKb": 2059.6499999999996,
+          "jsKb": 17.4,
+          "repeatLcp": 336,
+          "repeatKb": 10.7,
+          "repeatRequests": 2,
+          "tap:hr40-5rz:content": 10000,
+          "tap:hr40-5rz:image": 10000,
+          "tap:hr40-5rz:kb": 2142.45
+        },
+        "b": {
+          "lcp": 1180,
+          "load": 1240.5,
+          "tbt": 0,
+          "totalKb": 317.6,
+          "fullPageKb": 317.6,
+          "imageKb": 223.7,
+          "jsKb": 23,
+          "repeatLcp": 426,
+          "repeatKb": 26.3,
+          "repeatRequests": 1,
+          "tap:hr40-5rz:content": 1176,
+          "tap:hr40-5rz:image": 1176,
+          "tap:hr40-5rz:kb": 274.95
+        },
+        "c": {
+          "lcp": 772,
+          "load": 1101.5,
+          "tbt": 72,
+          "totalKb": 381.2,
+          "fullPageKb": 381.2,
+          "imageKb": 141.8,
+          "jsKb": 157.9,
+          "repeatLcp": 502,
+          "repeatKb": 42.1,
+          "repeatRequests": 2,
+          "tap:hr40-5rz:content": 1099,
+          "tap:hr40-5rz:image": 1099,
+          "tap:hr40-5rz:kb": 267.85
+        }
+      },
+      "censored": {
+        "a": {
+          "load": true,
+          "tbt": true,
+          "totalKb": true,
+          "imageKb": true,
+          "jsKb": true,
+          "tap:hr40-5rz:content": true,
+          "tap:hr40-5rz:image": true,
+          "tap:hr40-5rz:kb": true
+        },
+        "b": {},
+        "c": {}
+      }
+    },
+    "home/desktop": {
+      "races": 10,
+      "lanes": {
+        "a": {
+          "lcp": 296,
+          "load": 325,
+          "tbt": 0,
+          "totalKb": 6177.75,
+          "fullPageKb": 6177.75,
+          "imageKb": 5841.1,
+          "jsKb": 162.3,
+          "repeatLcp": 256,
+          "repeatKb": 98.4,
+          "repeatRequests": 2,
+          "tap:pumps:content": 290.5,
+          "tap:pumps:image": 290.5,
+          "tap:pumps:kb": 10108.3,
+          "tap:hr40-5rz:content": 270.5,
+          "tap:hr40-5rz:image": 270.5,
+          "tap:hr40-5rz:kb": 1921.9
+        },
+        "b": {
+          "lcp": 278,
+          "load": 246,
+          "tbt": 0,
+          "totalKb": 734.3499999999999,
+          "fullPageKb": 734.3499999999999,
+          "imageKb": 515,
+          "jsKb": 120.2,
+          "repeatLcp": 210,
+          "repeatKb": 54.6,
+          "repeatRequests": 1,
+          "tap:pumps:content": 312.5,
+          "tap:pumps:image": 312.5,
+          "tap:pumps:kb": 231.5,
+          "tap:hr40-5rz:content": 241,
+          "tap:hr40-5rz:image": 241.5,
+          "tap:hr40-5rz:kb": 208.7
+        },
+        "c": {
+          "lcp": 228,
+          "load": 144.5,
+          "tbt": 0,
+          "totalKb": 714.8499999999999,
+          "fullPageKb": 714.8499999999999,
+          "imageKb": 382.4,
+          "jsKb": 181.8,
+          "repeatLcp": 192,
+          "repeatKb": 75.6,
+          "repeatRequests": 4,
+          "tap:pumps:content": 88.5,
+          "tap:pumps:image": 88.5,
+          "tap:pumps:kb": 78.15,
+          "tap:hr40-5rz:content": 86,
+          "tap:hr40-5rz:image": 97,
+          "tap:hr40-5rz:kb": 207.45
+        }
+      },
+      "censored": {
+        "a": {},
+        "b": {},
+        "c": {}
+      }
+    },
+    "home/mobile": {
+      "races": 10,
+      "lanes": {
+        "a": {
+          "lcp": 10000,
+          "load": 10000,
+          "tbt": 304.5,
+          "totalKb": 2188.9,
+          "fullPageKb": 5469.65,
+          "imageKb": 1853.45,
+          "jsKb": 162.3,
+          "repeatLcp": 438,
+          "repeatKb": 98.4,
+          "repeatRequests": 2,
+          "tap:pumps:content": 1160,
+          "tap:pumps:image": 1160,
+          "tap:pumps:kb": 47.95,
+          "tap:hr40-5rz:content": 10000,
+          "tap:hr40-5rz:image": 10000,
+          "tap:hr40-5rz:kb": 2134.55
+        },
+        "b": {
+          "lcp": 1118,
+          "load": 1146.5,
+          "tbt": 33.5,
+          "totalKb": 615.8499999999999,
+          "fullPageKb": 615.8499999999999,
+          "imageKb": 409.7,
+          "jsKb": 107.1,
+          "repeatLcp": 424,
+          "repeatKb": 54.6,
+          "repeatRequests": 1,
+          "tap:pumps:content": 844.5,
+          "tap:pumps:image": 844.5,
+          "tap:pumps:kb": 63.650000000000006,
+          "tap:hr40-5rz:content": 1280.5,
+          "tap:hr40-5rz:image": 1280.5,
+          "tap:hr40-5rz:kb": 280.15
+        },
+        "c": {
+          "lcp": 926,
+          "load": 978,
+          "tbt": 28.5,
+          "totalKb": 683.6500000000001,
+          "fullPageKb": 683.6500000000001,
+          "imageKb": 369.9,
+          "jsKb": 163.25,
+          "repeatLcp": 496,
+          "repeatKb": 74.8,
+          "repeatRequests": 2,
+          "tap:pumps:content": 264,
+          "tap:pumps:image": 265,
+          "tap:pumps:kb": 17.95,
+          "tap:hr40-5rz:content": 792.5,
+          "tap:hr40-5rz:image": 792.5,
+          "tap:hr40-5rz:kb": 267.85
+        }
+      },
+      "censored": {
+        "a": {
+          "lcp": true,
+          "load": true,
+          "tbt": true,
+          "totalKb": true,
+          "imageKb": true,
+          "jsKb": true,
+          "tap:hr40-5rz:content": true,
+          "tap:hr40-5rz:image": true,
+          "tap:hr40-5rz:kb": true
+        },
+        "b": {},
+        "c": {}
+      }
+    },
+    "model/desktop": {
+      "races": 10,
+      "lanes": {
+        "a": {
+          "lcp": 336,
+          "load": 387,
+          "tbt": 0,
+          "totalKb": 12067.2,
+          "fullPageKb": 12067.2,
+          "imageKb": 11966.4,
+          "jsKb": 14.3,
+          "repeatLcp": 180,
+          "repeatKb": 13.4,
+          "repeatRequests": 2,
+          "tap:hr21-4zr:content": 233.5,
+          "tap:hr21-4zr:image": 234.5,
+          "tap:hr21-4zr:kb": 1867.6
+        },
+        "b": {
+          "lcp": 240,
+          "load": 226.5,
+          "tbt": 0,
+          "totalKb": 241.7,
+          "fullPageKb": 241.7,
+          "imageKb": 146.8,
+          "jsKb": 19.95,
+          "repeatLcp": 206,
+          "repeatKb": 30.6,
+          "repeatRequests": 1,
+          "tap:hr21-4zr:content": 238.5,
+          "tap:hr21-4zr:image": 238.5,
+          "tap:hr21-4zr:kb": 148.9
+        },
+        "c": {
+          "lcp": 232,
+          "load": 127,
+          "tbt": 0,
+          "totalKb": 424.5,
+          "fullPageKb": 424.5,
+          "imageKb": 146.8,
+          "jsKb": 163.5,
+          "repeatLcp": 166,
+          "repeatKb": 48.6,
+          "repeatRequests": 6,
+          "tap:hr21-4zr:content": 75.5,
+          "tap:hr21-4zr:image": 96.5,
+          "tap:hr21-4zr:kb": 112.4
+        }
+      },
+      "censored": {
+        "a": {},
+        "b": {},
+        "c": {}
+      }
+    },
+    "model/mobile": {
+      "races": 10,
+      "lanes": {
+        "a": {
+          "lcp": 10000,
+          "load": 10000,
+          "tbt": 0.5,
+          "totalKb": 2153,
+          "fullPageKb": 6979.2,
+          "imageKb": 2053.25,
+          "jsKb": 14.3,
+          "repeatLcp": 378,
+          "repeatKb": 13.4,
+          "repeatRequests": 2,
+          "tap:hr21-4zr:content": 646,
+          "tap:hr21-4zr:image": 646,
+          "tap:hr21-4zr:kb": 69.95
+        },
+        "b": {
+          "lcp": 990,
+          "load": 1658,
+          "tbt": 0,
+          "totalKb": 263.4,
+          "fullPageKb": 263.4,
+          "imageKb": 168.5,
+          "jsKb": 19.9,
+          "repeatLcp": 426,
+          "repeatKb": 30.5,
+          "repeatRequests": 1,
+          "tap:hr21-4zr:content": 612,
+          "tap:hr21-4zr:image": 857.5,
+          "tap:hr21-4zr:kb": 116.25
+        },
+        "c": {
+          "lcp": 658,
+          "load": 1457.5,
+          "tbt": 24,
+          "totalKb": 446.2,
+          "fullPageKb": 446.2,
+          "imageKb": 168.5,
+          "jsKb": 163.5,
+          "repeatLcp": 424,
+          "repeatKb": 45.4,
+          "repeatRequests": 3,
+          "tap:hr21-4zr:content": 592,
+          "tap:hr21-4zr:image": 592,
+          "tap:hr21-4zr:kb": 76.45
+        }
+      },
+      "censored": {
+        "a": {
+          "lcp": true,
+          "load": true,
+          "tbt": true,
+          "totalKb": true,
+          "imageKb": true,
+          "jsKb": true
+        },
+        "b": {},
+        "c": {}
+      }
+    }
+  }
+}

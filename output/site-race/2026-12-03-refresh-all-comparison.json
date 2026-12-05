@@ -1,0 +1,3770 @@
+{
+  "createdAt": "2026-12-05T15:24:14.629Z",
+  "valid": 60,
+  "counts": {
+    "model/mobile": 10,
+    "home/mobile": 10,
+    "catalogue/mobile": 10,
+    "model/desktop": 10,
+    "home/desktop": 10,
+    "catalogue/desktop": 10
+  },
+  "oldMeasuredOn": "2026-12-01",
+  "newMeasuredOn": "2026-12-05",
+  "capMs": 10000,
+  "protocol": "site-race/3",
+  "measure": "v4",
+  "resultPath": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh-all-results.json",
+  "oldDataset": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/lib--site-race--results-data.json.txt",
+  "comparisons": [
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "lcp",
+      "before": 10000,
+      "after": 10000,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": false,
+      "delta": null
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "load",
+      "before": 10000,
+      "after": 10000,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": false,
+      "delta": null
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tbt",
+      "before": 0,
+      "after": 0.5,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": true,
+      "delta": null
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "totalKb",
+      "before": 2157,
+      "after": 2153,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": true,
+      "delta": null
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "fullPageKb",
+      "before": 8332.25,
+      "after": 6979.2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -1353.0500000000002
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "imageKb",
+      "before": 2057.3999999999996,
+      "after": 2053.25,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": true,
+      "delta": null
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "jsKb",
+      "before": 14.3,
+      "after": 14.3,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": false,
+      "delta": null
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatLcp",
+      "before": 422,
+      "after": 378,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -44
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatKb",
+      "before": 13.4,
+      "after": 13.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatRequests",
+      "before": 2,
+      "after": 2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr21-4zr:content",
+      "before": 889.5,
+      "after": 646,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -243.5
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr21-4zr:image",
+      "before": 890.5,
+      "after": 646,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -244.5
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr21-4zr:kb",
+      "before": 80.25,
+      "after": 69.95,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -10.299999999999997
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "lcp",
+      "before": 1168,
+      "after": 990,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -178
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "load",
+      "before": 1941,
+      "after": 1658,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -283
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tbt",
+      "before": 6.5,
+      "after": 0,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -6.5
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "totalKb",
+      "before": 263.4,
+      "after": 263.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "fullPageKb",
+      "before": 263.4,
+      "after": 263.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "imageKb",
+      "before": 168.5,
+      "after": 168.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "jsKb",
+      "before": 19.95,
+      "after": 19.9,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.05000000000000071
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatLcp",
+      "before": 448,
+      "after": 426,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -22
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatKb",
+      "before": 30.6,
+      "after": 30.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.10000000000000142
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatRequests",
+      "before": 1,
+      "after": 1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr21-4zr:content",
+      "before": 837,
+      "after": 612,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -225
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr21-4zr:image",
+      "before": 952,
+      "after": 857.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -94.5
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr21-4zr:kb",
+      "before": 118.75,
+      "after": 116.25,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -2.5
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "lcp",
+      "before": 716,
+      "after": 658,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -58
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "load",
+      "before": 1477.5,
+      "after": 1457.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -20
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tbt",
+      "before": 50.5,
+      "after": 24,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -26.5
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "totalKb",
+      "before": 446.2,
+      "after": 446.2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "fullPageKb",
+      "before": 446.2,
+      "after": 446.2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "imageKb",
+      "before": 168.5,
+      "after": 168.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "jsKb",
+      "before": 163.6,
+      "after": 163.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.09999999999999432
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatLcp",
+      "before": 440,
+      "after": 424,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -16
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatKb",
+      "before": 45.45,
+      "after": 45.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.05000000000000426
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatRequests",
+      "before": 3,
+      "after": 3,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr21-4zr:content",
+      "before": 646.5,
+      "after": 592,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -54.5
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr21-4zr:image",
+      "before": 650.5,
+      "after": 592,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -58.5
+    },
+    {
+      "cell": "model/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr21-4zr:kb",
+      "before": 83.6,
+      "after": 76.45,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -7.1499999999999915
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "lcp",
+      "before": 10000,
+      "after": 10000,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": false,
+      "delta": null
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "load",
+      "before": 10000,
+      "after": 10000,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": false,
+      "delta": null
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tbt",
+      "before": 195.5,
+      "after": 304.5,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": true,
+      "delta": null
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "totalKb",
+      "before": 2193.3,
+      "after": 2188.9,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": true,
+      "delta": null
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "fullPageKb",
+      "before": 5509.05,
+      "after": 5469.65,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -39.400000000000546
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "imageKb",
+      "before": 1858,
+      "after": 1853.45,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": true,
+      "delta": null
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "jsKb",
+      "before": 162.3,
+      "after": 162.3,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": false,
+      "delta": null
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatLcp",
+      "before": 408,
+      "after": 438,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 30
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatKb",
+      "before": 98.35,
+      "after": 98.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.05000000000001137
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatRequests",
+      "before": 2,
+      "after": 2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:pumps:content",
+      "before": 1002,
+      "after": 1160,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 158
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:pumps:image",
+      "before": 1002.5,
+      "after": 1160,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 157.5
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:pumps:kb",
+      "before": 42.6,
+      "after": 47.95,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 5.350000000000001
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr40-5rz:content",
+      "before": 10000,
+      "after": 10000,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": false,
+      "delta": null
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr40-5rz:image",
+      "before": 10000,
+      "after": 10000,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": false,
+      "delta": null
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr40-5rz:kb",
+      "before": 2152.1000000000004,
+      "after": 2134.55,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": true,
+      "delta": null
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "lcp",
+      "before": 1326,
+      "after": 1118,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -208
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "load",
+      "before": 1820,
+      "after": 1146.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -673.5
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tbt",
+      "before": 77.5,
+      "after": 33.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -44
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "totalKb",
+      "before": 615.9,
+      "after": 615.8499999999999,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.05000000000006821
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "fullPageKb",
+      "before": 615.9,
+      "after": 615.8499999999999,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.05000000000006821
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "imageKb",
+      "before": 409.7,
+      "after": 409.7,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "jsKb",
+      "before": 107.1,
+      "after": 107.1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatLcp",
+      "before": 528,
+      "after": 424,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -104
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatKb",
+      "before": 54.6,
+      "after": 54.6,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatRequests",
+      "before": 1,
+      "after": 1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:pumps:content",
+      "before": 1140,
+      "after": 844.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -295.5
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:pumps:image",
+      "before": 1140.5,
+      "after": 844.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -296
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:pumps:kb",
+      "before": 75.6,
+      "after": 63.650000000000006,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -11.949999999999989
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr40-5rz:content",
+      "before": 1529.5,
+      "after": 1280.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -249
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr40-5rz:image",
+      "before": 1529.5,
+      "after": 1280.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -249
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr40-5rz:kb",
+      "before": 290.25,
+      "after": 280.15,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -10.100000000000023
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "lcp",
+      "before": 984,
+      "after": 926,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -58
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "load",
+      "before": 1046.5,
+      "after": 978,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -68.5
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tbt",
+      "before": 80.5,
+      "after": 28.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -52
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "totalKb",
+      "before": 683.6,
+      "after": 683.6500000000001,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.05000000000006821
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "fullPageKb",
+      "before": 683.6,
+      "after": 683.6500000000001,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.05000000000006821
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "imageKb",
+      "before": 369.9,
+      "after": 369.9,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "jsKb",
+      "before": 163.2,
+      "after": 163.25,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.05000000000001137
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatLcp",
+      "before": 530,
+      "after": 496,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -34
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatKb",
+      "before": 74.85,
+      "after": 74.8,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.04999999999999716
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatRequests",
+      "before": 2,
+      "after": 2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:pumps:content",
+      "before": 540,
+      "after": 264,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -276
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:pumps:image",
+      "before": 540.5,
+      "after": 265,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -275.5
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:pumps:kb",
+      "before": 26.700000000000003,
+      "after": 17.95,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -8.750000000000004
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr40-5rz:content",
+      "before": 1068.5,
+      "after": 792.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -276
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr40-5rz:image",
+      "before": 1068.5,
+      "after": 792.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -276
+    },
+    {
+      "cell": "home/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr40-5rz:kb",
+      "before": 275.1,
+      "after": 267.85,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -7.25
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "lcp",
+      "before": 2202,
+      "after": 2394,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 192
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "load",
+      "before": 10000,
+      "after": 10000,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": false,
+      "delta": null
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tbt",
+      "before": 12.5,
+      "after": 0,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": true,
+      "delta": null
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "totalKb",
+      "before": 2166.1,
+      "after": 2158.75,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": true,
+      "delta": null
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "fullPageKb",
+      "before": 818.9,
+      "after": 1453.65,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 634.7500000000001
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "imageKb",
+      "before": 2066.95,
+      "after": 2059.6499999999996,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": true,
+      "delta": null
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "jsKb",
+      "before": 17.45,
+      "after": 17.4,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": true,
+      "delta": null
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatLcp",
+      "before": 380,
+      "after": 336,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -44
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatKb",
+      "before": 10.7,
+      "after": 10.7,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatRequests",
+      "before": 2,
+      "after": 2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr40-5rz:content",
+      "before": 10000,
+      "after": 10000,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": false,
+      "delta": null
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr40-5rz:image",
+      "before": 10000,
+      "after": 10000,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": false,
+      "delta": null
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr40-5rz:kb",
+      "before": 2140.45,
+      "after": 2142.45,
+      "oldCensored": true,
+      "newCensored": true,
+      "changed": true,
+      "delta": null
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "lcp",
+      "before": 1172,
+      "after": 1180,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 8
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "load",
+      "before": 1585.5,
+      "after": 1240.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -345
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tbt",
+      "before": 5,
+      "after": 0,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -5
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "totalKb",
+      "before": 317.6,
+      "after": 317.6,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "fullPageKb",
+      "before": 317.6,
+      "after": 317.6,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "imageKb",
+      "before": 223.7,
+      "after": 223.7,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "jsKb",
+      "before": 23,
+      "after": 23,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatLcp",
+      "before": 578,
+      "after": 426,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -152
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatKb",
+      "before": 26.3,
+      "after": 26.3,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatRequests",
+      "before": 1,
+      "after": 1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr40-5rz:content",
+      "before": 1656,
+      "after": 1176,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -480
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr40-5rz:image",
+      "before": 1656,
+      "after": 1176,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -480
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr40-5rz:kb",
+      "before": 306.04999999999995,
+      "after": 274.95,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -31.099999999999966
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "lcp",
+      "before": 852,
+      "after": 772,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -80
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "load",
+      "before": 1136,
+      "after": 1101.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -34.5
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tbt",
+      "before": 51.5,
+      "after": 72,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 20.5
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "totalKb",
+      "before": 381.25,
+      "after": 381.2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.05000000000001137
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "fullPageKb",
+      "before": 381.25,
+      "after": 381.2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.05000000000001137
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "imageKb",
+      "before": 141.8,
+      "after": 141.8,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "jsKb",
+      "before": 157.9,
+      "after": 157.9,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatLcp",
+      "before": 470,
+      "after": 502,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 32
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatKb",
+      "before": 42.1,
+      "after": 42.1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatRequests",
+      "before": 2,
+      "after": 2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr40-5rz:content",
+      "before": 951,
+      "after": 1099,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 148
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr40-5rz:image",
+      "before": 951,
+      "after": 1099,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 148
+    },
+    {
+      "cell": "catalogue/mobile",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr40-5rz:kb",
+      "before": 272.9,
+      "after": 267.85,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -5.0499999999999545
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "lcp",
+      "before": 272,
+      "after": 336,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 64
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "load",
+      "before": 401,
+      "after": 387,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -14
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tbt",
+      "before": 0,
+      "after": 0,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "totalKb",
+      "before": 12067.150000000001,
+      "after": 12067.2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.049999999999272404
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "fullPageKb",
+      "before": 12067.150000000001,
+      "after": 12067.2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.049999999999272404
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "imageKb",
+      "before": 11966.3,
+      "after": 11966.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.1000000000003638
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "jsKb",
+      "before": 14.350000000000001,
+      "after": 14.3,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.05000000000000071
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatLcp",
+      "before": 210,
+      "after": 180,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -30
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatKb",
+      "before": 13.4,
+      "after": 13.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatRequests",
+      "before": 2,
+      "after": 2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr21-4zr:content",
+      "before": 216.5,
+      "after": 233.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 17
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr21-4zr:image",
+      "before": 217,
+      "after": 234.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 17.5
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr21-4zr:kb",
+      "before": 1867.6,
+      "after": 1867.6,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "lcp",
+      "before": 242,
+      "after": 240,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -2
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "load",
+      "before": 242,
+      "after": 226.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -15.5
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tbt",
+      "before": 0,
+      "after": 0,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "totalKb",
+      "before": 241.7,
+      "after": 241.7,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "fullPageKb",
+      "before": 241.7,
+      "after": 241.7,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "imageKb",
+      "before": 146.8,
+      "after": 146.8,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "jsKb",
+      "before": 20,
+      "after": 19.95,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.05000000000000071
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatLcp",
+      "before": 286,
+      "after": 206,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -80
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatKb",
+      "before": 30.6,
+      "after": 30.6,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatRequests",
+      "before": 1,
+      "after": 1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr21-4zr:content",
+      "before": 234,
+      "after": 238.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 4.5
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr21-4zr:image",
+      "before": 234,
+      "after": 238.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 4.5
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr21-4zr:kb",
+      "before": 148.85000000000002,
+      "after": 148.9,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.04999999999998295
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "lcp",
+      "before": 324,
+      "after": 232,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -92
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "load",
+      "before": 181.5,
+      "after": 127,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -54.5
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tbt",
+      "before": 0,
+      "after": 0,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "totalKb",
+      "before": 424.75,
+      "after": 424.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.25
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "fullPageKb",
+      "before": 424.75,
+      "after": 424.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.25
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "imageKb",
+      "before": 146.8,
+      "after": 146.8,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "jsKb",
+      "before": 163.75,
+      "after": 163.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.25
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatLcp",
+      "before": 248,
+      "after": 166,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -82
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatKb",
+      "before": 46.25,
+      "after": 48.6,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 2.3500000000000014
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatRequests",
+      "before": 4,
+      "after": 6,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 2
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr21-4zr:content",
+      "before": 146,
+      "after": 75.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -70.5
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr21-4zr:image",
+      "before": 159.5,
+      "after": 96.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -63
+    },
+    {
+      "cell": "model/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr21-4zr:kb",
+      "before": 129.65,
+      "after": 112.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -17.25
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "lcp",
+      "before": 614,
+      "after": 296,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -318
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "load",
+      "before": 795,
+      "after": 325,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -470
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tbt",
+      "before": 156.5,
+      "after": 0,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -156.5
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "totalKb",
+      "before": 6177.75,
+      "after": 6177.75,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "fullPageKb",
+      "before": 6177.75,
+      "after": 6177.75,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "imageKb",
+      "before": 5841.1,
+      "after": 5841.1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "jsKb",
+      "before": 162.45,
+      "after": 162.3,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.14999999999997726
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatLcp",
+      "before": 716,
+      "after": 256,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -460
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatKb",
+      "before": 98.4,
+      "after": 98.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatRequests",
+      "before": 2,
+      "after": 2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:pumps:content",
+      "before": 981,
+      "after": 290.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -690.5
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:pumps:image",
+      "before": 981.5,
+      "after": 290.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -691
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:pumps:kb",
+      "before": 10108.349999999999,
+      "after": 10108.3,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.049999999999272404
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr40-5rz:content",
+      "before": 712,
+      "after": 270.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -441.5
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr40-5rz:image",
+      "before": 712,
+      "after": 270.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -441.5
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr40-5rz:kb",
+      "before": 1915.7,
+      "after": 1921.9,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 6.2000000000000455
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "lcp",
+      "before": 488,
+      "after": 278,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -210
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "load",
+      "before": 402,
+      "after": 246,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -156
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tbt",
+      "before": 0,
+      "after": 0,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "totalKb",
+      "before": 734.45,
+      "after": 734.3499999999999,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.10000000000013642
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "fullPageKb",
+      "before": 734.45,
+      "after": 734.3499999999999,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.10000000000013642
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "imageKb",
+      "before": 515.1,
+      "after": 515,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.10000000000002274
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "jsKb",
+      "before": 120.15,
+      "after": 120.2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.04999999999999716
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatLcp",
+      "before": 380,
+      "after": 210,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -170
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatKb",
+      "before": 54.35,
+      "after": 54.6,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.25
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatRequests",
+      "before": 1,
+      "after": 1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:pumps:content",
+      "before": 515.5,
+      "after": 312.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -203
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:pumps:image",
+      "before": 515.5,
+      "after": 312.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -203
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:pumps:kb",
+      "before": 231.5,
+      "after": 231.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr40-5rz:content",
+      "before": 432.5,
+      "after": 241,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -191.5
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr40-5rz:image",
+      "before": 432.5,
+      "after": 241.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -191
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr40-5rz:kb",
+      "before": 178.2,
+      "after": 208.7,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 30.5
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "lcp",
+      "before": 256,
+      "after": 228,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -28
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "load",
+      "before": 160,
+      "after": 144.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -15.5
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tbt",
+      "before": 0,
+      "after": 0,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "totalKb",
+      "before": 714.9,
+      "after": 714.8499999999999,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.05000000000006821
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "fullPageKb",
+      "before": 714.9,
+      "after": 714.8499999999999,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.05000000000006821
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "imageKb",
+      "before": 382.4,
+      "after": 382.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "jsKb",
+      "before": 181.95,
+      "after": 181.8,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.14999999999997726
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatLcp",
+      "before": 216,
+      "after": 192,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -24
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatKb",
+      "before": 75.65,
+      "after": 75.6,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.05000000000001137
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatRequests",
+      "before": 4,
+      "after": 4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:pumps:content",
+      "before": 81.5,
+      "after": 88.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 7
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:pumps:image",
+      "before": 99.5,
+      "after": 88.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -11
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:pumps:kb",
+      "before": 78.1,
+      "after": 78.15,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.05000000000001137
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr40-5rz:content",
+      "before": 79.5,
+      "after": 86,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 6.5
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr40-5rz:image",
+      "before": 109.5,
+      "after": 97,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -12.5
+    },
+    {
+      "cell": "home/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr40-5rz:kb",
+      "before": 194.6,
+      "after": 207.45,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 12.849999999999994
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "lcp",
+      "before": 294,
+      "after": 266,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -28
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "load",
+      "before": 292,
+      "after": 268.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -23.5
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tbt",
+      "before": 0,
+      "after": 0,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "totalKb",
+      "before": 10688.150000000001,
+      "after": 10688.1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.050000000001091394
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "fullPageKb",
+      "before": 10688.150000000001,
+      "after": 10688.1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.050000000001091394
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "imageKb",
+      "before": 10587.9,
+      "after": 10587.9,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "jsKb",
+      "before": 17.4,
+      "after": 17.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatLcp",
+      "before": 146,
+      "after": 160,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 14
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatKb",
+      "before": 10.7,
+      "after": 10.7,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "repeatRequests",
+      "before": 2,
+      "after": 2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr40-5rz:content",
+      "before": 261,
+      "after": 285.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 24.5
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr40-5rz:image",
+      "before": 261,
+      "after": 285.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 24.5
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "a",
+      "preset": "astro",
+      "metric": "tap:hr40-5rz:kb",
+      "before": 1921.9,
+      "after": 1915.7,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -6.2000000000000455
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "lcp",
+      "before": 738,
+      "after": 236,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -502
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "load",
+      "before": 685.5,
+      "after": 243.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -442
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tbt",
+      "before": 0,
+      "after": 0,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "totalKb",
+      "before": 567.4,
+      "after": 567.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "fullPageKb",
+      "before": 567.4,
+      "after": 567.4,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "imageKb",
+      "before": 473.5,
+      "after": 473.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "jsKb",
+      "before": 23.05,
+      "after": 23.05,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatLcp",
+      "before": 462,
+      "after": 186,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -276
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatKb",
+      "before": 26.3,
+      "after": 26.3,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "repeatRequests",
+      "before": 1,
+      "after": 1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr40-5rz:content",
+      "before": 579.5,
+      "after": 228,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -351.5
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr40-5rz:image",
+      "before": 579.5,
+      "after": 228,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -351.5
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "b",
+      "preset": "astro-optimized",
+      "metric": "tap:hr40-5rz:kb",
+      "before": 178.2,
+      "after": 178.2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "lcp",
+      "before": 260,
+      "after": 214,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -46
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "load",
+      "before": 163,
+      "after": 126,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -37
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tbt",
+      "before": 0,
+      "after": 0,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "totalKb",
+      "before": 459.55,
+      "after": 459.6,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.05000000000001137
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "fullPageKb",
+      "before": 459.55,
+      "after": 459.6,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": 0.05000000000001137
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "imageKb",
+      "before": 220.1,
+      "after": 220.1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "jsKb",
+      "before": 157.9,
+      "after": 157.9,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatLcp",
+      "before": 188,
+      "after": 176,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -12
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatKb",
+      "before": 42.150000000000006,
+      "after": 42.1,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -0.05000000000000426
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "repeatRequests",
+      "before": 2,
+      "after": 2,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": false,
+      "delta": 0
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr40-5rz:content",
+      "before": 110,
+      "after": 106,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -4
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr40-5rz:image",
+      "before": 139.5,
+      "after": 130.5,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -9
+    },
+    {
+      "cell": "catalogue/desktop",
+      "lane": "c",
+      "preset": "next",
+      "metric": "tap:hr40-5rz:kb",
+      "before": 205.5,
+      "after": 195.14999999999998,
+      "oldCensored": false,
+      "newCensored": false,
+      "changed": true,
+      "delta": -10.350000000000023
+    }
+  ],
+  "reportIndex": [
+    {
+      "cell": "catalogue/desktop",
+      "file": "01-catalogue-desktop.json",
+      "metadata": "all-catalogue-desktop-1796342103747-01-metadata.json",
+      "reportId": "zd2rs9h4o-b67fe408",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rs9h4o-b67fe408.ndjson"
+    },
+    {
+      "cell": "catalogue/mobile",
+      "file": "01-catalogue-mobile.json",
+      "metadata": "all-catalogue-mobile-1796342995025-01-metadata.json",
+      "reportId": "zd2rrq0se-9a810ad5",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rrq0se-9a810ad5.ndjson"
+    },
+    {
+      "cell": "home/desktop",
+      "file": "01-home-desktop.json",
+      "metadata": "all-home-desktop-1796343195429-01-metadata.json",
+      "reportId": "zd2rrm03w-656c675a",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rrm03w-656c675a.ndjson"
+    },
+    {
+      "cell": "home/mobile",
+      "file": "01-home-mobile.json",
+      "metadata": "all-home-mobile-1796338638925-01-metadata.json",
+      "reportId": "zd2rub8v5-771c2093",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rub8v5-771c2093.ndjson"
+    },
+    {
+      "cell": "model/desktop",
+      "file": "01-model-desktop.json",
+      "metadata": "all-model-desktop-1796482315747-01-metadata.json",
+      "reportId": "zd2pgs8hf-62a1f10e",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pgs8hf-62a1f10e.ndjson"
+    },
+    {
+      "cell": "model/mobile",
+      "file": "01-model-mobile.json",
+      "metadata": "retry-02-01-metadata.json",
+      "reportId": "zd2rv0a5d-d3ac3ffa",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rv0a5d-d3ac3ffa.ndjson"
+    },
+    {
+      "cell": "catalogue/desktop",
+      "file": "02-catalogue-desktop.json",
+      "metadata": "all-catalogue-desktop-1796343900157-01-metadata.json",
+      "reportId": "zd2rr6z7k-8dcbb324",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rr6z7k-8dcbb324.ndjson"
+    },
+    {
+      "cell": "catalogue/mobile",
+      "file": "02-catalogue-mobile.json",
+      "metadata": "all-catalogue-mobile-1796339338053-02-metadata.json",
+      "reportId": "zd2rtunut-f0743829",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rtunut-f0743829.ndjson"
+    },
+    {
+      "cell": "home/desktop",
+      "file": "02-home-desktop.json",
+      "metadata": "all-home-desktop-1796341391752-02-metadata.json",
+      "reportId": "zd2rsnj5l-695fad92",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rsnj5l-695fad92.ndjson"
+    },
+    {
+      "cell": "home/mobile",
+      "file": "02-home-mobile.json",
+      "metadata": "all-home-mobile-1796338741389-01-metadata.json",
+      "reportId": "zd2ru929a-dc05ba29",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2ru929a-dc05ba29.ndjson"
+    },
+    {
+      "cell": "model/desktop",
+      "file": "02-model-desktop.json",
+      "metadata": "all-model-desktop-1796482729242-01-metadata.json",
+      "reportId": "zd2pgjdgl-d6981995",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pgjdgl-d6981995.ndjson"
+    },
+    {
+      "cell": "model/mobile",
+      "file": "02-model-mobile.json",
+      "metadata": "initial-02-metadata.json",
+      "reportId": "zd2rvgt1n-b70a61eb",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rvgt1n-b70a61eb.ndjson"
+    },
+    {
+      "cell": "catalogue/desktop",
+      "file": "03-catalogue-desktop.json",
+      "metadata": "all-catalogue-desktop-1796342103747-03-metadata.json",
+      "reportId": "zd2rs70n0-ee7c538f",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rs70n0-ee7c538f.ndjson"
+    },
+    {
+      "cell": "catalogue/mobile",
+      "file": "03-catalogue-mobile.json",
+      "metadata": "all-catalogue-mobile-1796482592136-01-metadata.json",
+      "reportId": "zd2pgl43x-2fa2ad78",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pgl43x-2fa2ad78.ndjson"
+    },
+    {
+      "cell": "home/desktop",
+      "file": "03-home-desktop.json",
+      "metadata": "all-home-desktop-1796344356422-01-metadata.json",
+      "reportId": "zd2rqx3gp-55e4987c",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rqx3gp-55e4987c.ndjson"
+    },
+    {
+      "cell": "home/mobile",
+      "file": "03-home-mobile.json",
+      "metadata": "all-home-mobile-1796337772410-03-metadata.json",
+      "reportId": "zd2rupd29-cda176c0",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rupd29-cda176c0.ndjson"
+    },
+    {
+      "cell": "model/desktop",
+      "file": "03-model-desktop.json",
+      "metadata": "all-model-desktop-1796340105940-03-metadata.json",
+      "reportId": "zd2rtb0t9-aaf171b2",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rtb0t9-aaf171b2.ndjson"
+    },
+    {
+      "cell": "model/mobile",
+      "file": "03-model-mobile.json",
+      "metadata": "initial-03-metadata.json",
+      "reportId": "zd2rvfln7-1af9d8f1",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rvfln7-1af9d8f1.ndjson"
+    },
+    {
+      "cell": "catalogue/desktop",
+      "file": "04-catalogue-desktop.json",
+      "metadata": "all-catalogue-desktop-1796342103747-04-metadata.json",
+      "reportId": "zd2rs5ylh-334e6f99",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rs5ylh-334e6f99.ndjson"
+    },
+    {
+      "cell": "catalogue/mobile",
+      "file": "04-catalogue-mobile.json",
+      "metadata": "all-catalogue-mobile-1796482913543-01-metadata.json",
+      "reportId": "zd2pgf2r8-9bdef5b2",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pgf2r8-9bdef5b2.ndjson"
+    },
+    {
+      "cell": "home/desktop",
+      "file": "04-home-desktop.json",
+      "metadata": "all-home-desktop-1796341391752-04-metadata.json",
+      "reportId": "zd2rsjhmu-1c52c44c",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rsjhmu-1c52c44c.ndjson"
+    },
+    {
+      "cell": "home/mobile",
+      "file": "04-home-mobile.json",
+      "metadata": "all-home-mobile-1796337772410-04-metadata.json",
+      "reportId": "zd2runt6i-721d8ddc",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2runt6i-721d8ddc.ndjson"
+    },
+    {
+      "cell": "model/desktop",
+      "file": "04-model-desktop.json",
+      "metadata": "all-model-desktop-1796340105940-04-metadata.json",
+      "reportId": "zd2rt8k73-1889ecdd",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rt8k73-1889ecdd.ndjson"
+    },
+    {
+      "cell": "model/mobile",
+      "file": "04-model-mobile.json",
+      "metadata": "initial-04-metadata.json",
+      "reportId": "zd2rvefng-a9b23b8a",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rvefng-a9b23b8a.ndjson"
+    },
+    {
+      "cell": "catalogue/desktop",
+      "file": "05-catalogue-desktop.json",
+      "metadata": "all-catalogue-desktop-1796342103747-05-metadata.json",
+      "reportId": "zd2rs4x8h-84194410",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rs4x8h-84194410.ndjson"
+    },
+    {
+      "cell": "catalogue/mobile",
+      "file": "05-catalogue-mobile.json",
+      "metadata": "all-catalogue-mobile-1796483194104-01-metadata.json",
+      "reportId": "zd2pg923d-8aebf49f",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pg923d-8aebf49f.ndjson"
+    },
+    {
+      "cell": "home/desktop",
+      "file": "05-home-desktop.json",
+      "metadata": "all-home-desktop-1796341391752-05-metadata.json",
+      "reportId": "zd2rsiahi-7a5cb6ba",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rsiahi-7a5cb6ba.ndjson"
+    },
+    {
+      "cell": "home/mobile",
+      "file": "05-home-mobile.json",
+      "metadata": "all-home-mobile-1796337772410-05-metadata.json",
+      "reportId": "zd2rumalu-b5064a5a",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rumalu-b5064a5a.ndjson"
+    },
+    {
+      "cell": "model/desktop",
+      "file": "05-model-desktop.json",
+      "metadata": "all-model-desktop-1796483009804-01-metadata.json",
+      "reportId": "zd2pgddbm-6368d470",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pgddbm-6368d470.ndjson"
+    },
+    {
+      "cell": "model/mobile",
+      "file": "05-model-mobile.json",
+      "metadata": "initial-05-metadata.json",
+      "reportId": "zd2rvd8oe-fb4373d3",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rvd8oe-fb4373d3.ndjson"
+    },
+    {
+      "cell": "catalogue/desktop",
+      "file": "06-catalogue-desktop.json",
+      "metadata": "all-catalogue-desktop-1796342103747-06-metadata.json",
+      "reportId": "zd2rs3wuk-a3b71c95",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rs3wuk-a3b71c95.ndjson"
+    },
+    {
+      "cell": "catalogue/mobile",
+      "file": "06-catalogue-mobile.json",
+      "metadata": "all-catalogue-mobile-1796483659779-01-metadata.json",
+      "reportId": "zd2pfz3rt-29cf1370",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pfz3rt-29cf1370.ndjson"
+    },
+    {
+      "cell": "home/desktop",
+      "file": "06-home-desktop.json",
+      "metadata": "all-home-desktop-1796341391752-06-metadata.json",
+      "reportId": "zd2rsh59s-046288ea",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rsh59s-046288ea.ndjson"
+    },
+    {
+      "cell": "home/mobile",
+      "file": "06-home-mobile.json",
+      "metadata": "all-home-mobile-1796337772410-06-metadata.json",
+      "reportId": "zd2rukskx-3bdcaf54",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rukskx-3bdcaf54.ndjson"
+    },
+    {
+      "cell": "model/desktop",
+      "file": "06-model-desktop.json",
+      "metadata": "all-model-desktop-1796340105940-06-metadata.json",
+      "reportId": "zd2rt2lbj-90251a2f",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rt2lbj-90251a2f.ndjson"
+    },
+    {
+      "cell": "model/mobile",
+      "file": "06-model-mobile.json",
+      "metadata": "retry-03-01-metadata.json",
+      "reportId": "zd2ruy9xc-8bd03c16",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2ruy9xc-8bd03c16.ndjson"
+    },
+    {
+      "cell": "catalogue/desktop",
+      "file": "07-catalogue-desktop.json",
+      "metadata": "all-catalogue-desktop-1796482500004-01-metadata.json",
+      "reportId": "zd2pgo8hb-a5972c72",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pgo8hb-a5972c72.ndjson"
+    },
+    {
+      "cell": "catalogue/mobile",
+      "file": "07-catalogue-mobile.json",
+      "metadata": "all-catalogue-mobile-1796339338053-07-metadata.json",
+      "reportId": "zd2rthevw-ef937dfa",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rthevw-ef937dfa.ndjson"
+    },
+    {
+      "cell": "home/desktop",
+      "file": "07-home-desktop.json",
+      "metadata": "all-home-desktop-1796341391752-07-metadata.json",
+      "reportId": "zd2rsfuaq-51411269",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rsfuaq-51411269.ndjson"
+    },
+    {
+      "cell": "home/mobile",
+      "file": "07-home-mobile.json",
+      "metadata": "all-home-mobile-1796338843869-01-metadata.json",
+      "reportId": "zd2ru6v1g-4239ced0",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2ru6v1g-4239ced0.ndjson"
+    },
+    {
+      "cell": "model/desktop",
+      "file": "07-model-desktop.json",
+      "metadata": "all-model-desktop-1796483290947-01-metadata.json",
+      "reportId": "zd2pg7c9e-b755beb7",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pg7c9e-b755beb7.ndjson"
+    },
+    {
+      "cell": "model/mobile",
+      "file": "07-model-mobile.json",
+      "metadata": "initial-07-metadata.json",
+      "reportId": "zd2rva9fd-371e8bca",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rva9fd-371e8bca.ndjson"
+    },
+    {
+      "cell": "catalogue/desktop",
+      "file": "08-catalogue-desktop.json",
+      "metadata": "all-catalogue-desktop-1796482821416-01-metadata.json",
+      "reportId": "zd2pghen4-fe96c2c7",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pghen4-fe96c2c7.ndjson"
+    },
+    {
+      "cell": "catalogue/mobile",
+      "file": "08-catalogue-mobile.json",
+      "metadata": "all-catalogue-mobile-1796483848153-01-metadata.json",
+      "reportId": "zd2pfv2a2-78eeb137",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pfv2a2-78eeb137.ndjson"
+    },
+    {
+      "cell": "home/desktop",
+      "file": "08-home-desktop.json",
+      "metadata": "all-home-desktop-1796341391752-08-metadata.json",
+      "reportId": "zd2rsep4c-9ba8a948",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rsep4c-9ba8a948.ndjson"
+    },
+    {
+      "cell": "home/mobile",
+      "file": "08-home-mobile.json",
+      "metadata": "all-home-mobile-1796339173037-01-metadata.json",
+      "reportId": "zd2rtygja-a2f726b2",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rtygja-a2f726b2.ndjson"
+    },
+    {
+      "cell": "model/desktop",
+      "file": "08-model-desktop.json",
+      "metadata": "all-model-desktop-1796340105940-08-metadata.json",
+      "reportId": "zd2rsxglk-c3978c2d",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rsxglk-c3978c2d.ndjson"
+    },
+    {
+      "cell": "model/mobile",
+      "file": "08-model-mobile.json",
+      "metadata": "initial-08-metadata.json",
+      "reportId": "zd2rv92vv-eba70259",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rv92vv-eba70259.ndjson"
+    },
+    {
+      "cell": "catalogue/desktop",
+      "file": "09-catalogue-desktop.json",
+      "metadata": "all-catalogue-desktop-1796483101986-01-metadata.json",
+      "reportId": "zd2pgbdfe-777e6998",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pgbdfe-777e6998.ndjson"
+    },
+    {
+      "cell": "catalogue/mobile",
+      "file": "09-catalogue-mobile.json",
+      "metadata": "all-catalogue-mobile-1796484036135-01-metadata.json",
+      "reportId": "zd2pfqwjx-d48affbe",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pfqwjx-d48affbe.ndjson"
+    },
+    {
+      "cell": "home/desktop",
+      "file": "09-home-desktop.json",
+      "metadata": "all-home-desktop-1796341391752-09-metadata.json",
+      "reportId": "zd2rsdl7x-24c0a30e",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rsdl7x-24c0a30e.ndjson"
+    },
+    {
+      "cell": "home/mobile",
+      "file": "09-home-mobile.json",
+      "metadata": "all-home-mobile-1796337772410-09-metadata.json",
+      "reportId": "zd2ruexzt-d1bcc607",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2ruexzt-d1bcc607.ndjson"
+    },
+    {
+      "cell": "model/desktop",
+      "file": "09-model-desktop.json",
+      "metadata": "all-model-desktop-1796483567545-01-metadata.json",
+      "reportId": "zd2pg1ed2-faa40717",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pg1ed2-faa40717.ndjson"
+    },
+    {
+      "cell": "model/mobile",
+      "file": "09-model-mobile.json",
+      "metadata": "retry-04-01-metadata.json",
+      "reportId": "zd2ruwdzk-8a12aedf",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2ruwdzk-8a12aedf.ndjson"
+    },
+    {
+      "cell": "catalogue/desktop",
+      "file": "10-catalogue-desktop.json",
+      "metadata": "all-catalogue-desktop-1796483383130-01-metadata.json",
+      "reportId": "zd2pg57kt-5e313e12",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pg57kt-5e313e12.ndjson"
+    },
+    {
+      "cell": "catalogue/mobile",
+      "file": "10-catalogue-mobile.json",
+      "metadata": "all-catalogue-mobile-1796484138104-01-metadata.json",
+      "reportId": "zd2pfotgp-1563b810",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pfotgp-1563b810.ndjson"
+    },
+    {
+      "cell": "home/desktop",
+      "file": "10-home-desktop.json",
+      "metadata": "all-home-desktop-1796482407877-01-metadata.json",
+      "reportId": "zd2pgq6ym-df10bb01",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pgq6ym-df10bb01.ndjson"
+    },
+    {
+      "cell": "home/mobile",
+      "file": "10-home-mobile.json",
+      "metadata": "all-home-mobile-1796337772410-10-metadata.json",
+      "reportId": "zd2rudfyk-6bb4f7a9",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rudfyk-6bb4f7a9.ndjson"
+    },
+    {
+      "cell": "model/desktop",
+      "file": "10-model-desktop.json",
+      "metadata": "all-model-desktop-1796483755914-01-metadata.json",
+      "reportId": "zd2pfxdrv-e1f99dbd",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2pfxdrv-e1f99dbd.ndjson"
+    },
+    {
+      "cell": "model/mobile",
+      "file": "10-model-mobile.json",
+      "metadata": "initial-10-metadata.json",
+      "reportId": "zd2rv5773-1f7453d5",
+      "path": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/reports/zd2rv5773-1f7453d5.ndjson"
+    }
+  ],
+  "failures": [
+    {
+      "file": "01-model-mobile.json",
+      "reasons": [
+        "The browser could not load this page.",
+        "The browser could not load this page.",
+        "a: missing result",
+        "c: missing result",
+        "a: no final v4 result",
+        "c: no final v4 result"
+      ],
+      "archived": "01-01-model-mobile.json"
+    },
+    {
+      "file": "06-model-mobile.json",
+      "reasons": [
+        "b: warm-up did not finish"
+      ],
+      "archived": "02-06-model-mobile.json"
+    },
+    {
+      "file": "09-model-mobile.json",
+      "reasons": [
+        "b: warm-up did not finish"
+      ],
+      "archived": "03-09-model-mobile.json"
+    },
+    {
+      "file": "01-model-mobile.json",
+      "reasons": [
+        "The browser could not load this page.",
+        "a: missing result",
+        "a: no final v4 result"
+      ],
+      "archived": "04-01-model-mobile.json"
+    },
+    {
+      "file": "01-home-mobile.json",
+      "reasons": [
+        "b: warm-up incomplete"
+      ],
+      "archived": "1796338638912-01-home-mobile.json"
+    },
+    {
+      "file": "02-home-mobile.json",
+      "reasons": [
+        "a: warm-up incomplete",
+        "b: warm-up incomplete"
+      ],
+      "archived": "1796338638912-02-home-mobile.json"
+    },
+    {
+      "file": "07-home-mobile.json",
+      "reasons": [
+        "The browser could not load this page.",
+        "b: missing result",
+        "c: warm-up incomplete"
+      ],
+      "archived": "1796338638912-07-home-mobile.json"
+    },
+    {
+      "file": "08-home-mobile.json",
+      "reasons": [
+        "a: warm-up incomplete"
+      ],
+      "archived": "1796338638912-08-home-mobile.json"
+    },
+    {
+      "file": "08-home-mobile.json",
+      "reasons": [
+        "a: warm-up incomplete"
+      ],
+      "archived": "1796339057035-08-home-mobile.json"
+    },
+    {
+      "file": "08-home-mobile.json",
+      "reasons": [
+        "a: warm-up incomplete"
+      ],
+      "archived": "1796339173019-08-home-mobile.json"
+    },
+    {
+      "file": "01-catalogue-mobile.json",
+      "reasons": [
+        "c: warm-up incomplete"
+      ],
+      "archived": "1796340103624-01-catalogue-mobile.json"
+    },
+    {
+      "file": "03-catalogue-mobile.json",
+      "reasons": [
+        "b: warm-up incomplete"
+      ],
+      "archived": "1796340103624-03-catalogue-mobile.json"
+    },
+    {
+      "file": "04-catalogue-mobile.json",
+      "reasons": [
+        "The browser could not load this page.",
+        "a: missing result",
+        "c: warm-up incomplete"
+      ],
+      "archived": "1796340103624-04-catalogue-mobile.json"
+    },
+    {
+      "file": "05-catalogue-mobile.json",
+      "reasons": [
+        "c: warm-up incomplete"
+      ],
+      "archived": "1796340103624-05-catalogue-mobile.json"
+    },
+    {
+      "file": "06-catalogue-mobile.json",
+      "reasons": [
+        "c: warm-up incomplete"
+      ],
+      "archived": "1796340103624-06-catalogue-mobile.json"
+    },
+    {
+      "file": "01-model-desktop.json",
+      "reasons": [
+        "c: warm-up incomplete"
+      ],
+      "archived": "1796341391722-01-model-desktop.json"
+    },
+    {
+      "file": "02-model-desktop.json",
+      "reasons": [
+        "c: warm-up incomplete"
+      ],
+      "archived": "1796341391723-02-model-desktop.json"
+    },
+    {
+      "file": "05-model-desktop.json",
+      "reasons": [
+        "The browser could not load this page.",
+        "a: missing result"
+      ],
+      "archived": "1796341391723-05-model-desktop.json"
+    },
+    {
+      "file": "07-model-desktop.json",
+      "reasons": [
+        "The browser could not load this page.",
+        "a: warm-up incomplete",
+        "c: missing result"
+      ],
+      "archived": "1796341391723-07-model-desktop.json"
+    },
+    {
+      "file": "09-model-desktop.json",
+      "reasons": [
+        "The browser could not load this page.",
+        "b: warm-up incomplete",
+        "c: missing result"
+      ],
+      "archived": "1796341391723-09-model-desktop.json"
+    },
+    {
+      "file": "10-model-desktop.json",
+      "reasons": [
+        "The browser could not load this page.",
+        "a: missing result",
+        "b: warm-up incomplete"
+      ],
+      "archived": "1796341391723-10-model-desktop.json"
+    },
+    {
+      "file": "01-home-desktop.json",
+      "reasons": [
+        "The browser could not load this page.",
+        "c: missing result"
+      ],
+      "archived": "1796342103714-01-home-desktop.json"
+    },
+    {
+      "file": "03-home-desktop.json",
+      "reasons": [
+        "The browser could not load this page.",
+        "b: missing result"
+      ],
+      "archived": "1796342103715-03-home-desktop.json"
+    },
+    {
+      "file": "10-home-desktop.json",
+      "reasons": [
+        "c: warm-up incomplete"
+      ],
+      "archived": "1796342103715-10-home-desktop.json"
+    },
+    {
+      "file": "02-catalogue-desktop.json",
+      "reasons": [
+        "c: warm-up incomplete"
+      ],
+      "archived": "1796342994985-02-catalogue-desktop.json"
+    },
+    {
+      "file": "07-catalogue-desktop.json",
+      "reasons": [
+        "a: warm-up incomplete"
+      ],
+      "archived": "1796342994986-07-catalogue-desktop.json"
+    },
+    {
+      "file": "08-catalogue-desktop.json",
+      "reasons": [
+        "b: warm-up incomplete",
+        "c: warm-up incomplete"
+      ],
+      "archived": "1796342994986-08-catalogue-desktop.json"
+    },
+    {
+      "file": "09-catalogue-desktop.json",
+      "reasons": [
+        "The browser could not load this page.",
+        "b: missing result"
+      ],
+      "archived": "1796342994986-09-catalogue-desktop.json"
+    },
+    {
+      "file": "10-catalogue-desktop.json",
+      "reasons": [
+        "a: warm-up incomplete"
+      ],
+      "archived": "1796342994986-10-catalogue-desktop.json"
+    },
+    {
+      "file": "01-model-desktop.json",
+      "reasons": [
+        "b: warm-up incomplete"
+      ],
+      "archived": "1796343195389-01-model-desktop.json"
+    },
+    {
+      "file": "02-catalogue-desktop.json",
+      "reasons": [
+        "b: warm-up incomplete"
+      ],
+      "archived": "1796343407263-02-catalogue-desktop.json"
+    },
+    {
+      "file": "03-catalogue-mobile.json",
+      "reasons": [
+        "The browser could not load this page.",
+        "a: missing result",
+        "b: warm-up incomplete"
+      ],
+      "archived": "1796343591142-03-catalogue-mobile.json"
+    },
+    {
+      "file": "01-model-desktop.json",
+      "reasons": [
+        "a: warm-up incomplete"
+      ],
+      "archived": "1796343803463-01-model-desktop.json"
+    },
+    {
+      "file": "03-home-desktop.json",
+      "reasons": [
+        "a: warm-up incomplete"
+      ],
+      "archived": "1796343900115-03-home-desktop.json"
+    },
+    {
+      "file": "03-catalogue-mobile.json",
+      "reasons": [
+        "a: warm-up incomplete"
+      ],
+      "archived": "1796344159955-03-catalogue-mobile.json"
+    },
+    {
+      "file": "01-model-desktop.json",
+      "reasons": [
+        "a: warm-up incomplete",
+        "b: warm-up incomplete"
+      ],
+      "archived": "1796344356381-01-model-desktop.json"
+    },
+    {
+      "file": "06-catalogue-mobile.json",
+      "reasons": [
+        "A live browser could not be started. Try again in a minute.",
+        "A live browser could not be started. Try again in a minute.",
+        "A live browser could not be started. Try again in a minute.",
+        "a: missing result",
+        "b: missing result",
+        "c: missing result"
+      ],
+      "archived": "1796483567383-06-catalogue-mobile.json"
+    },
+    {
+      "file": "09-catalogue-mobile.json",
+      "reasons": [
+        "A live browser could not be started. Try again in a minute.",
+        "A live browser could not be started. Try again in a minute.",
+        "a: missing result",
+        "b: missing result",
+        "c: missing result"
+      ],
+      "archived": "1796484035861-09-catalogue-mobile.json"
+    }
+  ]
+}

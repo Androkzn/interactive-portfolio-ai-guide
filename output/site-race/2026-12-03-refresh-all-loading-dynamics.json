@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "measuredOn": "2026-12-05",
+  "page": "model",
+  "profile": "mobile",
+  "races": 10,
+  "measure": "v4",
+  "capMs": 10000,
+  "lanes": {
+    "a": {
+      "ttfbMs": 37.5,
+      "imageRequestedMs": 237.5,
+      "imageLoadedMs": null,
+      "lcpMs": null,
+      "fcpMs": 1158
+    },
+    "b": {
+      "ttfbMs": 36.5,
+      "imageRequestedMs": 348,
+      "imageLoadedMs": 851.5,
+      "lcpMs": 990,
+      "fcpMs": 732
+    },
+    "c": {
+      "ttfbMs": 33.5,
+      "imageRequestedMs": 205.5,
+      "imageLoadedMs": 530,
+      "lcpMs": 658,
+      "fcpMs": 572
+    }
+  },
+  "sources": [
+    "01-model-mobile.json",
+    "02-model-mobile.json",
+    "03-model-mobile.json",
+    "04-model-mobile.json",
+    "05-model-mobile.json",
+    "06-model-mobile.json",
+    "07-model-mobile.json",
+    "08-model-mobile.json",
+    "09-model-mobile.json",
+    "10-model-mobile.json"
+  ]
+}
