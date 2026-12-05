@@ -253,5 +253,16 @@
       "c: missing result"
     ],
     "archived": "1796483567383-06-catalogue-mobile.json"
+  },
+  {
+    "file": "09-catalogue-mobile.json",
+    "reasons": [
+      "A live browser could not be started. Try again in a minute.",
+      "A live browser could not be started. Try again in a minute.",
+      "a: missing result",
+      "b: missing result",
+      "c: missing result"
+    ],
+    "archived": "1796484035861-09-catalogue-mobile.json"
   }
 ]

@@ -5,7 +5,7 @@
   "target": 60,
   "deployHeld": true,
   "globalDataReplacementHeld": true,
-  "updatedAt": "2026-12-05T15:19:34.805Z",
+  "updatedAt": "2026-12-05T15:20:36.116Z",
   "valid": 58,
   "counts": {
     "model/mobile": 10,
@@ -16,7 +16,7 @@
     "catalogue/desktop": 10
   },
   "invalid": 0,
-  "failedAttempts": 37,
+  "failedAttempts": 38,
   "childPid": null,
   "attemptsByCell": {
     "model/mobile": 0,
