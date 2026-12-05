@@ -1,0 +1,34 @@
+{
+ "page": "catalogue",
+ "profile": "mobile",
+ "lanes": {
+  "a": "next",
+  "b": "astro",
+  "c": "astro-optimized"
+ },
+ "marks": {
+  "a": {},
+  "b": {},
+  "c": {}
+ },
+ "phases": {
+  "a": [
+   "launching",
+   "failed (No browser available)"
+  ],
+  "b": [
+   "launching",
+   "failed (No browser available)"
+  ],
+  "c": [
+   "launching"
+  ]
+ },
+ "results": {},
+ "elapsedMs": 4217,
+ "errors": [
+  "A live browser could not be started. Try again in a minute.",
+  "A live browser could not be started. Try again in a minute.",
+  "A live browser could not be started. Try again in a minute."
+ ]
+}

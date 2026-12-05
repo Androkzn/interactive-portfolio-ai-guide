@@ -1,0 +1,98 @@
+{
+  "began": "2026-12-05T15:11:46.422Z",
+  "url": "https://site-race-api.a-tekhtelev.workers.dev/race?a=next&b=astro&c=astro-optimized&page=catalogue&profile=mobile",
+  "status": 200,
+  "cooldownMs": 0,
+  "events": [
+    {
+      "type": "start",
+      "protocol": "site-race/3",
+      "raceId": "52f09872-ee7f-41a4-8cc0-ae32d84d3396",
+      "profile": "mobile",
+      "profileLabel": "Mobile · slow 4G (1.6 Mbps, 150 ms) · 4× CPU slowdown",
+      "page": "catalogue",
+      "capMs": 10000,
+      "caps": {
+        "firstPageMs": 10000,
+        "repeatMs": 10000,
+        "tapMs": 10000
+      },
+      "link": {
+        "downMbps": 1.6,
+        "rttMs": 150
+      },
+      "lanes": {
+        "a": {
+          "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/pumps/",
+          "label": "Next.js",
+          "stack": "Next.js 16 · same pages, must match B",
+          "preset": "next",
+          "own": true
+        },
+        "b": {
+          "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/pumps/",
+          "label": "Astro original",
+          "stack": "Astro · as first shipped",
+          "preset": "astro",
+          "own": true
+        },
+        "c": {
+          "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/pumps/",
+          "label": "Astro optimized",
+          "stack": "Astro · diagnosed and fixed",
+          "preset": "astro-optimized",
+          "own": true
+        }
+      }
+    },
+    {
+      "type": "phase",
+      "lane": "a",
+      "phase": "launching"
+    },
+    {
+      "type": "phase",
+      "lane": "b",
+      "phase": "launching"
+    },
+    {
+      "type": "phase",
+      "lane": "c",
+      "phase": "launching"
+    },
+    {
+      "type": "phase",
+      "lane": "a",
+      "phase": "failed",
+      "detail": "No browser available"
+    },
+    {
+      "type": "error",
+      "lane": "a",
+      "message": "A live browser could not be started. Try again in a minute.",
+      "code": "busy"
+    },
+    {
+      "type": "phase",
+      "lane": "b",
+      "phase": "failed",
+      "detail": "No browser available"
+    },
+    {
+      "type": "error",
+      "lane": "b",
+      "message": "A live browser could not be started. Try again in a minute.",
+      "code": "busy"
+    },
+    {
+      "type": "error",
+      "message": "A live browser could not be started. Try again in a minute.",
+      "code": "busy"
+    },
+    {
+      "type": "done",
+      "elapsedMs": 4217
+    }
+  ],
+  "ended": "2026-12-05T15:11:51.826Z"
+}
