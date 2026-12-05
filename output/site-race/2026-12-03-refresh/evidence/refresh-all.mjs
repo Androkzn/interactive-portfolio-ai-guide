@@ -22,7 +22,8 @@ let failures=[];
 try{failures=await read(path.join(evidence,'all-failures.json'));}catch(error){if(error.code!=='ENOENT')throw error;}
 
 async function audit(){
-  const metadata=await Promise.all((await fs.readdir(evidence)).filter(f=>f.endsWith('-metadata.json')).map(async f=>({file:f,...await read(path.join(evidence,f))})));
+  // A batch cut off mid-write leaves an empty or partial metadata file: skip it, never stop the run.
+  const metadata=(await Promise.all((await fs.readdir(evidence)).filter(f=>f.endsWith('-metadata.json')).map(async f=>{try{return{file:f,...await read(path.join(evidence,f))};}catch{return null;}}))).filter(Boolean);
   const files=(await fs.readdir(dir)).filter(f=>/^\d+-(home|catalogue|model)-(mobile|desktop)\.json$/.test(f)).sort();
   const valid=[],invalid=[];
   for(const file of files){
