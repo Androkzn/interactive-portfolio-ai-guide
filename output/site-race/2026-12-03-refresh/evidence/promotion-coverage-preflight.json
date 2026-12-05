@@ -1,0 +1,164 @@
+{
+  "checkedAt": "2026-12-03T23:26:18.505Z",
+  "worktree": "/tmp/portfolio-race-release-20261203",
+  "proof": {
+    "checkedAt": "2026-12-03T23:26:18.502Z",
+    "compiled": [
+      {
+        "file": "1mq2btilp5uet.js",
+        "sha256": "8eac9c850a15a8a01621930c807f0c22a238ff9a4cb2fcb2a05bfb25d20d38b5"
+      },
+      {
+        "file": "2skl02rfht637.js",
+        "sha256": "7ca7ee9d684816c403e263ceaa62d520483bb23905c233ac99a77481ee7f3b77"
+      }
+    ],
+    "expectedModelLcp": [
+      {
+        "lane": "a",
+        "value": ">10s"
+      },
+      {
+        "lane": "b",
+        "value": "0.990s"
+      },
+      {
+        "lane": "c",
+        "value": "0.658s"
+      }
+    ],
+    "narrative": "In the current home/mobile medians, Next.js transferred 163 KB of JavaScript versus 107 KB for optimized Astro.",
+    "readerHashes": {
+      "components/site-race/performance-lab-teaser.tsx": "44a70b99f3e4e18f6e14ffd886c3e6a360097d678de89588c9d8a266f9befd55",
+      "components/site-race/race-motion.tsx": "0658e3e64c7c9841359fa5a22184a30b65b7dc86c49c758419de3d196f0a1b70",
+      "components/site-race/results.tsx": "9072e87650d1d38d031a3b392ee4e8f08c098f4345e219aa2e50a39bc50e96a4",
+      "components/site-race/case-study/challenge.tsx": "f75e555d0100a4350998b12d8c9d96dd0c61b8c91da26b00c1678401dde34ec6",
+      "lib/site-race/results.ts": "fa393ea597f3d22990ac0e0d8107bcc5ab990543ee7c4fc74a24ad406beb484f",
+      "lib/site-race/case-study.ts": "644beb4bf7ba8960356a2aff740f6348a041ed769f3b244797b9ef905608bda5",
+      "app/lab/site-race/page.tsx": "64d90e9f6112a52c2a96482aa3e7a82e808eeeb20af06aa933ed7a0e3959c300"
+    },
+    "cells": {
+      "home/mobile": {
+        "races": 10,
+        "measuredOn": "2026-12-01",
+        "metrics": [
+          "lcp",
+          "load",
+          "tbt",
+          "totalKb",
+          "fullPageKb",
+          "imageKb",
+          "jsKb",
+          "repeatLcp",
+          "repeatKb",
+          "repeatRequests",
+          "tap:pumps:content",
+          "tap:pumps:image",
+          "tap:pumps:kb",
+          "tap:hr40-5rz:content",
+          "tap:hr40-5rz:image",
+          "tap:hr40-5rz:kb"
+        ]
+      },
+      "catalogue/mobile": {
+        "races": 10,
+        "measuredOn": "2026-12-01",
+        "metrics": [
+          "lcp",
+          "load",
+          "tbt",
+          "totalKb",
+          "fullPageKb",
+          "imageKb",
+          "jsKb",
+          "repeatLcp",
+          "repeatKb",
+          "repeatRequests",
+          "tap:hr40-5rz:content",
+          "tap:hr40-5rz:image",
+          "tap:hr40-5rz:kb"
+        ]
+      },
+      "model/mobile": {
+        "races": 10,
+        "measuredOn": "2026-12-03",
+        "metrics": [
+          "lcp",
+          "load",
+          "tbt",
+          "totalKb",
+          "fullPageKb",
+          "imageKb",
+          "jsKb",
+          "repeatLcp",
+          "repeatKb",
+          "repeatRequests",
+          "tap:hr21-4zr:content",
+          "tap:hr21-4zr:image",
+          "tap:hr21-4zr:kb"
+        ]
+      },
+      "home/desktop": {
+        "races": 4,
+        "measuredOn": "2026-12-01",
+        "metrics": [
+          "lcp",
+          "load",
+          "tbt",
+          "totalKb",
+          "fullPageKb",
+          "imageKb",
+          "jsKb",
+          "repeatLcp",
+          "repeatKb",
+          "repeatRequests",
+          "tap:pumps:content",
+          "tap:pumps:image",
+          "tap:pumps:kb",
+          "tap:hr40-5rz:content",
+          "tap:hr40-5rz:image",
+          "tap:hr40-5rz:kb"
+        ]
+      },
+      "catalogue/desktop": {
+        "races": 4,
+        "measuredOn": "2026-12-01",
+        "metrics": [
+          "lcp",
+          "load",
+          "tbt",
+          "totalKb",
+          "fullPageKb",
+          "imageKb",
+          "jsKb",
+          "repeatLcp",
+          "repeatKb",
+          "repeatRequests",
+          "tap:hr40-5rz:content",
+          "tap:hr40-5rz:image",
+          "tap:hr40-5rz:kb"
+        ]
+      },
+      "model/desktop": {
+        "races": 4,
+        "measuredOn": "2026-12-01",
+        "metrics": [
+          "lcp",
+          "load",
+          "tbt",
+          "totalKb",
+          "fullPageKb",
+          "imageKb",
+          "jsKb",
+          "repeatLcp",
+          "repeatKb",
+          "repeatRequests",
+          "tap:hr21-4zr:content",
+          "tap:hr21-4zr:image",
+          "tap:hr21-4zr:kb"
+        ]
+      }
+    }
+  },
+  "syncChecks": "passed"
+}

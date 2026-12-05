@@ -1,0 +1,36 @@
+{
+  "sourceSha": "627b7744db044d1aa63d60b64090a01872b558c4",
+  "verifiedAt": "2026-12-03T23:14:31.901Z",
+  "origins": [
+    {
+      "origin": "https://1102cabd.interactive-portfolio-ai-guide.pages.dev",
+      "checks": [
+        {
+          "url": "/",
+          "status": 200,
+          "verifiedAssets": 14
+        },
+        {
+          "url": "/lab/site-race/",
+          "status": 200,
+          "verifiedAssets": 13
+        }
+      ]
+    },
+    {
+      "origin": "https://interactive-portfolio-ai-guide.pages.dev",
+      "checks": [
+        {
+          "url": "/",
+          "status": 200,
+          "verifiedAssets": 14
+        },
+        {
+          "url": "/lab/site-race/",
+          "status": 200,
+          "verifiedAssets": 13
+        }
+      ]
+    }
+  ]
+}

@@ -181,18 +181,25 @@ try{
   await atomic(path.join(evidence,'all-runner.pid.json'),{pid:process.pid,startedAt:state.startedAt,waitFor:process.argv.slice(2).map(Number)});
   while(process.argv.slice(2).map(Number).some(alive)){await progress();await sleep(15000);}
   await archiveInvalid();
-  for(const cell of cells){
-    const [page,profile]=cell.split('/');
-    let attempts=0;
-    for(;;){
+  // Fill untouched cells first, then rotate incomplete cells between retry rounds.
+  // A transient warm-up failure must not monopolize the remaining benchmark queue.
+  const schedulingOrder=['model/mobile','home/mobile','model/desktop','home/desktop','catalogue/desktop','catalogue/mobile'];
+  const attemptsByCell=Object.fromEntries(cells.map(cell=>[cell,0]));
+  let modelHandedOff=false;
+  while((await audit()).valid.length<60){
+    for(const cell of schedulingOrder){
+      const [page,profile]=cell.split('/');
       const a=await audit(), present=new Set(a.valid.filter(r=>r.cell===cell).map(r=>Number(r.file.split('-')[0])));
       const missing=Array.from({length:10},(_,i)=>i+1).filter(i=>!present.has(i));
-      if(!missing.length)break;
-      if(++attempts>30)throw Error('Too many failed attempts in '+cell+'; preserved progress for restart');
-      await executeBatch(page,profile,missing.length===10?missing:[missing[0]]);
+      if(missing.length){
+        if(++attemptsByCell[cell]>30)throw Error('Too many failed attempts in '+cell+'; preserved progress for restart');
+        state.attemptsByCell=attemptsByCell;
+        await executeBatch(page,profile,missing.length===10?missing:[missing[0]]);
+      }
+      const current=await progress();
+      if(cell==='model/mobile'&&current.counts[cell]===10&&!modelHandedOff){await handoffModel();modelHandedOff=true;}
+      if(current.counts[cell]===10)log('Completed '+cell+'; '+current.valid.length+'/60');
     }
-    if(cell==='model/mobile')await handoffModel();
-    log('Completed '+cell+'; '+(await progress()).valid.length+'/60');
   }
   await aggregate();
 }catch(error){log('STOPPED: '+error.stack);await progress({phase:'needs-attention',error:error.message});process.exitCode=1;}

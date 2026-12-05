@@ -13,27 +13,27 @@
 export const SOURCES = {
   psiBaseline: {
     label: "PageSpeed baseline",
-    detail: "content/reports/pagespeed/2026-11-27-baseline.md · Lighthouse 13.6.0 on pagespeed.web.dev, emulated Moto G Power, slow 4G · build 186226d",
+    detail: "Baseline report · Lighthouse 13.6.0 on pagespeed.web.dev, emulated Moto G Power, slow 4G · build 186226d",
   },
   psiBreakdown: {
     label: "PageSpeed baseline, LCP breakdown",
-    detail: "content/reports/pagespeed/2026-11-27-baseline.md, “LCP breakdown (home, mobile)” (added in 8575b02) · the report's LCP-breakdown insight, from the trace of the actual page load",
+    detail: "Baseline report, “LCP breakdown (home, mobile)” (added in 8575b02) · the report's LCP-breakdown insight, from the trace of the actual page load",
   },
   psiRound1: {
     label: "PageSpeed, round 1",
-    detail: "content/reports/pagespeed/2026-11-27-after-optimization.md · same setup as the baseline · build de014dc",
+    detail: "After-optimization report · same setup as the baseline · build de014dc",
   },
   psiRound2: {
     label: "Lighthouse, round 2",
-    detail: "content/reports/pagespeed/2026-11-27-after-optimization.md, “Round 2” · Lighthouse 13.6.0 run locally against the live site with PageSpeed's mobile preset · build c0f4a79",
+    detail: "After-optimization report, “Round 2” · Lighthouse 13.6.0 run locally against the live site with PageSpeed's mobile preset · build c0f4a79",
   },
   perfBefore: {
     label: "perf-report, before",
-    detail: "content/reports/performance/2026-11-27_0948/metrics.json · scripts/perf-report.mjs, mobile 4× CPU + slow 4G · build a5a0025",
+    detail: "Baseline metrics.json · scripts/perf-report.mjs, mobile 4× CPU + slow 4G · build a5a0025",
   },
   perfAfter: {
     label: "perf-report, after round 1",
-    detail: "content/reports/performance/2026-11-27_1030/metrics.json and history.json · same script and profile · build de014dc",
+    detail: "Round-1 metrics.json and history.json · same script and profile · build de014dc",
   },
   renderFiles: {
     label: "Render files",

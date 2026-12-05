@@ -115,7 +115,7 @@
 
   .withScene > .scene {
     grid-column: 2;
-    justify-self: end;
+    justify-self: center;
     width: min(100%, var(--hero-scene-width));
   }
 
@@ -126,9 +126,9 @@
 
   .root > .logos {
     grid-column: 1;
-    justify-self: end;
+    justify-self: center;
     width: min(calc(100% - var(--hero-scene-end)), var(--hero-scene-width));
-    margin-inline-end: var(--hero-scene-end);
+    margin-inline: auto;
   }
 }
 

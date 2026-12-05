@@ -43,5 +43,203 @@
       "a: warm-up incomplete"
     ],
     "archived": "1796339173019-08-home-mobile.json"
+  },
+  {
+    "file": "01-catalogue-mobile.json",
+    "reasons": [
+      "c: warm-up incomplete"
+    ],
+    "archived": "1796340103624-01-catalogue-mobile.json"
+  },
+  {
+    "file": "03-catalogue-mobile.json",
+    "reasons": [
+      "b: warm-up incomplete"
+    ],
+    "archived": "1796340103624-03-catalogue-mobile.json"
+  },
+  {
+    "file": "04-catalogue-mobile.json",
+    "reasons": [
+      "The browser could not load this page.",
+      "a: missing result",
+      "c: warm-up incomplete"
+    ],
+    "archived": "1796340103624-04-catalogue-mobile.json"
+  },
+  {
+    "file": "05-catalogue-mobile.json",
+    "reasons": [
+      "c: warm-up incomplete"
+    ],
+    "archived": "1796340103624-05-catalogue-mobile.json"
+  },
+  {
+    "file": "06-catalogue-mobile.json",
+    "reasons": [
+      "c: warm-up incomplete"
+    ],
+    "archived": "1796340103624-06-catalogue-mobile.json"
+  },
+  {
+    "file": "01-model-desktop.json",
+    "reasons": [
+      "c: warm-up incomplete"
+    ],
+    "archived": "1796341391722-01-model-desktop.json"
+  },
+  {
+    "file": "02-model-desktop.json",
+    "reasons": [
+      "c: warm-up incomplete"
+    ],
+    "archived": "1796341391723-02-model-desktop.json"
+  },
+  {
+    "file": "05-model-desktop.json",
+    "reasons": [
+      "The browser could not load this page.",
+      "a: missing result"
+    ],
+    "archived": "1796341391723-05-model-desktop.json"
+  },
+  {
+    "file": "07-model-desktop.json",
+    "reasons": [
+      "The browser could not load this page.",
+      "a: warm-up incomplete",
+      "c: missing result"
+    ],
+    "archived": "1796341391723-07-model-desktop.json"
+  },
+  {
+    "file": "09-model-desktop.json",
+    "reasons": [
+      "The browser could not load this page.",
+      "b: warm-up incomplete",
+      "c: missing result"
+    ],
+    "archived": "1796341391723-09-model-desktop.json"
+  },
+  {
+    "file": "10-model-desktop.json",
+    "reasons": [
+      "The browser could not load this page.",
+      "a: missing result",
+      "b: warm-up incomplete"
+    ],
+    "archived": "1796341391723-10-model-desktop.json"
+  },
+  {
+    "file": "01-home-desktop.json",
+    "reasons": [
+      "The browser could not load this page.",
+      "c: missing result"
+    ],
+    "archived": "1796342103714-01-home-desktop.json"
+  },
+  {
+    "file": "03-home-desktop.json",
+    "reasons": [
+      "The browser could not load this page.",
+      "b: missing result"
+    ],
+    "archived": "1796342103715-03-home-desktop.json"
+  },
+  {
+    "file": "10-home-desktop.json",
+    "reasons": [
+      "c: warm-up incomplete"
+    ],
+    "archived": "1796342103715-10-home-desktop.json"
+  },
+  {
+    "file": "02-catalogue-desktop.json",
+    "reasons": [
+      "c: warm-up incomplete"
+    ],
+    "archived": "1796342994985-02-catalogue-desktop.json"
+  },
+  {
+    "file": "07-catalogue-desktop.json",
+    "reasons": [
+      "a: warm-up incomplete"
+    ],
+    "archived": "1796342994986-07-catalogue-desktop.json"
+  },
+  {
+    "file": "08-catalogue-desktop.json",
+    "reasons": [
+      "b: warm-up incomplete",
+      "c: warm-up incomplete"
+    ],
+    "archived": "1796342994986-08-catalogue-desktop.json"
+  },
+  {
+    "file": "09-catalogue-desktop.json",
+    "reasons": [
+      "The browser could not load this page.",
+      "b: missing result"
+    ],
+    "archived": "1796342994986-09-catalogue-desktop.json"
+  },
+  {
+    "file": "10-catalogue-desktop.json",
+    "reasons": [
+      "a: warm-up incomplete"
+    ],
+    "archived": "1796342994986-10-catalogue-desktop.json"
+  },
+  {
+    "file": "01-model-desktop.json",
+    "reasons": [
+      "b: warm-up incomplete"
+    ],
+    "archived": "1796343195389-01-model-desktop.json"
+  },
+  {
+    "file": "02-catalogue-desktop.json",
+    "reasons": [
+      "b: warm-up incomplete"
+    ],
+    "archived": "1796343407263-02-catalogue-desktop.json"
+  },
+  {
+    "file": "03-catalogue-mobile.json",
+    "reasons": [
+      "The browser could not load this page.",
+      "a: missing result",
+      "b: warm-up incomplete"
+    ],
+    "archived": "1796343591142-03-catalogue-mobile.json"
+  },
+  {
+    "file": "01-model-desktop.json",
+    "reasons": [
+      "a: warm-up incomplete"
+    ],
+    "archived": "1796343803463-01-model-desktop.json"
+  },
+  {
+    "file": "03-home-desktop.json",
+    "reasons": [
+      "a: warm-up incomplete"
+    ],
+    "archived": "1796343900115-03-home-desktop.json"
+  },
+  {
+    "file": "03-catalogue-mobile.json",
+    "reasons": [
+      "a: warm-up incomplete"
+    ],
+    "archived": "1796344159955-03-catalogue-mobile.json"
+  },
+  {
+    "file": "01-model-desktop.json",
+    "reasons": [
+      "a: warm-up incomplete",
+      "b: warm-up incomplete"
+    ],
+    "archived": "1796344356381-01-model-desktop.json"
   }
 ]

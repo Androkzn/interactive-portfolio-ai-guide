@@ -6,16 +6,20 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spawn, execFileSync } from 'node:child_process';
+import { scope, verifyFreshNumbers, syncVerifiedLocalExport } from './promotion-coverage.mjs';
+import { validateCompletedCohorts, preparePartialCohort } from './partial-cohort.mjs';
 
 const evidence=path.dirname(fileURLToPath(import.meta.url));
 const raw=path.dirname(evidence);
 const root=path.resolve(evidence,'../../../..');
-const out=path.join(evidence,'promotion');
+const out=process.env.PROMOTION_OUTPUT??path.join(evidence,'promotion');
 const releaseFile=path.join(evidence,'promotion-release.json');
 const stateFile=path.join(evidence,'promotion-state.json');
 const dataFiles=['lib/site-race/results-data.json','lib/site-race/loading-dynamics-data.json'];
 const cells=['home/mobile','catalogue/mobile','model/mobile','home/desktop','catalogue/desktop','model/desktop'];
-const presets=['astro','astro-optimized','next'];
+const selectedCells=process.env.INCREMENTAL_CELLS?JSON.parse(process.env.INCREMENTAL_CELLS):cells;
+if(!selectedCells.length||selectedCells.some(c=>!cells.includes(c))||!selectedCells.includes('model/mobile'))throw Error('Invalid promotion cohort selection');
+const isFinal=selectedCells.length===6;
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const json=async file=>JSON.parse(await fs.readFile(file,'utf8'));
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
@@ -61,43 +65,12 @@ async function assertRelease(){
   if(!validRelease(current)||releaseKey(current)!==gateKey)throw Error('Main changed or revoked the release gate; no further publication actions taken');
 }
 async function validateRaw(){
-  const files=(await fs.readdir(raw)).filter(f=>/^\d+-(home|catalogue|model)-(mobile|desktop)\.json$/.test(f)).sort();
-  if(files.length!==60)throw Error('Expected exactly 60 root-level race files');
-  const metadata=await Promise.all((await fs.readdir(evidence)).filter(f=>f.endsWith('-metadata.json')).map(async f=>({file:f,...await json(path.join(evidence,f))})));
-  const counts=Object.fromEntries(cells.map(c=>[c,0])), dates={}, reports=[];
-  for(const file of files){
-    const r=await json(path.join(raw,file)),cell=r.page+'/'+r.profile;
-    if(!(cell in counts)||r.error||r.errors?.length||!(r.elapsedMs>0))throw Error('Invalid race '+file);
-    if(JSON.stringify(Object.values(r.lanes??{}).sort())!==JSON.stringify([...presets].sort())||Object.keys(r.results??{}).length!==3)throw Error('Incomplete lanes '+file);
-    const stat=await fs.stat(path.join(raw,file));
-    const matches=metadata.filter(m=>m.events?.some(e=>e.type==='done'&&e.elapsedMs===r.elapsedMs)&&Math.abs(Date.parse(m.ended)-stat.mtimeMs)<10000);
-    if(matches.length!==1)throw Error('Missing unique protocol evidence '+file);
-    const meta=matches[0],start=meta.events.find(e=>e.type==='start'),done=meta.events.find(e=>e.type==='done');
-    if(meta.captureError||start?.protocol!=='site-race/3'||start.capMs!==10000||start.page!==r.page||start.profile!==r.profile)throw Error('Protocol mismatch '+file);
-    if(!done?.reportId)throw Error('Missing report ID '+file);
-    if(['firstPageMs','repeatMs','tapMs'].some(key=>start.caps?.[key]!==10000))throw Error('Mixed caps '+file);
-    if(r.profile==='mobile'){
-      if(start.link?.downMbps!==1.6||start.link?.rttMs!==150||!start.profileLabel.includes('4× CPU slowdown'))throw Error('Mobile profile mismatch '+file);
-    }else if(start.link!==null||!start.profileLabel.includes('no throttling'))throw Error('Desktop profile mismatch '+file);
-    for(const lane of ['a','b','c']){
-      const m=r.results[lane],expected=r.profile==='mobile'?[390,844]:[1440,900];
-      if(m.measure!=='v4'||m.capMs!==10000||m.status!==200||!m.fullPage?.loaded||r.phases[lane]?.at(-1)!=='done')throw Error('Invalid lane '+file+'/'+lane);
-      if(!(Number.isFinite(m.timing.lcp)||(m.timing.lcp===null&&m.capped)))throw Error('Missing LCP '+file+'/'+lane);
-      if(m.timing.lcp!==null&&(m.timing.lcp<0||m.timing.lcp>10000))throw Error('LCP outside declared observation cap '+file+'/'+lane);
-      if(m.lcpDetail?.viewport&&(m.lcpDetail.viewport.width!==expected[0]||m.lcpDetail.viewport.height!==expected[1]))throw Error('Viewport mismatch '+file+'/'+lane);
-      if(start.lanes[lane]?.preset!==r.lanes[lane]||!meta.events.some(e=>e.type==='result'&&e.lane===lane&&e.partial===null&&e.measure==='v4'))throw Error('Final result mismatch '+file+'/'+lane);
-    }
-    counts[cell]++;
-    const date=meta.ended.slice(0,10);dates[cell]=dates[cell]&&dates[cell]>date?dates[cell]:date;
-    reports.push({file,cell,reportId:done.reportId,metadata:meta.file});
-  }
-  if(Object.values(counts).some(n=>n!==10))throw Error('Every cell must have exactly ten valid races');
-  const proof={counts,dates,files,reports,capMs:10000,protocol:'site-race/3',measure:'v4'};
+  const proof=await validateCompletedCohorts(raw,evidence,selectedCells);
   await atomic(path.join(out,'cohort-validation.json'),proof);
   return proof;
 }
 function assertCohort(summary,dynamics,proof){
-  if(summary.capMs!==10000||Object.keys(summary.cells).length!==6||cells.some(c=>summary.cells[c]?.races!==10))throw Error('Summary count/cap mismatch');
+  if(summary.capMs!==10000||Object.keys(summary.cells).length!==6||selectedCells.some(c=>summary.cells[c]?.races!==10))throw Error('Summary count/cap mismatch');
   if(dynamics.races!==10||dynamics.capMs!==10000||dynamics.page!=='model'||dynamics.profile!=='mobile')throw Error('Dynamics count/profile/cap mismatch');
   const expected=proof.files.filter(f=>f.endsWith('-model-mobile.json')).sort();
   if(JSON.stringify([...dynamics.sources].sort())!==JSON.stringify(expected))throw Error('Different dynamics cohort');
@@ -107,7 +80,10 @@ function assertCohort(summary,dynamics,proof){
   }
 }
 async function trackedSnapshot(){
-  const names=git(['diff','--name-only','HEAD','--']).split('\n').filter(Boolean).filter(f=>!dataFiles.includes(f));
+  // Runtime evidence is now tracked by another workflow and changes continuously.
+  // The reviewed commit may touch only dataFiles, so Git preserves output/ during
+  // the fast-forward; don't compare our own heartbeat/log writes as application WIP.
+  const names=git(['diff','--name-only','HEAD','--']).split('\n').filter(Boolean).filter(f=>!dataFiles.includes(f)&&!f.startsWith('output/'));
   return Object.fromEntries(await Promise.all(names.map(async file=>[file,hash(await fs.readFile(path.join(root,file)).catch(()=>Buffer.from('deleted')))])));
 }
 async function verifySite(base,directory,strictData=false){
@@ -175,24 +151,25 @@ try{
     const fd=await fs.open(lock,'wx');await fd.writeFile(JSON.stringify({pid:process.pid}));await fd.close();lockOwned=true;
   }
   await save('waiting-for-measurements-and-release');
+  await atomic(path.join(evidence,'promotion-scope.json'),scope);
   for(;;){
     const benchmark=await json(path.join(evidence,'all-progress.json'));
     const control=await json(releaseFile);
     Object.assign(state,{benchmarkValid:benchmark.valid,benchmarkPhase:benchmark.phase,releaseGranted:validRelease(control),heartbeatAt:new Date().toISOString()});
     await atomic(stateFile,state);
     if(benchmark.phase==='needs-attention')throw Error('Benchmark needs attention: '+benchmark.error);
-    if(benchmark.phase==='complete-awaiting-main-coordination'&&benchmark.valid===60&&validRelease(control)){release=control;gateKey=releaseKey(control);break;}
+    if(selectedCells.every(cell=>benchmark.counts?.[cell]===10)&&(!isFinal||benchmark.phase==='complete-awaiting-main-coordination')&&validRelease(control)){release=control;gateKey=releaseKey(control);break;}
     await sleep(15000);
   }
   await save('validating-complete-cohort');
   const proof=await validateRaw();
   const baseSha=git(['rev-parse','refs/heads/main']);
   git(['merge-base','--is-ancestor',release.verifiedSourceSha,baseSha]);
+  git(['merge-base','--is-ancestor','4c8ed0e8b973ebcd632232a694e93f1080ad8f42',baseSha]);
   if(git(['symbolic-ref','--short','HEAD'])!=='main')throw Error('Main workspace changed branches; coordinate before promotion');
   await assertRelease();
-  rollbackDirectory=path.join(out,'rollback-export');
+  rollbackDirectory=path.join(out,'rollback-export-'+Date.now());
   await fs.access(path.join(release.verifiedExportDirectory,'index.html'));
-  await fs.rm(rollbackDirectory,{recursive:true,force:true});
   await fs.cp(release.verifiedExportDirectory,rollbackDirectory,{recursive:true});
   const rollbackProof=await verifyWithRetry(release.verifiedDeploymentUrl.replace(/\/$/,''),rollbackDirectory,false);
   await atomic(path.join(out,'rollback-verification.json'),rollbackProof);
@@ -201,12 +178,14 @@ try{
   await command('create-isolated-worktree','git',['worktree','add','-b',branch,worktree,baseSha]);
   await save('isolated-worktree-ready',{baseSha,worktree,branch,release,counts:proof.counts});
   // Regenerate both deliverables using the latest committed main's builders.
-  await command('aggregate-summary',process.execPath,['scripts/site-race/build-results.mjs',raw,dataFiles[0]],worktree);
-  await command('regenerate-dynamics',process.execPath,['scripts/site-race/build-loading-dynamics.mjs',raw,dataFiles[1]],worktree);
-  const summary=await json(path.join(worktree,dataFiles[0])),dynamics=await json(path.join(worktree,dataFiles[1]));
+  const prepared=await preparePartialCohort({root,raw,evidence,selectedCells,baseSha,directory:path.join(out,'preparation')});
+  const summary=prepared.merged;
+  await atomic(path.join(worktree,dataFiles[0]),summary);
+  // The model animation always uses its exact completed ten-run model cohort.
+  await command('regenerate-dynamics',process.execPath,['scripts/site-race/build-loading-dynamics.mjs',prepared.cohort,dataFiles[1]],worktree);
+  const dynamics=await json(path.join(worktree,dataFiles[1]));
   assertCohort(summary,dynamics,proof);
-  for(const cell of cells)summary.cells[cell].measuredOn=proof.dates[cell];
-  summary.measuredOn=Object.values(proof.dates).sort().at(-1);
+  for(const cell of selectedCells)summary.cells[cell].measuredOn=proof.dates[cell];
   dynamics.measuredOn=proof.dates['model/mobile'];
   await atomic(path.join(worktree,dataFiles[0]),summary);
   await atomic(path.join(worktree,dataFiles[1]),dynamics);
@@ -218,6 +197,8 @@ try{
   await command('tests','npm',['test'],worktree);
   await command('build','npm',['run','build'],worktree);
   await command('static-export','npm',['run','test:static-export'],worktree);
+  await save('checking-all-current-numbers');
+  await atomic(path.join(out,'all-current-numbers-verification.json'),await verifyFreshNumbers(worktree,summary));
   const changes=git(['diff','--name-only','HEAD'],worktree).split('\n').filter(Boolean);
   if(changes.some(file=>!dataFiles.includes(file)))throw Error('Unexpected tracked build changes: '+changes.join(', '));
   const untracked=git(['ls-files','--others','--exclude-standard'],worktree);
@@ -228,7 +209,7 @@ try{
   let commitSha=baseSha;
   if(changes.length){
     await command('stage-only-data','git',['add','--',...dataFiles],worktree);
-    await command('commit-only-data','git',['commit','-m','chore: refresh all performance benchmarks from 60 live races'],worktree);
+    await command('commit-only-data','git',['commit','-m',isFinal?'chore: complete all 60 fresh performance benchmark races':'chore: publish completed performance benchmark cohorts'],worktree);
     commitSha=git(['rev-parse','HEAD'],worktree);
     const committed=git(['diff-tree','--no-commit-id','--name-only','-r',commitSha],worktree).split('\n').filter(Boolean);
     if(committed.some(file=>!dataFiles.includes(file)))throw Error('Commit includes a file outside the two authorized data files');
@@ -242,7 +223,7 @@ try{
   if(JSON.stringify(beforeWip)!==JSON.stringify(afterWip))throw Error('Unrelated WIP changed during merge; inspect before deployment');
   if(git(['rev-parse','refs/heads/main'])!==commitSha)throw Error('Main advanced before deployment');
   await assertRelease();
-  const deploymentUrl=await deploy(path.join(worktree,'out'),commitSha,'deploy','Refresh 60 live benchmark races');
+  const deploymentUrl=await deploy(path.join(worktree,'out'),commitSha,'deploy',isFinal?'Refresh all 60 live benchmark races':'Refresh completed ten-run benchmark cohorts');
   await save('deployed-awaiting-http-verification',{deploymentUrl,alias:release.alias});
   try{
     const immutable=await verifyWithRetry(deploymentUrl,path.join(worktree,'out'),true);
@@ -254,8 +235,15 @@ try{
     await save('rolled-back',{verificationError:error.message,rollbackUrl});
     throw Error('New deployment failed verification and was rolled back: '+error.message);
   }
-  await save('complete',{completedAt:new Date().toISOString(),valid:60,counts:proof.counts,commitSha,deploymentUrl,alias:release.alias,comparisonPath:raw+'-all-comparison.json'});
-  await fs.writeFile(path.join(out,'handoff.md'),'# Full benchmark published\n\n60 valid three-lane races; 10 per cell.\n\nCommit: '+commitSha+'\n\nDeployment: '+deploymentUrl+'\n\nProduction: '+release.alias+'\n\nAll tests, typecheck, static build and static verification passed. Live HTML bundle markers and compiled six-cell data bundle hashes match the isolated export. Unrelated technical-challenge WIP was preserved.\n\nFull metric comparison: '+raw+'-all-comparison.json\n');
+  await save('syncing-verified-local-export');
+  if(git(['rev-parse','refs/heads/main'])!==commitSha)throw Error('Main advanced after deployment; coordinate local export synchronization');
+  if(git(['ls-files','out']))throw Error('Local out contains tracked files; coordinate before replacing build output');
+  const localSync=await syncVerifiedLocalExport(path.join(worktree,'out'),path.join(root,'out'));
+  await atomic(path.join(out,'local-export-sync.json'),localSync);
+  const localHttp=await verifyWithRetry('http://localhost:3000',path.join(worktree,'out'),true);
+  await atomic(path.join(out,'localhost-verification.json'),localHttp);
+  await save(isFinal?'complete':'published-incremental',{completedAt:new Date().toISOString(),valid:selectedCells.length*10,selectedCells,changedCells:prepared.changedCells,counts:proof.counts,commitSha,deploymentUrl,alias:release.alias,comparisonPath:raw+'-all-comparison.json'});
+  await fs.writeFile(path.join(out,'handoff.md'),'# Benchmark cohorts published\n\n'+selectedCells.length*10+' valid three-lane races; 10 per completed cell. Remaining published cells preserved.\n\nCommit: '+commitSha+'\n\nDeployment: '+deploymentUrl+'\n\nProduction: '+release.alias+'\n\nAll tests, typecheck, static build and static verification passed. All current metrics, dates, hero LCP/percentage and story JavaScript figures verified against fresh cohorts; historical figures preserved. Live HTML bundle markers and compiled six-cell data bundle hashes match the isolated export. Unrelated WIP was preserved. Local out synchronized from the verified release assets first, HTML last, and localhost:3000 verified.\n\nFull metric comparison: '+raw+'-all-comparison.json\n');
 }catch(error){
   await save(state.phase==='rolled-back'?'rolled-back':'needs-attention',{error:error.stack});
   process.exitCode=1;

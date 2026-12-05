@@ -1,0 +1,255 @@
+{
+  "began": "2026-12-04T00:17:18.397Z",
+  "url": "https://site-race-api.a-tekhtelev.workers.dev/race?a=next&b=astro&c=astro-optimized&page=catalogue&profile=mobile",
+  "status": 200,
+  "cooldownMs": 0,
+  "events": [
+    {
+      "type": "start",
+      "protocol": "site-race/3",
+      "raceId": "3b71208c-7bbe-4d11-bcd1-f41bbd2b0b69",
+      "profile": "mobile",
+      "profileLabel": "Mobile · slow 4G (1.6 Mbps, 150 ms) · 4× CPU slowdown",
+      "page": "catalogue",
+      "capMs": 10000,
+      "caps": {
+        "firstPageMs": 10000,
+        "repeatMs": 10000,
+        "tapMs": 10000
+      },
+      "link": {
+        "downMbps": 1.6,
+        "rttMs": 150
+      },
+      "lanes": {
+        "a": {
+          "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/pumps/",
+          "label": "Next.js",
+          "stack": "Next.js 16 · same pages, must match B",
+          "preset": "next",
+          "own": true
+        },
+        "b": {
+          "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/pumps/",
+          "label": "Astro original",
+          "stack": "Astro · as first shipped",
+          "preset": "astro",
+          "own": true
+        },
+        "c": {
+          "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/pumps/",
+          "label": "Astro optimized",
+          "stack": "Astro · diagnosed and fixed",
+          "preset": "astro-optimized",
+          "own": true
+        }
+      }
+    },
+    {
+      "type": "phase",
+      "lane": "a",
+      "phase": "launching"
+    },
+    {
+      "type": "phase",
+      "lane": "b",
+      "phase": "launching"
+    },
+    {
+      "type": "phase",
+      "lane": "c",
+      "phase": "launching"
+    },
+    {
+      "type": "phase",
+      "lane": "a",
+      "phase": "warming",
+      "detail": "Warm-up visit at full speed"
+    },
+    {
+      "type": "phase",
+      "lane": "b",
+      "phase": "warming",
+      "detail": "Warm-up visit at full speed"
+    },
+    {
+      "type": "phase",
+      "lane": "c",
+      "phase": "warming",
+      "detail": "Warm-up visit at full speed"
+    },
+    {
+      "type": "warmup",
+      "lane": "c",
+      "fullPage": {
+        "kb": 188.1,
+        "requests": 15,
+        "loaded": true
+      }
+    },
+    {
+      "type": "phase",
+      "lane": "c",
+      "phase": "launching",
+      "detail": "Ready — waiting for the other browsers"
+    },
+    {
+      "type": "phase",
+      "lane": "c",
+      "phase": "loading"
+    },
+    {
+      "type": "phase",
+      "lane": "c",
+      "phase": "settling"
+    },
+    {
+      "type": "warmup",
+      "lane": "b",
+      "fullPage": {
+        "kb": 0,
+        "requests": 1,
+        "loaded": false
+      }
+    },
+    {
+      "type": "phase",
+      "lane": "b",
+      "phase": "launching",
+      "detail": "Ready — waiting for the other browsers"
+    },
+    {
+      "type": "phase",
+      "lane": "b",
+      "phase": "loading"
+    },
+    {
+      "type": "phase",
+      "lane": "c",
+      "phase": "inspecting"
+    },
+    {
+      "type": "result",
+      "lane": "c",
+      "partial": "first-page",
+      "measure": "v4",
+      "capMs": 10000
+    },
+    {
+      "type": "phase",
+      "lane": "c",
+      "phase": "revisiting"
+    },
+    {
+      "type": "phase",
+      "lane": "c",
+      "phase": "navigating"
+    },
+    {
+      "type": "result",
+      "lane": "c",
+      "partial": "visit",
+      "measure": "v4",
+      "capMs": 10000
+    },
+    {
+      "type": "result",
+      "lane": "c",
+      "partial": "visit",
+      "measure": "v4",
+      "capMs": 10000
+    },
+    {
+      "type": "result",
+      "lane": "c",
+      "partial": null,
+      "measure": "v4",
+      "capMs": 10000
+    },
+    {
+      "type": "phase",
+      "lane": "c",
+      "phase": "done"
+    },
+    {
+      "type": "phase",
+      "lane": "b",
+      "phase": "settling",
+      "detail": "Still downloading at the 10 s cap",
+      "cap": "loading"
+    },
+    {
+      "type": "phase",
+      "lane": "b",
+      "phase": "inspecting"
+    },
+    {
+      "type": "result",
+      "lane": "b",
+      "partial": "first-page",
+      "measure": "v4",
+      "capMs": 10000
+    },
+    {
+      "type": "phase",
+      "lane": "b",
+      "phase": "revisiting"
+    },
+    {
+      "type": "warmup",
+      "lane": "a",
+      "fullPage": {
+        "kb": 0,
+        "requests": 1,
+        "loaded": false
+      }
+    },
+    {
+      "type": "phase",
+      "lane": "a",
+      "phase": "failed",
+      "detail": "The browser could not load this page."
+    },
+    {
+      "type": "error",
+      "lane": "a",
+      "message": "The browser could not load this page."
+    },
+    {
+      "type": "phase",
+      "lane": "b",
+      "phase": "navigating"
+    },
+    {
+      "type": "result",
+      "lane": "b",
+      "partial": "visit",
+      "measure": "v4",
+      "capMs": 10000
+    },
+    {
+      "type": "result",
+      "lane": "b",
+      "partial": "visit",
+      "measure": "v4",
+      "capMs": 10000
+    },
+    {
+      "type": "result",
+      "lane": "b",
+      "partial": null,
+      "measure": "v4",
+      "capMs": 10000
+    },
+    {
+      "type": "phase",
+      "lane": "b",
+      "phase": "done"
+    },
+    {
+      "type": "done",
+      "elapsedMs": 120962
+    }
+  ],
+  "ended": "2026-12-04T00:19:20.100Z"
+}

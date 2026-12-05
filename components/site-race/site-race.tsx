@@ -89,7 +89,6 @@ const clockText = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor
 /** Pages with a recorded race to fall back on when the live browsers are unavailable. */
 const RECORDED_PAGES: RacePageId[] = ["model", "home"];
 const recordingFor = (page: RacePageId, profile: RaceProfile) => `/lab/site-race/recorded-${profile}-${RECORDED_PAGES.includes(page) ? page : "model"}.ndjson`;
-const when = (iso: string) => new Date(iso).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" });
 /** Once the arena moves on from a race opened by link, a reload should not bring that race back. */
 function dropReportParam() {
   const url = new URL(window.location.href);
@@ -221,8 +220,8 @@ export function SiteRace({ page, profile, onPage, onProfile }: SiteRaceProps) {
   };
   // One line under the progress: who is through and who we are still waiting for, then the winner.
   const raceStatus = (() => {
-    if (state.source === "report" && state.recordedAt) return `Saved race from ${when(state.recordedAt)}`;
-    if (state.source === "replay" && state.recordedAt) return `Recorded race from ${when(state.recordedAt)}`;
+    if (state.source === "report") return "Saved race";
+    if (state.source === "replay") return "Recorded race";
     if (state.status === "finished" && result) {
       if (result.duels.length === 1) return `Race complete · ${duelLine(result.duels[0]).replace(/^a draw/, "A draw")}`;
       return `Race complete · ${result.duels.map((d) => `${matchupKicker(d, identity)}: ${duelLine(d)}`).join(" · ")}`;

@@ -1,11 +1,11 @@
 {
-  "pid": 2227,
-  "startedAt": "2026-12-03T22:52:50.847Z",
+  "pid": 68613,
+  "startedAt": "2026-12-03T23:26:24.293Z",
   "phase": "waiting-for-measurements-and-release",
   "checks": [],
-  "updatedAt": "2026-12-03T22:52:50.849Z",
-  "benchmarkValid": 20,
+  "updatedAt": "2026-12-03T23:26:24.299Z",
+  "benchmarkValid": 42,
   "benchmarkPhase": "measuring",
   "releaseGranted": false,
-  "heartbeatAt": "2026-12-03T23:11:06.136Z"
+  "heartbeatAt": "2026-12-05T14:49:13.459Z"
 }

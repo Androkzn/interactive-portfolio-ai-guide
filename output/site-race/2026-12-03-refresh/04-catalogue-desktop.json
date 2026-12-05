@@ -1,0 +1,1680 @@
+{
+ "page": "catalogue",
+ "profile": "desktop",
+ "lanes": {
+  "a": "astro",
+  "b": "astro-optimized",
+  "c": "next"
+ },
+ "marks": {
+  "a": {
+   "ttfb": 82,
+   "fcp": 456,
+   "dcl": 661,
+   "load": 692,
+   "lcp": 524
+  },
+  "b": {
+   "ttfb": 36,
+   "fcp": 360,
+   "dcl": 411,
+   "load": 427,
+   "lcp": 468
+  },
+  "c": {
+   "ttfb": 31,
+   "dcl": 79,
+   "load": 108,
+   "fcp": 220,
+   "lcp": 220
+  }
+ },
+ "phases": {
+  "a": [
+   "launching",
+   "warming (Warm-up visit at full speed)",
+   "launching (Ready — waiting for the other browsers)",
+   "loading",
+   "settling",
+   "inspecting",
+   "revisiting",
+   "navigating",
+   "done"
+  ],
+  "b": [
+   "launching",
+   "warming (Warm-up visit at full speed)",
+   "launching (Ready — waiting for the other browsers)",
+   "loading",
+   "settling",
+   "inspecting",
+   "revisiting",
+   "navigating",
+   "done"
+  ],
+  "c": [
+   "launching",
+   "warming (Warm-up visit at full speed)",
+   "launching (Ready — waiting for the other browsers)",
+   "loading",
+   "settling",
+   "inspecting",
+   "revisiting",
+   "navigating",
+   "done"
+  ]
+ },
+ "results": {
+  "c": {
+   "measure": "v4",
+   "observedMs": 5450,
+   "longTasks": [],
+   "capped": false,
+   "capMs": 10000,
+   "lcpDetail": {
+    "element": "img.scenic-banner-photo",
+    "rect": {
+     "x": 518.40625,
+     "y": 0,
+     "width": 921.59375,
+     "height": 560
+    },
+    "viewport": {
+     "width": 1440,
+     "height": 900
+    },
+    "fetchPriority": "high",
+    "loading": "eager",
+    "responsive": true,
+    "preloaded": true,
+    "natural": {
+     "width": 921,
+     "height": 692
+    },
+    "displayed": {
+     "width": 922,
+     "height": 560
+    },
+    "path": "/images/optimized/photos/hr53-photo-1-1080.5a6524d970.avif",
+    "kb": 71.2,
+    "format": "avif"
+   },
+   "images": {
+    "byFormat": {
+     "avif": {
+      "count": 12,
+      "kb": 220.1
+     },
+     "svg": {
+      "count": 2,
+      "kb": 1.1
+     }
+    },
+    "heaviest": [
+     {
+      "path": "/images/optimized/photos/hr53-photo-2-1080.635826603a.avif",
+      "type": "image",
+      "kb": 74.7,
+      "format": "avif"
+     },
+     {
+      "path": "/images/optimized/photos/hr53-photo-1-1080.5a6524d970.avif",
+      "type": "image",
+      "kb": 71.2,
+      "format": "avif"
+     },
+     {
+      "path": "/_next/static/chunks/3r-okv0vpv6lc.js",
+      "type": "script",
+      "kb": 66.4,
+      "format": null
+     },
+     {
+      "path": "/_next/static/chunks/046vpgru8kwtk.js",
+      "type": "script",
+      "kb": 46.9,
+      "format": null
+     },
+     {
+      "path": "/pumps/",
+      "type": "document",
+      "kb": 41.4,
+      "format": null
+     },
+     {
+      "path": "/fonts/inter-latin-30e95744.woff2",
+      "type": "font",
+      "kb": 39,
+      "format": null
+     }
+    ]
+   },
+   "waterfall": [
+    {
+     "path": "/pumps/",
+     "type": "document",
+     "start": 0,
+     "end": 34,
+     "kb": 41.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/fonts/inter-latin-30e95744.woff2",
+     "type": "font",
+     "start": 46,
+     "end": 70,
+     "kb": 39,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/photos/hr53-photo-1-1080.5a6524d970.avif",
+     "type": "image",
+     "start": 46,
+     "end": 76,
+     "kb": 71.2,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR21-4ZR-360.a3dd39bcb6.avif",
+     "type": "image",
+     "start": 115,
+     "end": 196,
+     "kb": 7.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR28-4Z-long-nose-360.53cd6a05cf.avif",
+     "type": "image",
+     "start": 115,
+     "end": 198,
+     "kb": 7.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR32-5Z-360.80b75f8338.avif",
+     "type": "image",
+     "start": 115,
+     "end": 197,
+     "kb": 8.5,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR37-4Z-long-nose-360.b85f10fdcf.avif",
+     "type": "image",
+     "start": 115,
+     "end": 197,
+     "kb": 6.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR38-5RZ-360.de52438501.avif",
+     "type": "image",
+     "start": 116,
+     "end": 214,
+     "kb": 7.8,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR40-5RZ-360.fdd441ac90.avif",
+     "type": "image",
+     "start": 116,
+     "end": 231,
+     "kb": 7.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR42-5RZ-360.300a891c7a.avif",
+     "type": "image",
+     "start": 116,
+     "end": 292,
+     "kb": 7.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR51-5RZ-long-nose-360.38c2748c41.avif",
+     "type": "image",
+     "start": 116,
+     "end": 238,
+     "kb": 7.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR61-6RZ-cab-over-360.dfcdcdb200.avif",
+     "type": "image",
+     "start": 116,
+     "end": 239,
+     "kb": 7.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR56-5RZ-long-nose-360.405837b097.avif",
+     "type": "image",
+     "start": 116,
+     "end": 238,
+     "kb": 7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/favicon.svg",
+     "type": "other",
+     "start": 120,
+     "end": 195,
+     "kb": 1.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/1-0r93-6korv8.js",
+     "type": "script",
+     "start": 235,
+     "end": 293,
+     "kb": 7.8,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/046vpgru8kwtk.js",
+     "type": "script",
+     "start": 235,
+     "end": 292,
+     "kb": 46.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/3r-okv0vpv6lc.js",
+     "type": "script",
+     "start": 235,
+     "end": 292,
+     "kb": 66.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/3udjzrxbvyztg.js",
+     "type": "script",
+     "start": 235,
+     "end": 293,
+     "kb": 9.5,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+     "type": "script",
+     "start": 235,
+     "end": 293,
+     "kb": 4.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/3qfy96eoyh-ek.js",
+     "type": "script",
+     "start": 240,
+     "end": 333,
+     "kb": 4.5,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/0jcfqh_p86bu2.js",
+     "type": "script",
+     "start": 241,
+     "end": 333,
+     "kb": 4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/40e0_jqefxagz.js",
+     "type": "script",
+     "start": 241,
+     "end": 370,
+     "kb": 1.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/310vm2bl3xxpt.js",
+     "type": "script",
+     "start": 241,
+     "end": 333,
+     "kb": 2.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/1nzkgpa0e5o0e.js",
+     "type": "script",
+     "start": 398,
+     "end": 424,
+     "kb": 2.2,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/342oanjuzsxba.js",
+     "type": "script",
+     "start": 399,
+     "end": 435,
+     "kb": 1.7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/09n77o5wirjkz.js",
+     "type": "script",
+     "start": 400,
+     "end": 435,
+     "kb": 2.7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/0n30b1gwtej5i.js",
+     "type": "script",
+     "start": 401,
+     "end": 442,
+     "kb": 3.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/photos/hr53-photo-2-1080.635826603a.avif",
+     "type": "image",
+     "start": 458,
+     "end": 526,
+     "kb": 74.7,
+     "blocking": false,
+     "thirdParty": false
+    }
+   ],
+   "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/pumps/",
+   "finalUrl": "https://site-race-next-optimized.a-tekhtelev.workers.dev/pumps/",
+   "status": 200,
+   "timing": {
+    "ttfb": 31,
+    "fcp": 220,
+    "lcp": 220,
+    "domContentLoaded": 79,
+    "load": 108,
+    "tti": 220,
+    "tbt": 0,
+    "cls": 0
+   },
+   "network": {
+    "requests": 28,
+    "totalKb": 459.4,
+    "byType": {
+     "document": {
+      "count": 1,
+      "kb": 41.4
+     },
+     "script": {
+      "count": 13,
+      "kb": 157.7
+     },
+     "stylesheet": {
+      "count": 0,
+      "kb": 0
+     },
+     "image": {
+      "count": 12,
+      "kb": 220.1
+     },
+     "font": {
+      "count": 1,
+      "kb": 39
+     },
+     "other": {
+      "count": 1,
+      "kb": 1.1
+     }
+    },
+    "protocol": "http/1.1",
+    "thirdPartyHosts": []
+   },
+   "edge": {
+    "documentCache": "HIT",
+    "documentCacheControl": "public, max-age=0, must-revalidate",
+    "documentEncoding": "zstd",
+    "server": "cloudflare",
+    "staticAssets": 26,
+    "immutableAssets": 26,
+    "edgeHitAssets": 26,
+    "textAssets": 15,
+    "compressedTextAssets": 15,
+    "edgeHtmlMs": 1,
+    "robotsTxt": false,
+    "sitemapXml": false
+   },
+   "seo": [
+    {
+     "id": "indexable",
+     "label": "Indexable",
+     "pass": false,
+     "detail": "noindex via X-Robots-Tag header"
+    },
+    {
+     "id": "prerendered",
+     "label": "Content in the HTML",
+     "pass": false,
+     "detail": "0 words readable before JavaScript runs"
+    },
+    {
+     "id": "title",
+     "label": "Title",
+     "pass": true,
+     "detail": "45 characters"
+    },
+    {
+     "id": "description",
+     "label": "Meta description",
+     "pass": true,
+     "detail": "153 characters"
+    },
+    {
+     "id": "canonical",
+     "label": "Canonical URL",
+     "pass": true,
+     "detail": "https://hrconcretepumps.com/pumps/"
+    },
+    {
+     "id": "h1",
+     "label": "One H1",
+     "pass": true,
+     "detail": "1 found"
+    },
+    {
+     "id": "lang",
+     "label": "Language declared",
+     "pass": true,
+     "detail": "en"
+    },
+    {
+     "id": "hreflang",
+     "label": "Language alternates",
+     "pass": true,
+     "detail": "3 hreflang links"
+    },
+    {
+     "id": "structured-data",
+     "label": "Structured data",
+     "pass": true,
+     "detail": "Organization, ImageObject, Brand, WebSite, CollectionPage, BreadcrumbList"
+    },
+    {
+     "id": "social",
+     "label": "Social preview",
+     "pass": true,
+     "detail": "og:title and og:image"
+    },
+    {
+     "id": "alt",
+     "label": "Image alt text",
+     "pass": true,
+     "detail": "14/14 images"
+    },
+    {
+     "id": "robots-sitemap",
+     "label": "robots.txt + sitemap",
+     "pass": false,
+     "detail": "robots.txt ✗ · sitemap.xml ✗"
+    }
+   ],
+   "document": {
+    "htmlKb": 0,
+    "transferKb": 41.4,
+    "domNodes": 559,
+    "wordsWithoutJs": 0,
+    "lcpElement": "img · image"
+   },
+   "firstPageEndMs": 5450,
+   "fullPage": {
+    "kb": 151.7,
+    "requests": 3,
+    "loaded": true
+   },
+   "repeat": {
+    "skipped": null,
+    "lcp": 184,
+    "load": 98,
+    "capped": false,
+    "capMs": 10000,
+    "net": {
+     "kb": 42.1,
+     "network": 2,
+     "cached": 26,
+     "revalidated": 0
+    },
+    "html": {
+     "status": 200,
+     "kb": 41.3,
+     "cached": false
+    }
+   },
+   "navigation": {
+    "from": "/pumps/",
+    "to": "/boom-pumps/hr40-5rz/",
+    "link": "main a[href=\"/boom-pumps/hr40-5rz/\"] · HR40-5RZ",
+    "input": "mouse",
+    "dwellMs": 300,
+    "skipped": null,
+    "soft": true,
+    "commit": 71,
+    "content": 138,
+    "image": 138,
+    "imagePath": "/images/optimized/models/HR40-5RZ-960.d4b75059a7.avif",
+    "capped": false,
+    "capMs": 10000,
+    "net": {
+     "kb": 159,
+     "network": 16,
+     "cached": 0,
+     "revalidated": 0
+    }
+   },
+   "navigationSteps": [
+    {
+     "from": "/pumps/",
+     "to": "/boom-pumps/hr40-5rz/",
+     "link": "main a[href=\"/boom-pumps/hr40-5rz/\"] · HR40-5RZ",
+     "input": "mouse",
+     "dwellMs": 300,
+     "skipped": null,
+     "soft": true,
+     "commit": 71,
+     "content": 138,
+     "image": 138,
+     "imagePath": "/images/optimized/models/HR40-5RZ-960.d4b75059a7.avif",
+     "capped": false,
+     "capMs": 10000,
+     "net": {
+      "kb": 159,
+      "network": 16,
+      "cached": 0,
+      "revalidated": 0
+     }
+    }
+   ]
+  },
+  "b": {
+   "measure": "v4",
+   "observedMs": 5692,
+   "longTasks": [],
+   "capped": false,
+   "capMs": 10000,
+   "lcpDetail": {
+    "element": "img.scenic-banner-photo",
+    "rect": {
+     "x": 518.40625,
+     "y": 0,
+     "width": 921.59375,
+     "height": 560
+    },
+    "viewport": {
+     "width": 1440,
+     "height": 900
+    },
+    "fetchPriority": "high",
+    "loading": "eager",
+    "responsive": true,
+    "preloaded": false,
+    "natural": {
+     "width": 1239,
+     "height": 930
+    },
+    "displayed": {
+     "width": 922,
+     "height": 560
+    },
+    "path": "/_img/images/home/hr53-photo-1-1320.27444296.avif",
+    "kb": 101.5,
+    "format": "avif"
+   },
+   "images": {
+    "byFormat": {
+     "svg": {
+      "count": 2,
+      "kb": 1.1
+     },
+     "avif": {
+      "count": 14,
+      "kb": 473.5
+     }
+    },
+    "heaviest": [
+     {
+      "path": "/_img/images/home/hr53-photo-2-1320.97fec6dc.avif",
+      "type": "image",
+      "kb": 106.2,
+      "format": "avif"
+     },
+     {
+      "path": "/_img/images/home/hr53-photo-1-1320.27444296.avif",
+      "type": "image",
+      "kb": 101.5,
+      "format": "avif"
+     },
+     {
+      "path": "/_img/images/home/hr53-photo-3-1320.4dde4d02.avif",
+      "type": "image",
+      "kb": 97.1,
+      "format": "avif"
+     },
+     {
+      "path": "/_img/images/home/hr53-photo-4-1320.98a2da4b.avif",
+      "type": "image",
+      "kb": 94.5,
+      "format": "avif"
+     },
+     {
+      "path": "/fonts/inter-latin-e9ea5e7d.woff2",
+      "type": "font",
+      "kb": 43.3,
+      "format": null
+     },
+     {
+      "path": "/pumps/",
+      "type": "document",
+      "kb": 26.3,
+      "format": null
+     }
+    ]
+   },
+   "waterfall": [
+    {
+     "path": "/pumps/",
+     "type": "document",
+     "start": 0,
+     "end": 39,
+     "kb": 26.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/fonts/inter-latin-e9ea5e7d.woff2",
+     "type": "font",
+     "start": 53,
+     "end": 115,
+     "kb": 43.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…o/ClientRouter.astro_astro_type_script_index_0_lang.CKq7OsbX.js",
+     "type": "script",
+     "start": 54,
+     "end": 145,
+     "kb": 2.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…SiteNavigation.astro_astro_type_script_index_0_lang.CWPeTK4n.js",
+     "type": "script",
+     "start": 56,
+     "end": 126,
+     "kb": 2.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…anguageControl.astro_astro_type_script_index_0_lang.Cg5BHNC7.js",
+     "type": "script",
+     "start": 56,
+     "end": 126,
+     "kb": 1.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/home/hr53-photo-1-1320.27444296.avif",
+     "type": "image",
+     "start": 56,
+     "end": 148,
+     "kb": 101.5,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…o/ScenicBanner.astro_astro_type_script_index_0_lang.Bs5-LiM2.js",
+     "type": "script",
+     "start": 56,
+     "end": 131,
+     "kb": 2.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…/CatalogFinder.astro_astro_type_script_index_0_lang.DAtI4g0Q.js",
+     "type": "script",
+     "start": 57,
+     "end": 156,
+     "kb": 3.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/Base.astro_astro_type_script_index_0_lang.BQYUYwh5.js",
+     "type": "script",
+     "start": 57,
+     "end": 180,
+     "kb": 1.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/models/optimized/HR21-4ZR-360.a3dd39bc.avif",
+     "type": "image",
+     "start": 210,
+     "end": 247,
+     "kb": 7.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…img/images/models/optimized/HR28-4Z-long-nose-360.53cd6a05.avif",
+     "type": "image",
+     "start": 210,
+     "end": 310,
+     "kb": 7.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/models/optimized/HR32-5Z-360.80b75f83.avif",
+     "type": "image",
+     "start": 210,
+     "end": 255,
+     "kb": 8.5,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…img/images/models/optimized/HR37-4Z-long-nose-360.b85f10fd.avif",
+     "type": "image",
+     "start": 210,
+     "end": 333,
+     "kb": 6.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/models/optimized/HR38-5RZ-360.de524385.avif",
+     "type": "image",
+     "start": 210,
+     "end": 272,
+     "kb": 7.8,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/models/optimized/HR40-5RZ-360.fdd441ac.avif",
+     "type": "image",
+     "start": 210,
+     "end": 268,
+     "kb": 7.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/models/optimized/HR42-5RZ-360.300a891c.avif",
+     "type": "image",
+     "start": 211,
+     "end": 343,
+     "kb": 7.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…mg/images/models/optimized/HR51-5RZ-long-nose-360.38c2748c.avif",
+     "type": "image",
+     "start": 211,
+     "end": 358,
+     "kb": 7.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…mg/images/models/optimized/HR56-5RZ-long-nose-360.405837b0.avif",
+     "type": "image",
+     "start": 211,
+     "end": 348,
+     "kb": 7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…img/images/models/optimized/HR61-6RZ-cab-over-360.dfcdcdb2.avif",
+     "type": "image",
+     "start": 211,
+     "end": 358,
+     "kb": 7.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/i18n.BRLjmnbS.js",
+     "type": "script",
+     "start": 226,
+     "end": 308,
+     "kb": 1.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/afterHeroPaint.8-PdtwPC.js",
+     "type": "script",
+     "start": 226,
+     "end": 309,
+     "kb": 1.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/client.Cy7fLNQY.js",
+     "type": "script",
+     "start": 227,
+     "end": 311,
+     "kb": 5.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/analytics.BgESeOeJ.js",
+     "type": "script",
+     "start": 227,
+     "end": 316,
+     "kb": 1.7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/favicon.svg",
+     "type": "other",
+     "start": 438,
+     "end": 491,
+     "kb": 1.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/home/hr53-photo-2-1320.97fec6dc.avif",
+     "type": "image",
+     "start": 545,
+     "end": 581,
+     "kb": 106.2,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/home/hr53-photo-3-1320.4dde4d02.avif",
+     "type": "image",
+     "start": 545,
+     "end": 585,
+     "kb": 97.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/home/hr53-photo-4-1320.98a2da4b.avif",
+     "type": "image",
+     "start": 545,
+     "end": 584,
+     "kb": 94.5,
+     "blocking": false,
+     "thirdParty": false
+    }
+   ],
+   "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/pumps/",
+   "finalUrl": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/pumps/",
+   "status": 200,
+   "timing": {
+    "ttfb": 36,
+    "fcp": 360,
+    "lcp": 468,
+    "domContentLoaded": 411,
+    "load": 427,
+    "tti": 360,
+    "tbt": 0,
+    "cls": 0
+   },
+   "network": {
+    "requests": 27,
+    "totalKb": 567.4,
+    "byType": {
+     "document": {
+      "count": 1,
+      "kb": 26.3
+     },
+     "script": {
+      "count": 10,
+      "kb": 23
+     },
+     "stylesheet": {
+      "count": 0,
+      "kb": 0
+     },
+     "image": {
+      "count": 14,
+      "kb": 473.5
+     },
+     "font": {
+      "count": 1,
+      "kb": 43.3
+     },
+     "other": {
+      "count": 1,
+      "kb": 1.1
+     }
+    },
+    "protocol": "http/1.1",
+    "thirdPartyHosts": []
+   },
+   "edge": {
+    "documentCache": "HIT",
+    "documentCacheControl": "public, max-age=0, must-revalidate",
+    "documentEncoding": "zstd",
+    "server": "cloudflare",
+    "staticAssets": 25,
+    "immutableAssets": 25,
+    "edgeHitAssets": 25,
+    "textAssets": 12,
+    "compressedTextAssets": 12,
+    "edgeHtmlMs": 1,
+    "robotsTxt": false,
+    "sitemapXml": false
+   },
+   "seo": [
+    {
+     "id": "indexable",
+     "label": "Indexable",
+     "pass": false,
+     "detail": "noindex via X-Robots-Tag header"
+    },
+    {
+     "id": "prerendered",
+     "label": "Content in the HTML",
+     "pass": false,
+     "detail": "0 words readable before JavaScript runs"
+    },
+    {
+     "id": "title",
+     "label": "Title",
+     "pass": true,
+     "detail": "45 characters"
+    },
+    {
+     "id": "description",
+     "label": "Meta description",
+     "pass": true,
+     "detail": "153 characters"
+    },
+    {
+     "id": "canonical",
+     "label": "Canonical URL",
+     "pass": true,
+     "detail": "https://hrconcretepumps.com/pumps/"
+    },
+    {
+     "id": "h1",
+     "label": "One H1",
+     "pass": true,
+     "detail": "1 found"
+    },
+    {
+     "id": "lang",
+     "label": "Language declared",
+     "pass": true,
+     "detail": "en"
+    },
+    {
+     "id": "hreflang",
+     "label": "Language alternates",
+     "pass": true,
+     "detail": "3 hreflang links"
+    },
+    {
+     "id": "structured-data",
+     "label": "Structured data",
+     "pass": true,
+     "detail": "Organization, ImageObject, Brand, WebSite, CollectionPage, BreadcrumbList"
+    },
+    {
+     "id": "social",
+     "label": "Social preview",
+     "pass": true,
+     "detail": "og:title and og:image"
+    },
+    {
+     "id": "alt",
+     "label": "Image alt text",
+     "pass": true,
+     "detail": "14/14 images"
+    },
+    {
+     "id": "robots-sitemap",
+     "label": "robots.txt + sitemap",
+     "pass": false,
+     "detail": "robots.txt ✗ · sitemap.xml ✗"
+    }
+   ],
+   "document": {
+    "htmlKb": 0,
+    "transferKb": 26.3,
+    "domNodes": 547,
+    "wordsWithoutJs": 0,
+    "lcpElement": "img · image"
+   },
+   "firstPageEndMs": 5692,
+   "fullPage": {
+    "kb": 268.7,
+    "requests": 23,
+    "loaded": true
+   },
+   "repeat": {
+    "skipped": null,
+    "lcp": 300,
+    "load": 156,
+    "capped": false,
+    "capMs": 10000,
+    "net": {
+     "kb": 26.3,
+     "network": 1,
+     "cached": 26,
+     "revalidated": 0
+    },
+    "html": {
+     "status": 200,
+     "kb": 26.3,
+     "cached": false
+    }
+   },
+   "navigation": {
+    "from": "/pumps/",
+    "to": "/boom-pumps/hr40-5rz/",
+    "link": "main a[href=\"/boom-pumps/hr40-5rz/\"] · HR40-5RZ",
+    "input": "mouse",
+    "dwellMs": 300,
+    "skipped": null,
+    "soft": true,
+    "commit": 257,
+    "content": 331,
+    "image": 331,
+    "imagePath": "/_img/images/models/optimized/HR40-5RZ-960.d4b75059.avif",
+    "capped": false,
+    "capMs": 10000,
+    "net": {
+     "kb": 208.7,
+     "network": 8,
+     "cached": 1,
+     "revalidated": 0
+    }
+   },
+   "navigationSteps": [
+    {
+     "from": "/pumps/",
+     "to": "/boom-pumps/hr40-5rz/",
+     "link": "main a[href=\"/boom-pumps/hr40-5rz/\"] · HR40-5RZ",
+     "input": "mouse",
+     "dwellMs": 300,
+     "skipped": null,
+     "soft": true,
+     "commit": 257,
+     "content": 331,
+     "image": 331,
+     "imagePath": "/_img/images/models/optimized/HR40-5RZ-960.d4b75059.avif",
+     "capped": false,
+     "capMs": 10000,
+     "net": {
+      "kb": 208.7,
+      "network": 8,
+      "cached": 1,
+      "revalidated": 0
+     }
+    }
+   ]
+  },
+  "a": {
+   "measure": "v4",
+   "observedMs": 5954,
+   "longTasks": [],
+   "capped": false,
+   "capMs": 10000,
+   "lcpDetail": {
+    "element": "img.scenic-banner-photo",
+    "rect": {
+     "x": 518.40625,
+     "y": 0,
+     "width": 921.59375,
+     "height": 560
+    },
+    "viewport": {
+     "width": 1440,
+     "height": 900
+    },
+    "fetchPriority": "high",
+    "loading": "eager",
+    "responsive": true,
+    "preloaded": false,
+    "natural": {
+     "width": 1240,
+     "height": 931
+    },
+    "displayed": {
+     "width": 922,
+     "height": 560
+    },
+    "path": "/images/home/hr53-photo-1-1240.webp",
+    "kb": 125.7,
+    "format": "webp"
+   },
+   "images": {
+    "byFormat": {
+     "svg": {
+      "count": 2,
+      "kb": 1.1
+     },
+     "webp": {
+      "count": 4,
+      "kb": 506.8
+     },
+     "png": {
+      "count": 8,
+      "kb": 10081.1
+     }
+    },
+    "heaviest": [
+     {
+      "path": "/images/models/HR43-5RZ.png",
+      "type": "image",
+      "kb": 1518.1,
+      "format": "png"
+     },
+     {
+      "path": "/images/models/HR32-5Z.png",
+      "type": "image",
+      "kb": 1287.6,
+      "format": "png"
+     },
+     {
+      "path": "/images/models/HR28-4Z.png",
+      "type": "image",
+      "kb": 1269.8,
+      "format": "png"
+     },
+     {
+      "path": "/images/models/HR38-5RZ.png",
+      "type": "image",
+      "kb": 1220.3,
+      "format": "png"
+     },
+     {
+      "path": "/images/models/HR56-5RZ.png",
+      "type": "image",
+      "kb": 1214.5,
+      "format": "png"
+     },
+     {
+      "path": "/images/models/HR40-5RZ.png",
+      "type": "image",
+      "kb": 1204.1,
+      "format": "png"
+     }
+    ]
+   },
+   "waterfall": [
+    {
+     "path": "/pumps/",
+     "type": "document",
+     "start": 0,
+     "end": 87,
+     "kb": 9.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/fonts/inter-latin-3100e775.woff2",
+     "type": "font",
+     "start": 98,
+     "end": 156,
+     "kb": 48,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…o/ClientRouter.astro_astro_type_script_index_0_lang.CKq7OsbX.js",
+     "type": "script",
+     "start": 98,
+     "end": 194,
+     "kb": 2.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/ScenicBanner.Amn5ux3-.css",
+     "type": "stylesheet",
+     "start": 99,
+     "end": 166,
+     "kb": 3.9,
+     "blocking": true,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/Base.X4nor2Tw.css",
+     "type": "stylesheet",
+     "start": 99,
+     "end": 205,
+     "kb": 16.4,
+     "blocking": true,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/pumps.CmC5t5qc.css",
+     "type": "stylesheet",
+     "start": 99,
+     "end": 170,
+     "kb": 3.5,
+     "blocking": true,
+     "thirdParty": false
+    },
+    {
+     "path": "…SiteNavigation.astro_astro_type_script_index_0_lang.CWPeTK4n.js",
+     "type": "script",
+     "start": 99,
+     "end": 247,
+     "kb": 2.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…anguageControl.astro_astro_type_script_index_0_lang.Cg5BHNC7.js",
+     "type": "script",
+     "start": 99,
+     "end": 217,
+     "kb": 1.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/home/hr53-photo-1-1240.webp",
+     "type": "image",
+     "start": 99,
+     "end": 230,
+     "kb": 125.7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…/CatalogFinder.astro_astro_type_script_index_0_lang.D-eoPzfP.js",
+     "type": "script",
+     "start": 99,
+     "end": 266,
+     "kb": 3.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/Base.astro_astro_type_script_index_0_lang.BU3qyeuI.js",
+     "type": "script",
+     "start": 100,
+     "end": 229,
+     "kb": 1.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/client.Cy7fLNQY.js",
+     "type": "script",
+     "start": 199,
+     "end": 249,
+     "kb": 5.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/models/HR21-4ZR.png",
+     "type": "image",
+     "start": 290,
+     "end": 501,
+     "kb": 1178.8,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/models/HR28-4Z.png",
+     "type": "image",
+     "start": 290,
+     "end": 503,
+     "kb": 1269.8,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/models/HR32-5Z.png",
+     "type": "image",
+     "start": 291,
+     "end": 517,
+     "kb": 1287.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/models/HR38-5RZ.png",
+     "type": "image",
+     "start": 291,
+     "end": 514,
+     "kb": 1220.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/models/HR40-5RZ.png",
+     "type": "image",
+     "start": 291,
+     "end": 512,
+     "kb": 1204.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/models/HR42-5RZ.png",
+     "type": "image",
+     "start": 292,
+     "end": 532,
+     "kb": 1187.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/models/HR43-5RZ.png",
+     "type": "image",
+     "start": 292,
+     "end": 639,
+     "kb": 1518.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/models/HR56-5RZ.png",
+     "type": "image",
+     "start": 293,
+     "end": 634,
+     "kb": 1214.5,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/i18n.BRLjmnbS.js",
+     "type": "script",
+     "start": 300,
+     "end": 599,
+     "kb": 1.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/favicon.svg",
+     "type": "other",
+     "start": 707,
+     "end": 747,
+     "kb": 1.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/home/hr53-photo-2-1240.webp",
+     "type": "image",
+     "start": 840,
+     "end": 887,
+     "kb": 140,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/home/hr53-photo-3-1240.webp",
+     "type": "image",
+     "start": 841,
+     "end": 886,
+     "kb": 123.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/home/hr53-photo-4-1240.webp",
+     "type": "image",
+     "start": 841,
+     "end": 888,
+     "kb": 117.8,
+     "blocking": false,
+     "thirdParty": false
+    }
+   ],
+   "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/pumps/",
+   "finalUrl": "https://site-race-astro-original.a-tekhtelev.workers.dev/pumps/",
+   "status": 200,
+   "timing": {
+    "ttfb": 82,
+    "fcp": 456,
+    "lcp": 524,
+    "domContentLoaded": 661,
+    "load": 692,
+    "tti": 456,
+    "tbt": 0,
+    "cls": 0
+   },
+   "network": {
+    "requests": 25,
+    "totalKb": 10688.2,
+    "byType": {
+     "document": {
+      "count": 1,
+      "kb": 9.9
+     },
+     "script": {
+      "count": 7,
+      "kb": 17.5
+     },
+     "stylesheet": {
+      "count": 3,
+      "kb": 23.8
+     },
+     "image": {
+      "count": 12,
+      "kb": 10587.9
+     },
+     "font": {
+      "count": 1,
+      "kb": 48
+     },
+     "other": {
+      "count": 1,
+      "kb": 1.1
+     }
+    },
+    "protocol": "http/1.1",
+    "thirdPartyHosts": []
+   },
+   "edge": {
+    "documentCache": "HIT",
+    "documentCacheControl": "public, max-age=0, must-revalidate",
+    "documentEncoding": "zstd",
+    "server": "cloudflare",
+    "staticAssets": 23,
+    "immutableAssets": 11,
+    "edgeHitAssets": 23,
+    "textAssets": 12,
+    "compressedTextAssets": 12,
+    "edgeHtmlMs": 1,
+    "robotsTxt": false,
+    "sitemapXml": false
+   },
+   "seo": [
+    {
+     "id": "indexable",
+     "label": "Indexable",
+     "pass": false,
+     "detail": "noindex via X-Robots-Tag header"
+    },
+    {
+     "id": "prerendered",
+     "label": "Content in the HTML",
+     "pass": false,
+     "detail": "0 words readable before JavaScript runs"
+    },
+    {
+     "id": "title",
+     "label": "Title",
+     "pass": true,
+     "detail": "45 characters"
+    },
+    {
+     "id": "description",
+     "label": "Meta description",
+     "pass": true,
+     "detail": "154 characters"
+    },
+    {
+     "id": "canonical",
+     "label": "Canonical URL",
+     "pass": true,
+     "detail": "https://hrconcretepumps.com/pumps/"
+    },
+    {
+     "id": "h1",
+     "label": "One H1",
+     "pass": true,
+     "detail": "1 found"
+    },
+    {
+     "id": "lang",
+     "label": "Language declared",
+     "pass": true,
+     "detail": "en"
+    },
+    {
+     "id": "hreflang",
+     "label": "Language alternates",
+     "pass": true,
+     "detail": "3 hreflang links"
+    },
+    {
+     "id": "structured-data",
+     "label": "Structured data",
+     "pass": true,
+     "detail": "Organization, ImageObject, Brand, WebSite, CollectionPage, BreadcrumbList"
+    },
+    {
+     "id": "social",
+     "label": "Social preview",
+     "pass": true,
+     "detail": "og:title and og:image"
+    },
+    {
+     "id": "alt",
+     "label": "Image alt text",
+     "pass": true,
+     "detail": "12/12 images"
+    },
+    {
+     "id": "robots-sitemap",
+     "label": "robots.txt + sitemap",
+     "pass": false,
+     "detail": "robots.txt ✗ · sitemap.xml ✗"
+    }
+   ],
+   "document": {
+    "htmlKb": 0,
+    "transferKb": 9.9,
+    "domNodes": 475,
+    "wordsWithoutJs": 0,
+    "lcpElement": "img · image"
+   },
+   "firstPageEndMs": 5954,
+   "fullPage": {
+    "kb": 10306.3,
+    "requests": 21,
+    "loaded": true
+   },
+   "repeat": {
+    "skipped": null,
+    "lcp": 260,
+    "load": 125,
+    "capped": false,
+    "capMs": 10000,
+    "net": {
+     "kb": 10.7,
+     "network": 2,
+     "cached": 23,
+     "revalidated": 0
+    },
+    "html": {
+     "status": 200,
+     "kb": 9.9,
+     "cached": false
+    }
+   },
+   "navigation": {
+    "from": "/pumps/",
+    "to": "/boom-pumps/hr40-5rz/",
+    "link": "main a[href=\"/boom-pumps/hr40-5rz/\"] · HR40-5RZ",
+    "input": "mouse",
+    "dwellMs": 300,
+    "skipped": null,
+    "soft": true,
+    "commit": 329,
+    "content": 395,
+    "image": 395,
+    "imagePath": "/images/models/HR40-5RZ.png",
+    "capped": false,
+    "capMs": 10000,
+    "net": {
+     "kb": 1915.7,
+     "network": 7,
+     "cached": 0,
+     "revalidated": 0
+    }
+   },
+   "navigationSteps": [
+    {
+     "from": "/pumps/",
+     "to": "/boom-pumps/hr40-5rz/",
+     "link": "main a[href=\"/boom-pumps/hr40-5rz/\"] · HR40-5RZ",
+     "input": "mouse",
+     "dwellMs": 300,
+     "skipped": null,
+     "soft": true,
+     "commit": 329,
+     "content": 395,
+     "image": 395,
+     "imagePath": "/images/models/HR40-5RZ.png",
+     "capped": false,
+     "capMs": 10000,
+     "net": {
+      "kb": 1915.7,
+      "network": 7,
+      "cached": 0,
+      "revalidated": 0
+     }
+    }
+   ]
+  }
+ },
+ "elapsedMs": 17004,
+ "errors": []
+}

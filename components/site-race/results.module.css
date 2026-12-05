@@ -46,7 +46,25 @@
 .details summary:focus-visible { outline: 2px solid #c6bdff; outline-offset: 3px; }
 .details summary svg { flex: none; color: #c6bdff; }
 .details[open] summary svg { transform: rotate(180deg); }
-.detailGroups { padding: 0 0 10px; border-top: 1px solid #2c2e29; }
+.detailContent { min-width: 0; padding: 16px; border-top: 1px solid #2c2e29; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+.controls label { display: grid; gap: 5px; min-width: 0; color: #c9cbc3; font-size: var(--text-meta); font-weight: 650; }
+.controls select { max-width: 100%; min-height: 44px; padding: 8px 30px 8px 10px; color: #f5f4ee; border: 1px solid #55594e; border-radius: 8px; background: #22241f; font: inherit; font-size: 1rem; color-scheme: dark; }
+.controls select:focus-visible, .tableScroll:focus-visible { outline: 2px solid #c6bdff; outline-offset: 3px; }
+.selection { margin: 14px 0 12px; color: #d9d4ff; font-size: var(--text-meta); font-weight: 650; }
+.tableScroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid #3a3d37; border-radius: 10px; }
+.metricsTable { width: 100%; min-width: 38rem; border-collapse: collapse; font-size: var(--text-meta); line-height: 1.4; }
+.metricsTable th, .metricsTable td { padding: 9px 12px; border-bottom: 1px solid #2c2e29; }
+.metricsTable th { text-align: left; font-weight: 550; }
+.metricsTable thead th { background: #22241f; font-weight: 750; }
+.metricsTable thead th:not(:first-child), .metricsTable td { text-align: right; white-space: nowrap; }
+.metricsTable td { font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+.metricsTable td:nth-child(2), .metricsTable thead th:nth-child(2) { color: #ff9a62; }
+.metricsTable td:nth-child(3), .metricsTable thead th:nth-child(3) { color: #ffc2e8; }
+.metricsTable td:nth-child(4), .metricsTable thead th:nth-child(4) { color: #d9d4ff; }
+.metricsTable .metricSection th { padding-block: 10px 7px; color: #c9cbc3; background: #ffffff05; font-weight: 750; }
+.metricsTable tbody:last-child tr:last-child > * { border-bottom: 0; }
+.tableNote { margin: 10px 0 0; color: #a9aca2; font-size: var(--text-meta); }
 .head, .row {
   display: grid;
   grid-template-columns: minmax(10.5rem, 15rem) minmax(0, 1fr) 7.5rem;
@@ -68,6 +86,7 @@
 .group { margin-top: 24px; }
 .groupTitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 6px; padding: 0 16px; color: #f5f4ee; font-size: 1.1rem; letter-spacing: -.01em; }
 .groupTitle small { color: #8f9289; font-size: var(--text-meta); font-weight: 500; letter-spacing: 0; }
+.groupTitle .groupCount { flex-basis: 100%; color: #c9cbc3; }
 .rows { margin: 0; padding: 0; list-style: none; }
 
 .row {

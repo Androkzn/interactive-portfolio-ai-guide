@@ -1,34 +1,33 @@
 {
-  "pid": 53561,
-  "startedAt": "2026-12-03T22:42:52.376Z",
+  "pid": 47982,
+  "startedAt": "2026-12-03T23:21:45.863Z",
   "phase": "measuring",
   "target": 60,
   "deployHeld": true,
   "globalDataReplacementHeld": true,
-  "updatedAt": "2026-12-03T23:11:14.125Z",
-  "valid": 20,
+  "updatedAt": "2026-12-04T00:35:24.625Z",
+  "valid": 42,
   "counts": {
     "model/mobile": 10,
     "home/mobile": 10,
-    "catalogue/mobile": 0,
-    "model/desktop": 0,
-    "home/desktop": 0,
-    "catalogue/desktop": 0
+    "catalogue/mobile": 3,
+    "model/desktop": 4,
+    "home/desktop": 9,
+    "catalogue/desktop": 6
   },
-  "invalid": 1,
-  "failedAttempts": 10,
-  "childPid": 85588,
-  "activeCell": "catalogue/mobile",
+  "invalid": 0,
+  "failedAttempts": 36,
+  "childPid": 48484,
+  "attemptsByCell": {
+    "model/mobile": 0,
+    "home/mobile": 0,
+    "catalogue/mobile": 3,
+    "model/desktop": 4,
+    "home/desktop": 4,
+    "catalogue/desktop": 4
+  },
+  "activeCell": "catalogue/desktop",
   "activeOrdinals": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10
+    7
   ]
 }

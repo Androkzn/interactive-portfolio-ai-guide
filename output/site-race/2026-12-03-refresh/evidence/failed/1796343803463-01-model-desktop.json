@@ -1,0 +1,1610 @@
+{
+ "page": "model",
+ "profile": "desktop",
+ "lanes": {
+  "a": "astro",
+  "b": "astro-optimized",
+  "c": "next"
+ },
+ "marks": {
+  "a": {
+   "ttfb": 40299
+  },
+  "b": {
+   "ttfb": 27,
+   "fcp": 216,
+   "dcl": 204,
+   "load": 208,
+   "lcp": 216
+  },
+  "c": {
+   "ttfb": 57,
+   "dcl": 94,
+   "load": 165,
+   "fcp": 256,
+   "lcp": 256
+  }
+ },
+ "phases": {
+  "a": [
+   "launching",
+   "warming (Warm-up visit at full speed)",
+   "launching (Ready — waiting for the other browsers)",
+   "loading",
+   "settling (Still downloading at the 10 s cap)",
+   "inspecting",
+   "revisiting",
+   "navigating",
+   "done"
+  ],
+  "b": [
+   "launching",
+   "warming (Warm-up visit at full speed)",
+   "launching (Ready — waiting for the other browsers)",
+   "loading",
+   "settling",
+   "inspecting",
+   "revisiting",
+   "navigating",
+   "done"
+  ],
+  "c": [
+   "launching",
+   "warming (Warm-up visit at full speed)",
+   "launching (Ready — waiting for the other browsers)",
+   "loading",
+   "settling",
+   "inspecting",
+   "revisiting",
+   "navigating",
+   "done"
+  ]
+ },
+ "results": {
+  "b": {
+   "measure": "v4",
+   "observedMs": 5227,
+   "longTasks": [],
+   "capped": false,
+   "capMs": 10000,
+   "lcpDetail": {
+    "element": "img.model-variant-image",
+    "rect": {
+     "x": -28.811767578125,
+     "y": 105.75,
+     "width": 705.59375,
+     "height": 350.25
+    },
+    "viewport": {
+     "width": 1440,
+     "height": 900
+    },
+    "fetchPriority": "high",
+    "loading": "eager",
+    "responsive": true,
+    "preloaded": false,
+    "natural": {
+     "width": 715,
+     "height": 357
+    },
+    "displayed": {
+     "width": 706,
+     "height": 350
+    },
+    "path": "/_img/images/models/optimized/HR40-5RZ-960.d4b75059.avif",
+    "kb": 27,
+    "format": "avif"
+   },
+   "images": {
+    "byFormat": {
+     "avif": {
+      "count": 14,
+      "kb": 146.8
+     },
+     "svg": {
+      "count": 1,
+      "kb": 1.1
+     }
+    },
+    "heaviest": [
+     {
+      "path": "/fonts/inter-latin-e9ea5e7d.woff2",
+      "type": "font",
+      "kb": 43.2,
+      "format": null
+     },
+     {
+      "path": "/boom-pumps/hr40-5rz/",
+      "type": "document",
+      "kb": 30.6,
+      "format": null
+     },
+     {
+      "path": "…g/images/models/optimized/HR40-5RZ-short-nose-960.8a5e4bde.avif",
+      "type": "image",
+      "kb": 29.4,
+      "format": "avif"
+     },
+     {
+      "path": "/_img/images/models/optimized/HR40-5RZ-960.d4b75059.avif",
+      "type": "image",
+      "kb": 27,
+      "format": "avif"
+     },
+     {
+      "path": "…es/drawing-sheets/optimized/hr40-5rz-cab-over-640.ed673e5a.avif",
+      "type": "image",
+      "kb": 23.8,
+      "format": "avif"
+     },
+     {
+      "path": "…s/drawing-sheets/optimized/hr40-5rz-long-nose-640.bd619535.avif",
+      "type": "image",
+      "kb": 20.1,
+      "format": "avif"
+     }
+    ]
+   },
+   "waterfall": [
+    {
+     "path": "/boom-pumps/hr40-5rz/",
+     "type": "document",
+     "start": 0,
+     "end": 29,
+     "kb": 30.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/fonts/inter-latin-e9ea5e7d.woff2",
+     "type": "font",
+     "start": 37,
+     "end": 84,
+     "kb": 43.2,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…o/ClientRouter.astro_astro_type_script_index_0_lang.CKq7OsbX.js",
+     "type": "script",
+     "start": 38,
+     "end": 84,
+     "kb": 2.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…SiteNavigation.astro_astro_type_script_index_0_lang.CWPeTK4n.js",
+     "type": "script",
+     "start": 38,
+     "end": 84,
+     "kb": 2.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…anguageControl.astro_astro_type_script_index_0_lang.Cg5BHNC7.js",
+     "type": "script",
+     "start": 38,
+     "end": 84,
+     "kb": 1.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/models/optimized/HR40-5RZ-960.d4b75059.avif",
+     "type": "image",
+     "start": 38,
+     "end": 85,
+     "kb": 27,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…o/ScenicBanner.astro_astro_type_script_index_0_lang.Bs5-LiM2.js",
+     "type": "script",
+     "start": 38,
+     "end": 84,
+     "kb": 2.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/Base.astro_astro_type_script_index_0_lang.BQYUYwh5.js",
+     "type": "script",
+     "start": 38,
+     "end": 106,
+     "kb": 1.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/i18n.BRLjmnbS.js",
+     "type": "script",
+     "start": 88,
+     "end": 107,
+     "kb": 1.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/client.Cy7fLNQY.js",
+     "type": "script",
+     "start": 90,
+     "end": 108,
+     "kb": 5.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/afterHeroPaint.8-PdtwPC.js",
+     "type": "script",
+     "start": 90,
+     "end": 120,
+     "kb": 1.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…g/images/models/optimized/HR40-5RZ-short-nose-960.8a5e4bde.avif",
+     "type": "image",
+     "start": 131,
+     "end": 158,
+     "kb": 29.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/models/optimized/HR21-4ZR-180.f79f6917.avif",
+     "type": "image",
+     "start": 131,
+     "end": 158,
+     "kb": 3.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…img/images/models/optimized/HR28-4Z-long-nose-180.46c8541a.avif",
+     "type": "image",
+     "start": 131,
+     "end": 158,
+     "kb": 3.2,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/models/optimized/HR32-5Z-180.326ee240.avif",
+     "type": "image",
+     "start": 131,
+     "end": 158,
+     "kb": 3.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/models/optimized/HR38-5RZ-180.92651d9d.avif",
+     "type": "image",
+     "start": 131,
+     "end": 168,
+     "kb": 3.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…img/images/models/optimized/HR37-4Z-long-nose-180.4b0e8cae.avif",
+     "type": "image",
+     "start": 131,
+     "end": 168,
+     "kb": 3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…s/drawing-sheets/optimized/hr40-5rz-long-nose-640.bd619535.avif",
+     "type": "image",
+     "start": 131,
+     "end": 193,
+     "kb": 20.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/models/optimized/HR42-5RZ-180.2d7eb183.avif",
+     "type": "image",
+     "start": 131,
+     "end": 193,
+     "kb": 3.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_img/images/models/optimized/HR40-5RZ-180.464e86d5.avif",
+     "type": "image",
+     "start": 131,
+     "end": 192,
+     "kb": 3.2,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…awing-sheets/optimized/hr40-5rz-working-range-480.d744e75a.avif",
+     "type": "image",
+     "start": 132,
+     "end": 193,
+     "kb": 16.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…es/drawing-sheets/optimized/hr40-5rz-cab-over-640.ed673e5a.avif",
+     "type": "image",
+     "start": 132,
+     "end": 193,
+     "kb": 23.8,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/analytics.BgESeOeJ.js",
+     "type": "script",
+     "start": 138,
+     "end": 192,
+     "kb": 1.7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…mg/images/models/optimized/HR51-5RZ-long-nose-180.7e1c9125.avif",
+     "type": "image",
+     "start": 181,
+     "end": 214,
+     "kb": 3.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…mg/images/models/optimized/HR56-5RZ-long-nose-180.00d96c26.avif",
+     "type": "image",
+     "start": 182,
+     "end": 212,
+     "kb": 2.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/favicon.svg",
+     "type": "other",
+     "start": 224,
+     "end": 245,
+     "kb": 1.1,
+     "blocking": false,
+     "thirdParty": false
+    }
+   ],
+   "url": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+   "finalUrl": "https://site-race-astro-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+   "status": 200,
+   "timing": {
+    "ttfb": 27,
+    "fcp": 216,
+    "lcp": 216,
+    "domContentLoaded": 204,
+    "load": 208,
+    "tti": 216,
+    "tbt": 0,
+    "cls": 0
+   },
+   "network": {
+    "requests": 26,
+    "totalKb": 241.6,
+    "byType": {
+     "document": {
+      "count": 1,
+      "kb": 30.6
+     },
+     "script": {
+      "count": 9,
+      "kb": 19.9
+     },
+     "stylesheet": {
+      "count": 0,
+      "kb": 0
+     },
+     "image": {
+      "count": 14,
+      "kb": 146.8
+     },
+     "font": {
+      "count": 1,
+      "kb": 43.2
+     },
+     "other": {
+      "count": 1,
+      "kb": 1.1
+     }
+    },
+    "protocol": "http/1.1",
+    "thirdPartyHosts": []
+   },
+   "edge": {
+    "documentCache": "HIT",
+    "documentCacheControl": "public, max-age=0, must-revalidate",
+    "documentEncoding": "zstd",
+    "server": "cloudflare",
+    "staticAssets": 24,
+    "immutableAssets": 24,
+    "edgeHitAssets": 24,
+    "textAssets": 11,
+    "compressedTextAssets": 11,
+    "edgeHtmlMs": 1,
+    "robotsTxt": false,
+    "sitemapXml": false
+   },
+   "seo": [
+    {
+     "id": "indexable",
+     "label": "Indexable",
+     "pass": false,
+     "detail": "noindex via X-Robots-Tag header"
+    },
+    {
+     "id": "prerendered",
+     "label": "Content in the HTML",
+     "pass": false,
+     "detail": "0 words readable before JavaScript runs"
+    },
+    {
+     "id": "title",
+     "label": "Title",
+     "pass": true,
+     "detail": "64 characters"
+    },
+    {
+     "id": "description",
+     "label": "Meta description",
+     "pass": true,
+     "detail": "151 characters"
+    },
+    {
+     "id": "canonical",
+     "label": "Canonical URL",
+     "pass": true,
+     "detail": "https://hrconcretepumps.com/boom-pumps/hr40-5rz/"
+    },
+    {
+     "id": "h1",
+     "label": "One H1",
+     "pass": true,
+     "detail": "1 found"
+    },
+    {
+     "id": "lang",
+     "label": "Language declared",
+     "pass": true,
+     "detail": "en"
+    },
+    {
+     "id": "hreflang",
+     "label": "Language alternates",
+     "pass": true,
+     "detail": "3 hreflang links"
+    },
+    {
+     "id": "structured-data",
+     "label": "Structured data",
+     "pass": true,
+     "detail": "Organization, ImageObject, Brand, WebSite, WebPage, BreadcrumbList"
+    },
+    {
+     "id": "social",
+     "label": "Social preview",
+     "pass": true,
+     "detail": "og:title and og:image"
+    },
+    {
+     "id": "alt",
+     "label": "Image alt text",
+     "pass": true,
+     "detail": "26/26 images"
+    },
+    {
+     "id": "robots-sitemap",
+     "label": "robots.txt + sitemap",
+     "pass": false,
+     "detail": "robots.txt ✗ · sitemap.xml ✗"
+    }
+   ],
+   "document": {
+    "htmlKb": 0,
+    "transferKb": 30.6,
+    "domNodes": 662,
+    "wordsWithoutJs": 0,
+    "lcpElement": "img · image"
+   },
+   "firstPageEndMs": 5227,
+   "fullPage": {
+    "kb": 160.9,
+    "requests": 23,
+    "loaded": true
+   },
+   "repeat": {
+    "skipped": null,
+    "lcp": 168,
+    "load": 70,
+    "capped": false,
+    "capMs": 10000,
+    "net": {
+     "kb": 30.5,
+     "network": 1,
+     "cached": 24,
+     "revalidated": 0
+    },
+    "html": {
+     "status": 200,
+     "kb": 30.5,
+     "cached": false
+    }
+   },
+   "navigation": {
+    "from": "/boom-pumps/hr40-5rz/",
+    "to": "/boom-pumps/hr21-4zr/",
+    "link": "main a[href=\"/boom-pumps/hr21-4zr/\"] · HR21-4ZR",
+    "input": "mouse",
+    "dwellMs": 300,
+    "skipped": null,
+    "soft": true,
+    "commit": 142,
+    "content": 251,
+    "image": 252,
+    "imagePath": "/_img/images/models/optimized/HR21-4ZR-960.4ca42379.avif",
+    "capped": false,
+    "capMs": 10000,
+    "net": {
+     "kb": 148.9,
+     "network": 6,
+     "cached": 1,
+     "revalidated": 0
+    }
+   },
+   "navigationSteps": [
+    {
+     "from": "/boom-pumps/hr40-5rz/",
+     "to": "/boom-pumps/hr21-4zr/",
+     "link": "main a[href=\"/boom-pumps/hr21-4zr/\"] · HR21-4ZR",
+     "input": "mouse",
+     "dwellMs": 300,
+     "skipped": null,
+     "soft": true,
+     "commit": 142,
+     "content": 251,
+     "image": 252,
+     "imagePath": "/_img/images/models/optimized/HR21-4ZR-960.4ca42379.avif",
+     "capped": false,
+     "capMs": 10000,
+     "net": {
+      "kb": 148.9,
+      "network": 6,
+      "cached": 1,
+      "revalidated": 0
+     }
+    }
+   ]
+  },
+  "c": {
+   "measure": "v4",
+   "observedMs": 5532,
+   "longTasks": [
+    [
+     91,
+     71
+    ]
+   ],
+   "capped": false,
+   "capMs": 10000,
+   "lcpDetail": {
+    "element": "img.model-variant-img",
+    "rect": {
+     "x": -28.811767578125,
+     "y": 105.75,
+     "width": 705.59375,
+     "height": 350.25
+    },
+    "viewport": {
+     "width": 1440,
+     "height": 900
+    },
+    "fetchPriority": "high",
+    "loading": "eager",
+    "responsive": true,
+    "preloaded": true,
+    "natural": {
+     "width": 715,
+     "height": 357
+    },
+    "displayed": {
+     "width": 706,
+     "height": 350
+    },
+    "path": "/images/optimized/models/HR40-5RZ-960.d4b75059a7.avif",
+    "kb": 27,
+    "format": "avif"
+   },
+   "images": {
+    "byFormat": {
+     "avif": {
+      "count": 14,
+      "kb": 146.8
+     },
+     "svg": {
+      "count": 1,
+      "kb": 1.1
+     }
+    },
+    "heaviest": [
+     {
+      "path": "/_next/static/chunks/3r-okv0vpv6lc.js",
+      "type": "script",
+      "kb": 66.6,
+      "format": null
+     },
+     {
+      "path": "/_next/static/chunks/046vpgru8kwtk.js",
+      "type": "script",
+      "kb": 47,
+      "format": null
+     },
+     {
+      "path": "/boom-pumps/hr40-5rz/",
+      "type": "document",
+      "kb": 44.7,
+      "format": null
+     },
+     {
+      "path": "/fonts/inter-latin-30e95744.woff2",
+      "type": "font",
+      "kb": 39,
+      "format": null
+     },
+     {
+      "path": "/images/optimized/models/HR40-5RZ-short-nose-960.8a5e4bde16.avif",
+      "type": "image",
+      "kb": 29.4,
+      "format": "avif"
+     },
+     {
+      "path": "/images/optimized/models/HR40-5RZ-960.d4b75059a7.avif",
+      "type": "image",
+      "kb": 27,
+      "format": "avif"
+     }
+    ]
+   },
+   "waterfall": [
+    {
+     "path": "/boom-pumps/hr40-5rz/",
+     "type": "document",
+     "start": 0,
+     "end": 61,
+     "kb": 44.7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/fonts/inter-latin-30e95744.woff2",
+     "type": "font",
+     "start": 69,
+     "end": 105,
+     "kb": 39,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR40-5RZ-960.d4b75059a7.avif",
+     "type": "image",
+     "start": 69,
+     "end": 103,
+     "kb": 27,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR40-5RZ-short-nose-960.8a5e4bde16.avif",
+     "type": "image",
+     "start": 182,
+     "end": 226,
+     "kb": 29.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR32-5Z-180.326ee24035.avif",
+     "type": "image",
+     "start": 183,
+     "end": 228,
+     "kb": 3.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR21-4ZR-180.f79f691724.avif",
+     "type": "image",
+     "start": 183,
+     "end": 236,
+     "kb": 3.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR28-4Z-long-nose-180.46c8541a31.avif",
+     "type": "image",
+     "start": 183,
+     "end": 236,
+     "kb": 3.2,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR37-4Z-long-nose-180.4b0e8cae40.avif",
+     "type": "image",
+     "start": 183,
+     "end": 243,
+     "kb": 3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR38-5RZ-180.92651d9d6a.avif",
+     "type": "image",
+     "start": 183,
+     "end": 279,
+     "kb": 3.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR40-5RZ-180.464e86d57a.avif",
+     "type": "image",
+     "start": 183,
+     "end": 255,
+     "kb": 3.2,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR42-5RZ-180.2d7eb183da.avif",
+     "type": "image",
+     "start": 183,
+     "end": 280,
+     "kb": 3.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…optimized/drawing-sheets/hr40-5rz-long-nose-640.bd6195359d.avif",
+     "type": "image",
+     "start": 183,
+     "end": 280,
+     "kb": 20.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…/optimized/drawing-sheets/hr40-5rz-cab-over-640.ed673e5abc.avif",
+     "type": "image",
+     "start": 183,
+     "end": 280,
+     "kb": 23.8,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "…mized/drawing-sheets/hr40-5rz-working-range-480.d744e75aa4.avif",
+     "type": "image",
+     "start": 183,
+     "end": 281,
+     "kb": 16.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/favicon.svg",
+     "type": "other",
+     "start": 184,
+     "end": 238,
+     "kb": 1.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/1-0r93-6korv8.js",
+     "type": "script",
+     "start": 261,
+     "end": 307,
+     "kb": 7.8,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/046vpgru8kwtk.js",
+     "type": "script",
+     "start": 261,
+     "end": 307,
+     "kb": 47,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/3r-okv0vpv6lc.js",
+     "type": "script",
+     "start": 261,
+     "end": 338,
+     "kb": 66.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/3udjzrxbvyztg.js",
+     "type": "script",
+     "start": 261,
+     "end": 373,
+     "kb": 9.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+     "type": "script",
+     "start": 266,
+     "end": 319,
+     "kb": 4.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/3qfy96eoyh-ek.js",
+     "type": "script",
+     "start": 266,
+     "end": 368,
+     "kb": 4.5,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/0jcfqh_p86bu2.js",
+     "type": "script",
+     "start": 266,
+     "end": 348,
+     "kb": 4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/40e0_jqefxagz.js",
+     "type": "script",
+     "start": 266,
+     "end": 347,
+     "kb": 1.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/310vm2bl3xxpt.js",
+     "type": "script",
+     "start": 267,
+     "end": 351,
+     "kb": 2.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/1nzkgpa0e5o0e.js",
+     "type": "script",
+     "start": 404,
+     "end": 435,
+     "kb": 2.2,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/342oanjuzsxba.js",
+     "type": "script",
+     "start": 404,
+     "end": 429,
+     "kb": 1.7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/09n77o5wirjkz.js",
+     "type": "script",
+     "start": 404,
+     "end": 436,
+     "kb": 2.7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/0dgq31eugqzuf.js",
+     "type": "script",
+     "start": 405,
+     "end": 442,
+     "kb": 1.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/1zw-83pkpkr0h.js",
+     "type": "script",
+     "start": 405,
+     "end": 447,
+     "kb": 1.8,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/0xwzfkgex4rxh.js",
+     "type": "script",
+     "start": 406,
+     "end": 459,
+     "kb": 1.7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/contact/",
+     "type": "other",
+     "start": 424,
+     "end": 463,
+     "kb": 0.8,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR51-5RZ-long-nose-180.7e1c9125b4.avif",
+     "type": "image",
+     "start": 450,
+     "end": 479,
+     "kb": 3.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/optimized/models/HR56-5RZ-long-nose-180.00d96c2622.avif",
+     "type": "image",
+     "start": 450,
+     "end": 491,
+     "kb": 2.9,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/contact/__next._tree.txt",
+     "type": "other",
+     "start": 464,
+     "end": 490,
+     "kb": 1.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/contact/__next.!KGVuKQ.txt",
+     "type": "other",
+     "start": 493,
+     "end": 528,
+     "kb": 15.3,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/contact/__next.!KGVuKQ.contact.__PAGE__.txt",
+     "type": "other",
+     "start": 493,
+     "end": 518,
+     "kb": 12.4,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_next/static/chunks/02mkvvwj4-n13.js",
+     "type": "script",
+     "start": 522,
+     "end": 547,
+     "kb": 4,
+     "blocking": false,
+     "thirdParty": false
+    }
+   ],
+   "url": "https://site-race-next-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+   "finalUrl": "https://site-race-next-optimized.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+   "status": 200,
+   "timing": {
+    "ttfb": 57,
+    "fcp": 256,
+    "lcp": 256,
+    "domContentLoaded": 94,
+    "load": 165,
+    "tti": 256,
+    "tbt": 0,
+    "cls": 0
+   },
+   "network": {
+    "requests": 37,
+    "totalKb": 424.8,
+    "byType": {
+     "document": {
+      "count": 1,
+      "kb": 44.7
+     },
+     "script": {
+      "count": 16,
+      "kb": 163.8
+     },
+     "stylesheet": {
+      "count": 0,
+      "kb": 0
+     },
+     "image": {
+      "count": 14,
+      "kb": 146.8
+     },
+     "font": {
+      "count": 1,
+      "kb": 39
+     },
+     "other": {
+      "count": 5,
+      "kb": 30.7
+     }
+    },
+    "protocol": "http/1.1",
+    "thirdPartyHosts": []
+   },
+   "edge": {
+    "documentCache": "HIT",
+    "documentCacheControl": "public, max-age=0, must-revalidate",
+    "documentEncoding": "zstd",
+    "server": "cloudflare",
+    "staticAssets": 31,
+    "immutableAssets": 31,
+    "edgeHitAssets": 31,
+    "textAssets": 22,
+    "compressedTextAssets": 22,
+    "edgeHtmlMs": 1,
+    "robotsTxt": false,
+    "sitemapXml": false
+   },
+   "seo": [
+    {
+     "id": "indexable",
+     "label": "Indexable",
+     "pass": false,
+     "detail": "noindex via X-Robots-Tag header"
+    },
+    {
+     "id": "prerendered",
+     "label": "Content in the HTML",
+     "pass": false,
+     "detail": "0 words readable before JavaScript runs"
+    },
+    {
+     "id": "title",
+     "label": "Title",
+     "pass": true,
+     "detail": "64 characters"
+    },
+    {
+     "id": "description",
+     "label": "Meta description",
+     "pass": true,
+     "detail": "151 characters"
+    },
+    {
+     "id": "canonical",
+     "label": "Canonical URL",
+     "pass": true,
+     "detail": "https://hrconcretepumps.com/boom-pumps/hr40-5rz/"
+    },
+    {
+     "id": "h1",
+     "label": "One H1",
+     "pass": true,
+     "detail": "1 found"
+    },
+    {
+     "id": "lang",
+     "label": "Language declared",
+     "pass": true,
+     "detail": "en"
+    },
+    {
+     "id": "hreflang",
+     "label": "Language alternates",
+     "pass": true,
+     "detail": "3 hreflang links"
+    },
+    {
+     "id": "structured-data",
+     "label": "Structured data",
+     "pass": true,
+     "detail": "Organization, ImageObject, Brand, WebSite, WebPage, BreadcrumbList"
+    },
+    {
+     "id": "social",
+     "label": "Social preview",
+     "pass": true,
+     "detail": "og:title and og:image"
+    },
+    {
+     "id": "alt",
+     "label": "Image alt text",
+     "pass": true,
+     "detail": "26/26 images"
+    },
+    {
+     "id": "robots-sitemap",
+     "label": "robots.txt + sitemap",
+     "pass": false,
+     "detail": "robots.txt ✗ · sitemap.xml ✗"
+    }
+   ],
+   "document": {
+    "htmlKb": 0,
+    "transferKb": 44.7,
+    "domNodes": 675,
+    "wordsWithoutJs": 0,
+    "lcpElement": "img · image"
+   },
+   "firstPageEndMs": 5532,
+   "fullPage": {
+    "kb": 110.7,
+    "requests": 3,
+    "loaded": true
+   },
+   "repeat": {
+    "skipped": null,
+    "lcp": 192,
+    "load": 98,
+    "capped": false,
+    "capMs": 10000,
+    "net": {
+     "kb": 47.9,
+     "network": 6,
+     "cached": 30,
+     "revalidated": 0
+    },
+    "html": {
+     "status": 200,
+     "kb": 44.7,
+     "cached": false
+    }
+   },
+   "navigation": {
+    "from": "/boom-pumps/hr40-5rz/",
+    "to": "/boom-pumps/hr21-4zr/",
+    "link": "main a[href=\"/boom-pumps/hr21-4zr/\"] · HR21-4ZR",
+    "input": "mouse",
+    "dwellMs": 300,
+    "skipped": null,
+    "soft": true,
+    "commit": 50,
+    "content": 110,
+    "image": 110,
+    "imagePath": "/images/optimized/models/HR21-4ZR-960.4ca42379cc.avif",
+    "capped": false,
+    "capMs": 10000,
+    "net": {
+     "kb": 112.4,
+     "network": 8,
+     "cached": 0,
+     "revalidated": 0
+    }
+   },
+   "navigationSteps": [
+    {
+     "from": "/boom-pumps/hr40-5rz/",
+     "to": "/boom-pumps/hr21-4zr/",
+     "link": "main a[href=\"/boom-pumps/hr21-4zr/\"] · HR21-4ZR",
+     "input": "mouse",
+     "dwellMs": 300,
+     "skipped": null,
+     "soft": true,
+     "commit": 50,
+     "content": 110,
+     "image": 110,
+     "imagePath": "/images/optimized/models/HR21-4ZR-960.4ca42379cc.avif",
+     "capped": false,
+     "capMs": 10000,
+     "net": {
+      "kb": 112.4,
+      "network": 8,
+      "cached": 0,
+      "revalidated": 0
+     }
+    }
+   ]
+  },
+  "a": {
+   "measure": "v4",
+   "observedMs": 41591,
+   "longTasks": [],
+   "capped": true,
+   "capMs": 10000,
+   "lcpDetail": null,
+   "images": {
+    "byFormat": {
+     "png": {
+      "count": 1,
+      "kb": 1204.1
+     },
+     "webp": {
+      "count": 1,
+      "kb": 33.5
+     }
+    },
+    "heaviest": [
+     {
+      "path": "/images/models/HR40-5RZ.png",
+      "type": "image",
+      "kb": 1204.1,
+      "format": "png"
+     },
+     {
+      "path": "/images/drawing-sheets/hr40-5rz-640.webp",
+      "type": "image",
+      "kb": 33.5,
+      "format": "webp"
+     },
+     {
+      "path": "/_astro/Base.X4nor2Tw.css",
+      "type": "stylesheet",
+      "kb": 16.5,
+      "format": null
+     },
+     {
+      "path": "/boom-pumps/hr40-5rz/",
+      "type": "document",
+      "kb": 12.7,
+      "format": null
+     },
+     {
+      "path": "…anguageControl.astro_astro_type_script_index_0_lang.Cg5BHNC7.js",
+      "type": "script",
+      "kb": 1.7,
+      "format": null
+     },
+     {
+      "path": "/_astro/Base.astro_astro_type_script_index_0_lang.BU3qyeuI.js",
+      "type": "script",
+      "kb": 1.6,
+      "format": null
+     }
+    ]
+   },
+   "waterfall": [
+    {
+     "path": "/boom-pumps/hr40-5rz/",
+     "type": "document",
+     "start": 0,
+     "end": 40302,
+     "kb": 12.7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/fonts/inter-latin-3100e775.woff2",
+     "type": "font",
+     "start": 40305,
+     "end": 40442,
+     "kb": 0,
+     "blocking": false,
+     "thirdParty": false,
+     "inFlight": true
+    },
+    {
+     "path": "…o/ClientRouter.astro_astro_type_script_index_0_lang.CKq7OsbX.js",
+     "type": "script",
+     "start": 40306,
+     "end": 40442,
+     "kb": 0,
+     "blocking": false,
+     "thirdParty": false,
+     "inFlight": true
+    },
+    {
+     "path": "/_astro/ScenicBanner.Amn5ux3-.css",
+     "type": "stylesheet",
+     "start": 40306,
+     "end": 40442,
+     "kb": 0,
+     "blocking": false,
+     "thirdParty": false,
+     "inFlight": true
+    },
+    {
+     "path": "/_astro/_slug_.Cs6R6iRM.css",
+     "type": "stylesheet",
+     "start": 40306,
+     "end": 40442,
+     "kb": 0,
+     "blocking": false,
+     "thirdParty": false,
+     "inFlight": true
+    },
+    {
+     "path": "…SiteNavigation.astro_astro_type_script_index_0_lang.CWPeTK4n.js",
+     "type": "script",
+     "start": 40306,
+     "end": 40442,
+     "kb": 0,
+     "blocking": false,
+     "thirdParty": false,
+     "inFlight": true
+    },
+    {
+     "path": "/_astro/Base.X4nor2Tw.css",
+     "type": "stylesheet",
+     "start": 40307,
+     "end": 40902,
+     "kb": 16.5,
+     "blocking": true,
+     "thirdParty": false
+    },
+    {
+     "path": "…anguageControl.astro_astro_type_script_index_0_lang.Cg5BHNC7.js",
+     "type": "script",
+     "start": 40307,
+     "end": 40923,
+     "kb": 1.7,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/models/HR40-5RZ.png",
+     "type": "image",
+     "start": 40308,
+     "end": 40960,
+     "kb": 1204.1,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/images/drawing-sheets/hr40-5rz-640.webp",
+     "type": "image",
+     "start": 40308,
+     "end": 41091,
+     "kb": 33.5,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/Base.astro_astro_type_script_index_0_lang.BU3qyeuI.js",
+     "type": "script",
+     "start": 40308,
+     "end": 40984,
+     "kb": 1.6,
+     "blocking": false,
+     "thirdParty": false
+    },
+    {
+     "path": "/_astro/i18n.BRLjmnbS.js",
+     "type": "script",
+     "start": 40927,
+     "end": 41040,
+     "kb": 1.1,
+     "blocking": false,
+     "thirdParty": false
+    }
+   ],
+   "url": "https://site-race-astro-original.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+   "finalUrl": "https://site-race-astro-original.a-tekhtelev.workers.dev/boom-pumps/hr40-5rz/",
+   "status": 200,
+   "timing": {
+    "ttfb": 40299,
+    "fcp": null,
+    "lcp": null,
+    "domContentLoaded": null,
+    "load": null,
+    "tti": null,
+    "tbt": null,
+    "cls": 0
+   },
+   "network": {
+    "requests": 12,
+    "totalKb": 1271.1,
+    "byType": {
+     "document": {
+      "count": 1,
+      "kb": 12.7
+     },
+     "script": {
+      "count": 3,
+      "kb": 4.4
+     },
+     "stylesheet": {
+      "count": 1,
+      "kb": 16.5
+     },
+     "image": {
+      "count": 2,
+      "kb": 1237.6
+     },
+     "font": {
+      "count": 0,
+      "kb": 0
+     },
+     "other": {
+      "count": 0,
+      "kb": 0
+     }
+    },
+    "protocol": "http/1.1",
+    "thirdPartyHosts": []
+   },
+   "edge": {
+    "documentCache": "HIT",
+    "documentCacheControl": "public, max-age=0, must-revalidate",
+    "documentEncoding": "zstd",
+    "server": "cloudflare",
+    "staticAssets": 6,
+    "immutableAssets": 4,
+    "edgeHitAssets": 6,
+    "textAssets": 5,
+    "compressedTextAssets": 5,
+    "edgeHtmlMs": 1,
+    "robotsTxt": false,
+    "sitemapXml": false
+   },
+   "seo": [
+    {
+     "id": "indexable",
+     "label": "Indexable",
+     "pass": false,
+     "detail": "noindex via X-Robots-Tag header"
+    },
+    {
+     "id": "prerendered",
+     "label": "Content in the HTML",
+     "pass": false,
+     "detail": "0 words readable before JavaScript runs"
+    },
+    {
+     "id": "title",
+     "label": "Title",
+     "pass": true,
+     "detail": "64 characters"
+    },
+    {
+     "id": "description",
+     "label": "Meta description",
+     "pass": true,
+     "detail": "149 characters"
+    },
+    {
+     "id": "canonical",
+     "label": "Canonical URL",
+     "pass": true,
+     "detail": "https://hrconcretepumps.com/boom-pumps/hr40-5rz/"
+    },
+    {
+     "id": "h1",
+     "label": "One H1",
+     "pass": true,
+     "detail": "1 found"
+    },
+    {
+     "id": "lang",
+     "label": "Language declared",
+     "pass": true,
+     "detail": "en"
+    },
+    {
+     "id": "hreflang",
+     "label": "Language alternates",
+     "pass": true,
+     "detail": "3 hreflang links"
+    },
+    {
+     "id": "structured-data",
+     "label": "Structured data",
+     "pass": true,
+     "detail": "Organization, ImageObject, Brand, WebSite, WebPage, BreadcrumbList"
+    },
+    {
+     "id": "social",
+     "label": "Social preview",
+     "pass": true,
+     "detail": "og:title and og:image"
+    },
+    {
+     "id": "alt",
+     "label": "Image alt text",
+     "pass": true,
+     "detail": "21/21 images"
+    },
+    {
+     "id": "robots-sitemap",
+     "label": "robots.txt + sitemap",
+     "pass": false,
+     "detail": "robots.txt ✗ · sitemap.xml ✗"
+    }
+   ],
+   "document": {
+    "htmlKb": 0,
+    "transferKb": 12.7,
+    "domNodes": 570,
+    "wordsWithoutJs": 0,
+    "lcpElement": null
+   },
+   "firstPageEndMs": 41591,
+   "fullPage": {
+    "kb": 0,
+    "requests": 1,
+    "loaded": false
+   },
+   "repeat": {
+    "skipped": null,
+    "lcp": null,
+    "load": null,
+    "capped": true,
+    "capMs": 10000,
+    "net": {
+     "kb": 60.6,
+     "network": 6,
+     "cached": 6,
+     "revalidated": 0
+    },
+    "html": {
+     "status": 200,
+     "kb": 12.6,
+     "cached": false
+    }
+   },
+   "navigation": {
+    "from": "/boom-pumps/hr40-5rz/",
+    "to": "/boom-pumps/hr21-4zr/",
+    "link": "main a[href=\"/boom-pumps/hr21-4zr/\"] · HR21-4ZR",
+    "input": "mouse",
+    "dwellMs": 300,
+    "skipped": "The browser did not register the click.",
+    "soft": null,
+    "commit": null,
+    "content": null,
+    "image": null,
+    "imagePath": null,
+    "capped": true,
+    "capMs": 10000,
+    "net": {
+     "kb": 4974.3,
+     "network": 7,
+     "cached": 9,
+     "revalidated": 0
+    }
+   },
+   "navigationSteps": [
+    {
+     "from": "/boom-pumps/hr40-5rz/",
+     "to": "/boom-pumps/hr21-4zr/",
+     "link": "main a[href=\"/boom-pumps/hr21-4zr/\"] · HR21-4ZR",
+     "input": "mouse",
+     "dwellMs": 300,
+     "skipped": "The browser did not register the click.",
+     "soft": null,
+     "commit": null,
+     "content": null,
+     "image": null,
+     "imagePath": null,
+     "capped": true,
+     "capMs": 10000,
+     "net": {
+      "kb": 4974.3,
+      "network": 7,
+      "cached": 9,
+      "revalidated": 0
+     }
+    }
+   ]
+  }
+ },
+ "elapsedMs": 148116,
+ "errors": []
+}

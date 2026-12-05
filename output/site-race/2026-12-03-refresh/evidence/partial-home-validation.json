@@ -1,0 +1,267 @@
+{
+  "cells": {
+    "home/mobile": {
+      "races": 10,
+      "measuredOn": "2026-12-03"
+    },
+    "model/mobile": {
+      "races": 10,
+      "measuredOn": "2026-12-03"
+    }
+  },
+  "sources": [
+    {
+      "file": "01-home-mobile.json",
+      "metadata": "all-home-mobile-1796338638925-01-metadata.json",
+      "reportId": "zd2rub8v5-771c2093"
+    },
+    {
+      "file": "02-home-mobile.json",
+      "metadata": "all-home-mobile-1796338741389-01-metadata.json",
+      "reportId": "zd2ru929a-dc05ba29"
+    },
+    {
+      "file": "03-home-mobile.json",
+      "metadata": "all-home-mobile-1796337772410-03-metadata.json",
+      "reportId": "zd2rupd29-cda176c0"
+    },
+    {
+      "file": "04-home-mobile.json",
+      "metadata": "all-home-mobile-1796337772410-04-metadata.json",
+      "reportId": "zd2runt6i-721d8ddc"
+    },
+    {
+      "file": "05-home-mobile.json",
+      "metadata": "all-home-mobile-1796337772410-05-metadata.json",
+      "reportId": "zd2rumalu-b5064a5a"
+    },
+    {
+      "file": "06-home-mobile.json",
+      "metadata": "all-home-mobile-1796337772410-06-metadata.json",
+      "reportId": "zd2rukskx-3bdcaf54"
+    },
+    {
+      "file": "07-home-mobile.json",
+      "metadata": "all-home-mobile-1796338843869-01-metadata.json",
+      "reportId": "zd2ru6v1g-4239ced0"
+    },
+    {
+      "file": "08-home-mobile.json",
+      "metadata": "all-home-mobile-1796339173037-01-metadata.json",
+      "reportId": "zd2rtygja-a2f726b2"
+    },
+    {
+      "file": "09-home-mobile.json",
+      "metadata": "all-home-mobile-1796337772410-09-metadata.json",
+      "reportId": "zd2ruexzt-d1bcc607"
+    },
+    {
+      "file": "10-home-mobile.json",
+      "metadata": "all-home-mobile-1796337772410-10-metadata.json",
+      "reportId": "zd2rudfyk-6bb4f7a9"
+    },
+    {
+      "file": "01-model-mobile.json",
+      "metadata": "retry-02-01-metadata.json",
+      "reportId": "zd2rv0a5d-d3ac3ffa"
+    },
+    {
+      "file": "02-model-mobile.json",
+      "metadata": "initial-02-metadata.json",
+      "reportId": "zd2rvgt1n-b70a61eb"
+    },
+    {
+      "file": "03-model-mobile.json",
+      "metadata": "initial-03-metadata.json",
+      "reportId": "zd2rvfln7-1af9d8f1"
+    },
+    {
+      "file": "04-model-mobile.json",
+      "metadata": "initial-04-metadata.json",
+      "reportId": "zd2rvefng-a9b23b8a"
+    },
+    {
+      "file": "05-model-mobile.json",
+      "metadata": "initial-05-metadata.json",
+      "reportId": "zd2rvd8oe-fb4373d3"
+    },
+    {
+      "file": "06-model-mobile.json",
+      "metadata": "retry-03-01-metadata.json",
+      "reportId": "zd2ruy9xc-8bd03c16"
+    },
+    {
+      "file": "07-model-mobile.json",
+      "metadata": "initial-07-metadata.json",
+      "reportId": "zd2rva9fd-371e8bca"
+    },
+    {
+      "file": "08-model-mobile.json",
+      "metadata": "initial-08-metadata.json",
+      "reportId": "zd2rv92vv-eba70259"
+    },
+    {
+      "file": "09-model-mobile.json",
+      "metadata": "retry-04-01-metadata.json",
+      "reportId": "zd2ruwdzk-8a12aedf"
+    },
+    {
+      "file": "10-model-mobile.json",
+      "metadata": "initial-10-metadata.json",
+      "reportId": "zd2rv5773-1f7453d5"
+    }
+  ],
+  "changedCells": [
+    "home/mobile"
+  ],
+  "before": {
+    "races": 10,
+    "lanes": {
+      "a": {
+        "lcp": 10000,
+        "load": 10000,
+        "tbt": 195.5,
+        "totalKb": 2193.3,
+        "fullPageKb": 5509.05,
+        "imageKb": 1858,
+        "jsKb": 162.3,
+        "repeatLcp": 408,
+        "repeatKb": 98.35,
+        "repeatRequests": 2,
+        "tap:pumps:content": 1002,
+        "tap:pumps:image": 1002.5,
+        "tap:pumps:kb": 42.6,
+        "tap:hr40-5rz:content": 10000,
+        "tap:hr40-5rz:image": 10000,
+        "tap:hr40-5rz:kb": 2152.1000000000004
+      },
+      "b": {
+        "lcp": 1326,
+        "load": 1820,
+        "tbt": 77.5,
+        "totalKb": 615.9,
+        "fullPageKb": 615.9,
+        "imageKb": 409.7,
+        "jsKb": 107.1,
+        "repeatLcp": 528,
+        "repeatKb": 54.6,
+        "repeatRequests": 1,
+        "tap:pumps:content": 1140,
+        "tap:pumps:image": 1140.5,
+        "tap:pumps:kb": 75.6,
+        "tap:hr40-5rz:content": 1529.5,
+        "tap:hr40-5rz:image": 1529.5,
+        "tap:hr40-5rz:kb": 290.25
+      },
+      "c": {
+        "lcp": 984,
+        "load": 1046.5,
+        "tbt": 80.5,
+        "totalKb": 683.6,
+        "fullPageKb": 683.6,
+        "imageKb": 369.9,
+        "jsKb": 163.2,
+        "repeatLcp": 530,
+        "repeatKb": 74.85,
+        "repeatRequests": 2,
+        "tap:pumps:content": 540,
+        "tap:pumps:image": 540.5,
+        "tap:pumps:kb": 26.700000000000003,
+        "tap:hr40-5rz:content": 1068.5,
+        "tap:hr40-5rz:image": 1068.5,
+        "tap:hr40-5rz:kb": 275.1
+      }
+    },
+    "censored": {
+      "a": {
+        "lcp": true,
+        "load": true,
+        "tbt": true,
+        "totalKb": true,
+        "imageKb": true,
+        "jsKb": true,
+        "tap:hr40-5rz:content": true,
+        "tap:hr40-5rz:image": true,
+        "tap:hr40-5rz:kb": true
+      },
+      "b": {},
+      "c": {}
+    },
+    "measuredOn": "2026-12-01"
+  },
+  "after": {
+    "races": 10,
+    "lanes": {
+      "a": {
+        "lcp": 10000,
+        "load": 10000,
+        "tbt": 304.5,
+        "totalKb": 2188.9,
+        "fullPageKb": 5469.65,
+        "imageKb": 1853.45,
+        "jsKb": 162.3,
+        "repeatLcp": 438,
+        "repeatKb": 98.4,
+        "repeatRequests": 2,
+        "tap:pumps:content": 1160,
+        "tap:pumps:image": 1160,
+        "tap:pumps:kb": 47.95,
+        "tap:hr40-5rz:content": 10000,
+        "tap:hr40-5rz:image": 10000,
+        "tap:hr40-5rz:kb": 2134.55
+      },
+      "b": {
+        "lcp": 1118,
+        "load": 1146.5,
+        "tbt": 33.5,
+        "totalKb": 615.8499999999999,
+        "fullPageKb": 615.8499999999999,
+        "imageKb": 409.7,
+        "jsKb": 107.1,
+        "repeatLcp": 424,
+        "repeatKb": 54.6,
+        "repeatRequests": 1,
+        "tap:pumps:content": 844.5,
+        "tap:pumps:image": 844.5,
+        "tap:pumps:kb": 63.650000000000006,
+        "tap:hr40-5rz:content": 1280.5,
+        "tap:hr40-5rz:image": 1280.5,
+        "tap:hr40-5rz:kb": 280.15
+      },
+      "c": {
+        "lcp": 926,
+        "load": 978,
+        "tbt": 28.5,
+        "totalKb": 683.6500000000001,
+        "fullPageKb": 683.6500000000001,
+        "imageKb": 369.9,
+        "jsKb": 163.25,
+        "repeatLcp": 496,
+        "repeatKb": 74.8,
+        "repeatRequests": 2,
+        "tap:pumps:content": 264,
+        "tap:pumps:image": 265,
+        "tap:pumps:kb": 17.95,
+        "tap:hr40-5rz:content": 792.5,
+        "tap:hr40-5rz:image": 792.5,
+        "tap:hr40-5rz:kb": 267.85
+      }
+    },
+    "censored": {
+      "a": {
+        "lcp": true,
+        "load": true,
+        "tbt": true,
+        "totalKb": true,
+        "imageKb": true,
+        "jsKb": true,
+        "tap:hr40-5rz:content": true,
+        "tap:hr40-5rz:image": true,
+        "tap:hr40-5rz:kb": true
+      },
+      "b": {},
+      "c": {}
+    },
+    "measuredOn": "2026-12-03"
+  }
+}

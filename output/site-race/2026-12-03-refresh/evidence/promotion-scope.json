@@ -1,0 +1,30 @@
+{
+  "requestedAt": "2026-12-03",
+  "target": "60 valid three-lane races: 10 per page/profile cell, identical protocol and caps",
+  "current": [
+    "homepage cards",
+    "LCP percentages and ratios",
+    "winner",
+    "graph and car motion",
+    "detail result cards and tables",
+    "current story JavaScript and trade-off figures",
+    "all extended metrics",
+    "per-cell dates and latest update date"
+  ],
+  "historical": "Keep PageSpeed baselines, optimization commit figures and dated single-run recordings unchanged.",
+  "source": "Latest committed main, including narrative wiring commit 4c8ed0e8b973ebcd632232a694e93f1080ad8f42; exclude uncommitted UI work.",
+  "checks": [
+    "60 raw valid races and six groups of ten",
+    "summary and dynamics same model/mobile cohort",
+    "all compiled cell metrics and dates equal generated JSON",
+    "homepage model LCP and percentage match cohort",
+    "detail current JS narrative matches home/mobile",
+    "full tests, typecheck, build and static export",
+    "immutable deployment and stable alias asset hashes",
+    "root out synced assets first, HTML last; all copied hashes and localhost:3000 checked"
+  ],
+  "commitOnly": [
+    "lib/site-race/results-data.json",
+    "lib/site-race/loading-dynamics-data.json"
+  ]
+}

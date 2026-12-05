@@ -1,24 +1,35 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUp, ChevronDown } from "lucide-react";
-import { RACE_PRESETS, LANE_PRESETS, type LaneId } from "@/packages/contracts/src/site-race";
-import { pairResult, racesBehind, resultCell, RESULTS_CAP_MS, type PairMetric, type ResultCell } from "@/lib/site-race/results";
+import { RACE_PRESETS, LANE_PRESETS, type LaneId, type RacePageId, type RaceProfile } from "@/packages/contracts/src/site-race";
+import { censoredOf, medianOf, pairResult, resultCell, RESULTS_CAP_MS, type PairMetric, type ResultCell } from "@/lib/site-race/results";
 import { PauseOffscreen } from "@/components/pause-offscreen";
 import styles from "./results.module.css";
 
-// The three builds across the site, mobile profile (390 px, slow 4G, 4× CPU): medians of three-lane
+// The three builds across the site: medians of three-lane
 // races in lib/site-race/results-data.json (scripts/site-race/build-results.mjs), read through
 // lib/site-race/results.ts, which tolerates a file with no data yet. Every row shows all three
 // lanes, then the two stories: the case study's gain (A → B) and the challenge's outcome (C against
 // B), each under the race's own draw rule: a gap within single-run noise reads "≈ same", never a win.
-// A median that hit its cap is "> cap" and hatched.
+// The overview keeps the mobile home/product comparison; the disclosure covers all page/device
+// cells. Censored medians are lower bounds, and each view reports its actual race count.
 
 const LANES: LaneId[] = ["a", "b", "c"];
 const BAR: Record<LaneId, string> = { a: styles.barA, b: styles.barB, c: styles.barC };
 const KEY: Record<LaneId, string> = { a: styles.keyA, b: styles.keyB, c: styles.keyC };
 const label = (lane: LaneId) => RACE_PRESETS[LANE_PRESETS[lane]].label;
 const CAP_S = Math.round(RESULTS_CAP_MS / 100) / 10;
+const PAGES: { id: RacePageId; label: string }[] = [
+  { id: "home", label: "Home page" },
+  { id: "catalogue", label: "Pump catalogue" },
+  { id: "model", label: "Product page" },
+];
+const DEVICES: { id: RaceProfile; label: string }[] = [
+  { id: "mobile", label: "Mobile" },
+  { id: "desktop", label: "Desktop" },
+];
+const raceCount = (cell: ResultCell) => `${cell.races} three-lane ${cell.races === 1 ? "race" : "races"}`;
 
 type Unit = "s" | "ms" | "MB";
 type Spec = { key: string; label: string; sub: string; unit: Unit; hero?: boolean };
@@ -33,7 +44,7 @@ const metricOf = (page: "home" | "model", base: LaneId, candidate: LaneId, key: 
 
 function row(page: "home" | "model", cell: ResultCell | null, spec: Spec): Row | null {
   if (!cell) return null;
-  const raw = Object.fromEntries(LANES.map((lane) => [lane, cell.lanes[lane]?.[spec.key]])) as Partial<Record<LaneId, number | null | undefined>>;
+  const raw = Object.fromEntries(LANES.map((lane) => [lane, medianOf(cell, lane, spec.key)])) as Partial<Record<LaneId, number | null>>;
   const present = LANES.filter((lane) => typeof raw[lane] === "number");
   if (present.length < 2) return null;
   const top = Math.max(1e-9, ...present.map((lane) => raw[lane] as number));
@@ -59,45 +70,117 @@ function challengeText(m: PairMetric | null): string | null {
   return m.outcome === "better" ? `${pct}% better than B` : `${pct}% worse than B`;
 }
 
-const firstLoad = (product: boolean): Spec[] => [
-  { key: "lcp", label: product ? "Product photo on screen" : "Main content on screen", sub: "Largest contentful paint", unit: "s", hero: true },
-  { key: "load", label: "Page fully loaded", sub: "Load event", unit: "s" },
-  { key: "fullPageKb", label: "Data downloaded", sub: "Page weight", unit: "MB" },
-  ...(product ? [] : [{ key: "tbt", label: "Page frozen while loading", sub: "Total blocking time", unit: "ms" } as Spec]),
-];
-
 const home = resultCell("home", "mobile");
 const model = resultCell("model", "mobile");
-const RACES = racesBehind([home, model]);
-const GROUPS = [
-  { id: "product", title: "Product page", note: "A pump model's page, opened cold: its large product render is the main content.", rows: firstLoad(true).map((s) => row("model", model, s)) },
-  { id: "home", title: "Home page", note: "The first page a visitor opens, cold.", rows: firstLoad(false).map((s) => row("home", home, s)) },
-  { id: "journey", title: "Then the visitor taps on", note: "From the catalogue, a tap on the HR40-5RZ card: scroll to it, tap, wait for the page.", rows: [
-    row("home", home, { key: "tap:hr40-5rz:content", label: "Tap → product page", sub: "Its heading on screen", unit: "s", hero: true }),
-    row("home", home, { key: "tap:hr40-5rz:image", label: "Tap → product photo", sub: "Loaded, decoded, painted", unit: "s" }),
+const overview = [
+  { id: "product", title: "Product page", cell: model, note: "A pump model's page, opened cold: its large product render is the main content.", rows: [
+    row("model", model, { key: "lcp", label: "Product photo on screen", sub: "Largest contentful paint", unit: "s", hero: true }),
   ] },
-  { id: "return", title: "And comes back", note: "The home page again in the same browser, cache on.", rows: [
-    row("home", home, { key: "repeatLcp", label: "Main content again", sub: "Largest contentful paint", unit: "s" }),
-    row("home", home, { key: "repeatKb", label: "Downloaded again", sub: "What the cache did not cover", unit: "MB" }),
+  { id: "home", title: "Home page", cell: home, note: "The first page a visitor opens, cold.", rows: [
+    row("home", home, { key: "lcp", label: "Main content on screen", sub: "Largest contentful paint", unit: "s", hero: true }),
   ] },
 ].map((group) => ({ ...group, rows: group.rows.filter((item): item is Row => item !== null) })).filter((group) => group.rows.length > 0);
 
-const firstLoads = GROUPS.filter(({ id }) => id === "home" || id === "product");
-const overview = (firstLoads.length ? firstLoads : GROUPS.slice(0, 1)).map((group) => ({
-  ...group,
-  rows: [group.rows.find((item) => item.hero) ?? group.rows[0]],
-}));
-const detailedGroups = GROUPS.map((group) => {
-  const featured = overview.find(({ id }) => id === group.id);
-  return {
-    ...group,
-    id: featured ? `${group.id}-details` : group.id,
-    rows: group.rows.filter((item) => !featured?.rows.includes(item)),
-  };
-}).filter((group) => group.rows.length > 0);
-
-const anyCapped = GROUPS.some((group) => group.rows.some((r) => Object.values(r.values).some((v) => v?.capped)));
+const hasResults = PAGES.some((page) => DEVICES.some((device) => resultCell(page.id, device.id)));
+const anyCapped = overview.some((group) => group.rows.some((r) => Object.values(r.values).some((v) => v?.capped)));
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
+
+type DetailMetric = { key: string; label: string; unit: "ms" | "KB" | "" };
+const DETAIL_GROUPS: { label: string; metrics: DetailMetric[] }[] = [
+  { label: "First visit · cold load", metrics: [
+    { key: "lcp", label: "Main content on screen (LCP)", unit: "ms" },
+    { key: "load", label: "Page fully loaded", unit: "ms" },
+    { key: "tbt", label: "Page frozen while loading (TBT)", unit: "ms" },
+    { key: "fullPageKb", label: "Full page weight", unit: "KB" },
+    { key: "totalKb", label: "Data downloaded during the timed load", unit: "KB" },
+    { key: "imageKb", label: "Images downloaded", unit: "KB" },
+    { key: "jsKb", label: "JavaScript downloaded", unit: "KB" },
+  ] },
+  { label: "Return visit · cache on", metrics: [
+    { key: "repeatLcp", label: "Main content on screen again (LCP)", unit: "ms" },
+    { key: "repeatKb", label: "Data downloaded again", unit: "KB" },
+    { key: "repeatRequests", label: "Network requests", unit: "" },
+  ] },
+  ...[
+    { key: "pumps", label: "Tap → pump catalogue" },
+    { key: "hr40-5rz", label: "Tap → HR40-5RZ product" },
+    { key: "hr21-4zr", label: "Tap → HR21-4ZR product" },
+  ].map((tap) => ({ label: tap.label, metrics: [
+    { key: `tap:${tap.key}:content`, label: "Heading on screen", unit: "ms" },
+    { key: `tap:${tap.key}:image`, label: "Image on screen", unit: "ms" },
+    { key: `tap:${tap.key}:kb`, label: "Data downloaded", unit: "KB" },
+  ] satisfies DetailMetric[] })),
+];
+const detailNumber = new Intl.NumberFormat("en-CA", { maximumFractionDigits: 2 });
+
+function DetailedMetrics() {
+  const [page, setPage] = useState<RacePageId>("home");
+  const [device, setDevice] = useState<RaceProfile>("mobile");
+  const cell = resultCell(page, device);
+  const selection = `${PAGES.find((item) => item.id === page)!.label} · ${DEVICES.find((item) => item.id === device)!.label}`;
+  const groups = DETAIL_GROUPS.map((group) => ({
+    ...group,
+    metrics: group.metrics.filter((metric) => LANES.some((lane) => medianOf(cell, lane, metric.key) !== null)),
+  })).filter((group) => group.metrics.length > 0);
+  const capped = groups.some((group) => group.metrics.some((metric) => LANES.some((lane) =>
+    medianOf(cell, lane, metric.key) !== null && censoredOf(cell, lane, metric.key),
+  )));
+
+  return (
+    <div className={styles.detailContent}>
+      <div className={styles.controls}>
+        <label>Page
+          <select value={page} onChange={(event) => setPage(event.target.value as RacePageId)} aria-controls="race-metrics-table">
+            {PAGES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </label>
+        <label>Device
+          <select value={device} onChange={(event) => setDevice(event.target.value as RaceProfile)} aria-controls="race-metrics-table">
+            {DEVICES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className={styles.selection} role="status">
+        {selection}{cell && <> · Medians of {raceCount(cell)}</>}
+      </p>
+      <div id="race-metrics-table">
+        {groups.length ? (
+          <>
+            <div className={styles.tableScroll} role="region" aria-label={`${selection} metrics`} tabIndex={0}>
+              <table className={styles.metricsTable}>
+                <caption className={styles.sr}>{selection} · Medians of {raceCount(cell!)}</caption>
+                <thead><tr>
+                  <th scope="col">Metric</th>
+                  {LANES.map((lane) => <th key={lane} scope="col">{lane.toUpperCase()} · {label(lane)}</th>)}
+                </tr></thead>
+                {groups.map((group) => (
+                  <tbody key={group.label}>
+                    <tr className={styles.metricSection}><th scope="rowgroup" colSpan={4}>{group.label}</th></tr>
+                    {group.metrics.map((metric) => (
+                      <tr key={metric.key}>
+                        <th scope="row">{metric.label}</th>
+                        {LANES.map((lane) => {
+                          const value = medianOf(cell, lane, metric.key);
+                          return <td key={lane}>{value === null ? <span aria-label="Not measured">—</span> : <>
+                            {censoredOf(cell, lane, metric.key) && "> "}{detailNumber.format(value)}{metric.unit && ` ${metric.unit}`}
+                          </>}</td>;
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                ))}
+              </table>
+            </div>
+            <p className={styles.tableNote}>
+              {capped && <>&ldquo;&gt;&rdquo; marks a lower bound where measurement stopped at the cut-off. </>}
+              &ldquo;—&rdquo; means not measured. Only recorded metrics are shown.
+            </p>
+          </>
+        ) : <p className={styles.tableNote}>No published measurements for this page and device yet.</p>}
+      </div>
+    </div>
+  );
+}
 
 export function RaceResults() {
   return (
@@ -105,9 +188,9 @@ export function RaceResults() {
       <div className={styles.glow} aria-hidden="true" />
       <div className={styles.top}>
         <div>
-          <p className={styles.kicker}><i aria-hidden="true" />Measured in the race · phone on slow 4G</p>
+          <p className={styles.kicker}><i aria-hidden="true" />Overview · phone on slow 4G</p>
           <h2 id="race-results-title" className={styles.title}>
-            Three builds, same pages.<br /><span>{GROUPS.length ? "Medians of the same three-lane races." : "Fresh medians are being recorded."}</span>
+            Three builds, same pages.<br /><span>{hasResults ? "Medians of the same three-lane races." : "Medians are being recorded."}</span>
           </h2>
           <p className={styles.lede}>
             A is the original baseline, B the optimized benchmark, and C the verified rebuild. A → B shows challenge 1;
@@ -121,7 +204,7 @@ export function RaceResults() {
         <PauseOffscreen />
       </div>
 
-      {GROUPS.length ? (
+      {hasResults ? (
         <div className={styles.board}>
           <div className={styles.head}>
             <span className={styles.colLabel}>Metric</span>
@@ -132,14 +215,10 @@ export function RaceResults() {
             <span className={cx(styles.colLabel, styles.colGain)}>A → B · C vs B</span>
           </div>
           {overview.map((group) => <Group key={group.id} {...group} />)}
-          {detailedGroups.length > 0 && (
-            <details className={styles.details}>
-              <summary>Detailed race metrics <ChevronDown size={18} aria-hidden="true" /></summary>
-              <div className={styles.detailGroups}>
-                {detailedGroups.map((group) => <Group key={group.id} {...group} />)}
-              </div>
-            </details>
-          )}
+          <details className={styles.details}>
+            <summary>Detailed race metrics <ChevronDown size={18} aria-hidden="true" /></summary>
+            <DetailedMetrics />
+          </details>
         </div>
       ) : (
         // No three-lane medians yet (the snapshots are re-measured after each re-freeze): say so, never fail.
@@ -149,10 +228,10 @@ export function RaceResults() {
         </p>
       )}
 
-      {RACES !== null && (
+      {hasResults && (
         <footer className={styles.foot}>
           <ul className={styles.facts}>
-            <li>Medians of {RACES} three-lane races per page, in the same cloud Chrome as the race above.</li>
+            <li>Medians from the same cloud Chrome as the race above. Each page and device shows its own race count.</li>
             <li>&ldquo;≈&rdquo; means the gap is within what two runs of the same build differ by: the race calls it a draw.</li>
           </ul>
         </footer>
@@ -163,7 +242,7 @@ export function RaceResults() {
 
 /** One page's rows. They replay the race once the group scrolls into view: every bar grows at the
  *  same speed, so the shorter ones stop early and the verdicts land when the slowest finishes. */
-function Group({ id, title, note, rows }: { id: string; title: string; note: string; rows: Row[] }) {
+function Group({ id, title, note, rows, cell }: { id: string; title: string; note: string; rows: Row[]; cell: ResultCell | null }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -180,7 +259,9 @@ function Group({ id, title, note, rows }: { id: string; title: string; note: str
 
   return (
     <section ref={ref} className={styles.group} aria-labelledby={`race-results-${id}`}>
-      <h3 id={`race-results-${id}`} className={styles.groupTitle}>{title}<small>{note}</small></h3>
+      <h3 id={`race-results-${id}`} className={styles.groupTitle}>{title}<small>{note}</small>
+        {cell && <small className={styles.groupCount}>Mobile · Medians of {raceCount(cell)}</small>}
+      </h3>
       <ol className={styles.rows}>
         {rows.map((r, index) => {
           const gain = gainText(r.caseStudy);

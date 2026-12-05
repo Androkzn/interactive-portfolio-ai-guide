@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-03T23:21:43.603Z",
+  "pid": 85588,
+  "rawFile": "/Users/andreitekhtelev/Desktop/my-personal-portfolio/output/site-race/2026-12-03-refresh/evidence/all-catalogue-mobile-1796339338053/07-catalogue-mobile.json",
+  "metadata": "all-catalogue-mobile-1796339338053-07-metadata.json",
+  "resultWrittenAt": "2026-12-03T23:21:42.842Z",
+  "reason": "Completed race; yielded only during the existing 31-second inter-race pause. Parent retains results and fair-queue handoff waits for child exit."
+}
