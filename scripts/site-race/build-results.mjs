@@ -38,8 +38,10 @@ const first = {
   // A lane cut off by the cap before its load event has only part of the page: take the whole page
   // from the warm-up load (protocol 2). Every other lane observed its full load, so what arrived is the
   // page (the warm-up counts to the load event and misses scripts that start after the hero).
+  // The whole page is never lighter than what already arrived before the cap: a warm-up that reports
+  // less (seen on the original Astro build, 229 KB against 2.1 MB already in) is floored at that.
   fullPageKb: (m) => (m.capped && m.timing.load === null
-    ? (m.fullPage?.kb != null ? [m.fullPage.kb, false] : [m.network.totalKb, true])
+    ? (m.fullPage?.kb != null ? [Math.max(m.fullPage.kb, m.network.totalKb), false] : [m.network.totalKb, true])
     : [m.network.totalKb, false]),
   imageKb: (m) => [m.network.byType.image.kb, m.capped && m.timing.load === null],
   jsKb: (m) => [m.network.byType.script.kb, m.capped && m.timing.load === null],
