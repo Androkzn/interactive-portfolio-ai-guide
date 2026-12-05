@@ -5,29 +5,29 @@
   "target": 60,
   "deployHeld": true,
   "globalDataReplacementHeld": true,
-  "updatedAt": "2026-12-05T15:20:36.116Z",
-  "valid": 58,
+  "updatedAt": "2026-12-05T15:23:04.202Z",
+  "valid": 59,
   "counts": {
     "model/mobile": 10,
     "home/mobile": 10,
-    "catalogue/mobile": 8,
+    "catalogue/mobile": 9,
     "model/desktop": 10,
     "home/desktop": 10,
     "catalogue/desktop": 10
   },
   "invalid": 0,
   "failedAttempts": 38,
-  "childPid": null,
+  "childPid": 92046,
   "attemptsByCell": {
     "model/mobile": 0,
     "home/mobile": 0,
-    "catalogue/mobile": 7,
+    "catalogue/mobile": 9,
     "model/desktop": 6,
     "home/desktop": 1,
     "catalogue/desktop": 4
   },
   "activeCell": "catalogue/mobile",
   "activeOrdinals": [
-    9
+    10
   ]
 }
